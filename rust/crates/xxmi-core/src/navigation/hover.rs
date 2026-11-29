@@ -436,3 +436,20 @@ fn operator_hover(
     }
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::defaults::bundled_lookup;
+
+    #[test]
+    fn dump_hover_shows_its_form_and_every_option() {
+        let command = bundled_lookup().command("dump").expect("dump is a command");
+        let doc = command_doc(command);
+
+        assert!(doc.contains("dump = <target> <...flags>"), "{doc}");
+        for option in ["buf", "txt", "dds", "dump_rt", "hold", "symlink"] {
+            assert!(doc.contains(&format!("`{option}`")), "{option}: {doc}");
+        }
+    }
+}

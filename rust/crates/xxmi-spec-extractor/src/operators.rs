@@ -126,7 +126,7 @@ pub fn extract_operators(
     Ok((SpecOperators { tokens, precedence }, patterns))
 }
 
-fn enum_values(file: &CppFile, name: &str) -> Result<Vec<SpecEnumValue>, AnchorNotFound> {
+pub fn enum_values(file: &CppFile, name: &str) -> Result<Vec<SpecEnumValue>, AnchorNotFound> {
     let source = format!("{}:{name}", file.name);
     Ok(split_top_level(file.array_initializer(name)?)
         .into_iter()

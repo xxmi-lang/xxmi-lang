@@ -142,6 +142,23 @@ example = """
 store = $packed, Resource.UAV, 7
 $low = $packed & 127"""
 
+[commands.dump]
+doc = """
+Dumps a resource to the frame analysis folder: `dump = <target> <...flags>`. The target is a \
+resource, a slot or a pool element or range; a whole pool is rejected ("dump needs a pool \
+element or a pool range"). The flags (space separated, any case) choose what and in which \
+format to dump: `buf`, `txt`, `dds`, `jpg`, `dump_rt`, `dump_tex`, … (listed below).
+
+The DLL takes the one word that is no flag as the target, so the flags may also come before it \
+(`dump = buf ResourceTrace`) or around it. A second unknown word is warned about ("Unknown \
+option"); a line with no target is dropped. Does nothing unless a frame analysis is running."""
+example = """
+[CommandListTrace]
+dump = ResourceTrace buf
+dump = buf ResourceTrace
+dump = buf Resource\\Game\\WholePalette
+dump = dump_tex dds ps-t0"""
+
 [commands.snapshotinitialtextures]
 doc = """
 XXMI: written as the value, the key is not checked. Pre list only. Called `snapshotoriginaltextures` \

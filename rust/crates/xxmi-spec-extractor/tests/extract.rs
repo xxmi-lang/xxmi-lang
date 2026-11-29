@@ -354,6 +354,13 @@ fn extracts_commands_with_values_argument_counts_and_precedence() {
         .collect();
     assert_eq!(run, ["customshader/prefix", "commandlist/prefix"]);
 
+    let dump: Vec<&str> = command(&spec, "dump")
+        .values
+        .iter()
+        .map(|v| v.name.as_str())
+        .collect();
+    assert_eq!(dump, ["dump_rt", "jpg", "buf", "txt"]);
+
     let draw = command(&spec, "drawindexed");
     assert_eq!((draw.kind.as_str(), draw.arg_count), ("draw", Some(3)));
     let store = command(&spec, "store");

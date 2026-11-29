@@ -18,6 +18,14 @@ static bool ParseDrawCommand(const wchar_t *section, const wchar_t *key, wstring
 	}
 }
 
+static bool ParseFrameAnalysisDump(const wchar_t *section, const wchar_t *key, wstring *val)
+{
+	wchar_t *target = NULL;
+	operation->analyse_options = parse_enum_option_string<wchar_t *, FrameAnalysisOptions>
+		(FrameAnalysisOptionNames, buf, &target);
+	return AddCommandToList(operation, section);
+}
+
 bool ParseCommandListGeneralCommands(const wchar_t *section, const wchar_t *key, wstring *val)
 {
 	if (!wcscmp(key, L"run")) {
@@ -26,6 +34,8 @@ bool ParseCommandListGeneralCommands(const wchar_t *section, const wchar_t *key,
 		if (!wcsncmp(val->c_str(), L"commandlist", 11))
 			return ParseRunExplicitCommandList(section, key, val);
 	}
+	if (!wcscmp(key, L"dump"))
+		return ParseFrameAnalysisDump(section, key, val);
 	if (!wcscmp(key, L"handling")) {
 		if (!wcscmp(val->c_str(), L"skip"))
 			return AddCommandToList(new SkipCommand(section));

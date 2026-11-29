@@ -22,6 +22,39 @@
       "xxmi": false
     },
     {
+      "name": "dump",
+      "kind": "general",
+      "match": "exact",
+      "values": [
+        {
+          "name": "dump_rt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jpg",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "buf",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "txt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        }
+      ],
+      "source": "CommandList.cpp:ParseCommandListGeneralCommands",
+      "xxmi": false
+    },
+    {
       "name": "handling",
       "kind": "general",
       "match": "exact",

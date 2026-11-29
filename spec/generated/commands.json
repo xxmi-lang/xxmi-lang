@@ -106,7 +106,236 @@
       "name": "dump",
       "kind": "general",
       "match": "exact",
-      "values": [],
+      "values": [
+        {
+          "name": "dump_rt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_depth",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_tex",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_cb",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_vb",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_ib",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jps",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jpg",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jpeg",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dds",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jps_dds",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jpg_dds",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jpeg_dds",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "buf",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "txt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "desc",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "clear_rt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "persist",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "mono",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "filename_reg",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "filename_handle",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "log",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "hold",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_on_unmap",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_on_update",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "deferred_ctx_immediate",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "deferred_ctx_accurate",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "share_dupes",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "symlink",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_rt_jps",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_rt_dds",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_depth_jps",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_depth_dds",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_tex_jps",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_tex_dds",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_cb_txt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_vb_txt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "dump_ib_txt",
+          "match": "exact",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        }
+      ],
       "source": "CommandList.cpp:ParseCommandListGeneralCommands",
       "xxmi": false
     },

@@ -57,6 +57,33 @@
       "xxmi": true
     },
     {
+      "name": "FrameAnalysisOptionNames",
+      "values": [
+        {
+          "name": "dump_rt",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "jpg",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "buf",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        },
+        {
+          "name": "txt",
+          "source": "globals.h:FrameAnalysisOptionNames",
+          "xxmi": false
+        }
+      ],
+      "source": "globals.h:FrameAnalysisOptionNames",
+      "xxmi": false
+    },
+    {
       "name": "DXGIFormats",
       "values": [
         {

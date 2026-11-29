@@ -1,0 +1,16 @@
+[
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `dump = buf ResourceTrace bogus`",
+    "range": {
+      "start": {
+        "line": 5,
+        "character": 0
+      },
+      "end": {
+        "line": 5,
+        "character": 30
+      }
+    }
+  }
+]

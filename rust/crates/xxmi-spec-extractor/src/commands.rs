@@ -7,7 +7,7 @@ use crate::cpp::{
 };
 use crate::dll::Extraction;
 use crate::model::{MatchKind, SpecCommand, SpecCommandValue, SpecFunction, SpecResourceMember};
-use crate::operators::{OperatorPatterns, group_patterns, is_function_name};
+use crate::operators::{OperatorPatterns, enum_values, group_patterns, is_function_name};
 use crate::text::integer_value;
 
 const CL: &str = "CommandList.cpp";
@@ -130,6 +130,37 @@ fn general_commands(file: &CppFile) -> Result<Vec<SpecCommand>, AnchorNotFound> 
         ));
     }
     Ok(commands)
+}
+
+/// The options `ParseFrameAnalysisDump` parses its value against.
+/// The one word that is no option is the target, so they may stand before or after it.
+fn dump_options(x: &Extraction) -> Result<Vec<SpecCommandValue>, AnchorNotFound> {
+    static PARSE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"parse_enum_option_string(?-u:\s)*<[^>]*>(?-u:\s)*\((?-u:\s)*((?-u:\w)+)")
+            .unwrap()
+    });
+    let function = "ParseFrameAnalysisDump";
+    let body = x.dll.file(CL)?.function_body(function)?;
+    let table = PARSE
+        .captures(body)
+        .map(|m| m.get(1).map_or("", |t| t.as_str()))
+        .ok_or_else(|| AnchorNotFound::new(CL, function, "no parse_enum_option_string call"))?;
+    let file = x
+        .dll
+        .all()
+        .find(|f| f.try_array_initializer(table).is_some())
+        .ok_or_else(|| AnchorNotFound::new("DirectX11", table, "option table"))?;
+
+    Ok(enum_values(file, table)?
+        .into_iter()
+        .map(|v| SpecCommandValue {
+            name: v.name,
+            match_kind: MatchKind::Exact,
+            source: v.source,
+            xxmi: false,
+            gimi: true,
+        })
+        .collect())
 }
 
 fn merge_values(existing: &mut SpecCommand, vals: Vec<SpecCommandValue>) {
@@ -367,7 +398,11 @@ pub struct Commands {
 pub fn extract_commands(x: &Extraction) -> Result<Commands, AnchorNotFound> {
     let cl = x.dll.file(CL)?;
     let ini = x.dll.file(INI)?;
-    let general = general_commands(cl)?;
+    let mut general = general_commands(cl)?;
+    let options = x.step(Vec::new(), || dump_options(x))?;
+    if let Some(dump) = general.iter_mut().find(|c| c.name == "dump") {
+        merge_values(dump, options);
+    }
     let draw = draw_commands(cl)?;
 
     // ParseCommandListGeneralCommands falls through to ParseDrawCommand for anything else,
