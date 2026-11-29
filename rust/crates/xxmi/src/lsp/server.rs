@@ -223,6 +223,8 @@ impl<'a> Server<'a> {
     /// unpacking an archive reports hundreds of created files at once.
     pub fn files_changed(&mut self, changed: Vec<(String, bool)>) {
         let mut seen = HashSet::new();
+        let mut dropped = false;
+        let refresh = changed.iter().any(|(uri, _)| is_watched_file(uri));
         for (uri, created) in changed {
             // The editor buffer wins; a repeated uri is read from disk only once.
             if self.documents.get(&uri).is_some() || !seen.insert(uri.clone()) {
@@ -230,11 +232,29 @@ impl<'a> Server<'a> {
             }
 
             let path = uri_to_path(&uri);
-            if self.workspace.reload(&path).is_none() && created {
+            if self.workspace.reload(&path).is_some() {
+                continue;
+            }
+            if created {
                 self.index_created(&path);
+            } else {
+                dropped |= self.drop_deleted_folder(&path);
             }
         }
-        self.publish(false);
+        if refresh || dropped {
+            self.publish(false);
+        }
+    }
+
+    /// Drops the indexed files under a path that is gone.
+    /// The client reports a deleted folder as one event for the folder:
+    /// its `.ini` files are not reported one by one.
+    fn drop_deleted_folder(&mut self, folder: &Path) -> bool {
+        let files = self.workspace.paths_under(folder);
+        for file in &files {
+            self.workspace.reload(file);
+        }
+        !files.is_empty()
     }
 
     /// Loads a file the startup index would have loaded.
@@ -373,6 +393,12 @@ impl<'a> Server<'a> {
         }
         added.is_ok()
     }
+}
+
+/// The files the client's `**/*.{ini,toml}` watcher reports; any other path may be a folder.
+fn is_watched_file(uri: &str) -> bool {
+    let lower = uri.to_lowercase();
+    lower.ends_with(".ini") || lower.ends_with(".toml")
 }
 
 /// `xxmi.requirePackage` of the settings answer; off unless it is `true`.

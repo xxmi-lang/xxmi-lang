@@ -1,12 +1,13 @@
 //! XM107: a section name the DLL has already seen in an earlier file (it keeps the first).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::duplicate_grade::grade;
 use super::loaded_files::{loaded_files, loads_before};
 use super::{Finding, RuleContext};
 use crate::model::{IniFile, SectionModel};
 use crate::paths::relative_path;
+use crate::workspace::FileId;
 
 type Copy<'a> = (usize, &'a SectionModel);
 
@@ -34,21 +35,50 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
 
 /// The copy the DLL keeps for each name: the first in its own load order (see `load_order`).
 fn winners<'a>(context: &RuleContext<'a>) -> HashMap<String, Copy<'a>> {
+    let wanted = own_names(context);
+    // A stale file is only looked up when it would win:
+    // the common lint costs no file system calls.
+    let mut present: HashMap<FileId, bool> = HashMap::new();
+
     let mut winners: HashMap<String, Copy> = HashMap::new();
     for (id, other) in loaded_files(context) {
         for section in &other.sections {
-            if !clashes(context, other, section) {
+            let key = section.qualified_name.to_lowercase();
+            if !wanted.contains(&key) || !clashes(context, other, section) {
                 continue;
             }
-            let key = section.qualified_name.to_lowercase();
-            let beats =
-                |&(first_id, _): &Copy| first_id != id && loads_before(context, id, first_id);
-            if winners.get(&key).is_none_or(beats) {
+            let present = || {
+                *present
+                    .entry(id)
+                    .or_insert_with(|| context.workspace.is_present(other))
+            };
+            if wins(context, winners.get(&key), id, present) {
                 winners.insert(key, (id, section));
             }
         }
     }
     winners
+}
+
+/// Whether a copy in file `id` replaces the current winner: it loads earlier and is still there.
+fn wins(
+    context: &RuleContext,
+    current: Option<&Copy>,
+    id: FileId,
+    present: impl FnOnce() -> bool,
+) -> bool {
+    let beats = |&(first_id, _): &Copy| first_id != id && loads_before(context, id, first_id);
+    current.is_none_or(beats) && (id == context.file_id || present())
+}
+
+/// The names of the linted file's own sections: the only ones whose winner is ever read.
+fn own_names(context: &RuleContext) -> HashSet<String> {
+    let file = context.file;
+    file.sections
+        .iter()
+        .filter(|section| clashes(context, file, section))
+        .map(|section| section.qualified_name.to_lowercase())
+        .collect()
 }
 
 fn clashes(context: &RuleContext, file: &IniFile, section: &SectionModel) -> bool {

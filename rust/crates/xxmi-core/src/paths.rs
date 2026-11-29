@@ -166,6 +166,11 @@ impl PathResolver {
         fs::metadata(path).is_ok_and(|m| m.is_dir())
     }
 
+    /// Whether `path` is still on disk; the files of an in-memory resolver are all there.
+    pub fn exists(&self, path: &Path) -> bool {
+        self.virtual_dirs.is_some() || fs::metadata(path).is_ok()
+    }
+
     /// Directory entries (names), or `None` if `dir` can't be read.
     pub fn list(&self, dir: &Path) -> Option<Rc<Vec<String>>> {
         if let Some(dirs) = &self.virtual_dirs {

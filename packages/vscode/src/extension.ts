@@ -54,7 +54,11 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     documentSelector: [{ scheme: 'file', language: 'migoto' }],
     synchronize: {
       configurationSection: 'xxmi',
-      fileEvents: vscode.workspace.createFileSystemWatcher('**/*.{ini,toml}'),
+      fileEvents: [
+        vscode.workspace.createFileSystemWatcher('**/*.{ini,toml}'),
+        // A deleted folder is one event for the folder, not for the files in it.
+        vscode.workspace.createFileSystemWatcher('**/*', true, true, false),
+      ],
     },
   };
   const server = serverOptions(context);

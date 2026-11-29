@@ -145,6 +145,24 @@ impl Workspace {
         self.targets.contains(&file.path)
     }
 
+    /// Whether the file can still be loaded: an editor buffer or a file on disk.
+    /// An index entry goes stale when its folder is deleted,
+    /// which the client may not report file by file.
+    pub fn is_present(&self, file: &IniFile) -> bool {
+        self.overlay_for(&file.path).is_some() || self.resolver.exists(&file.path)
+    }
+
+    /// Paths of the loaded files below `folder`.
+    pub fn paths_under(&self, folder: &Path) -> Vec<PathBuf> {
+        let folder = resolve_path(folder);
+        self.files
+            .iter()
+            .map(|file| &file.path)
+            .filter(|path| path.starts_with(&folder) && **path != folder)
+            .cloned()
+            .collect()
+    }
+
     pub fn package_root(&self, file: &IniFile) -> Option<&Path> {
         self.package_roots.get(&file.path).map(PathBuf::as_path)
     }
