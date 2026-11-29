@@ -22,7 +22,7 @@ use crate::glob::Glob;
 use crate::lint::ConfigLoader;
 use crate::lookup::Lookup;
 use crate::model::{IniFile, LowerOptions, lower_ini};
-use crate::paths::{PathResolver, relative_path, resolve_path};
+use crate::paths::{PathResolver, is_below, relative_path, resolve_path};
 use crate::profile::Profile;
 use crate::trace;
 
@@ -158,7 +158,7 @@ impl Workspace {
         self.files
             .iter()
             .map(|file| &file.path)
-            .filter(|path| path.starts_with(&folder) && **path != folder)
+            .filter(|path| is_below(path, &folder))
             .cloned()
             .collect()
     }

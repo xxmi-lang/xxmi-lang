@@ -63,6 +63,18 @@ pub fn resolve_path(path: &Path) -> PathBuf {
     out
 }
 
+/// Whether `path` lies strictly inside `folder`, comparing components like `relative_path`.
+pub fn is_below(path: &Path, folder: &Path) -> bool {
+    let mut path = path.components();
+    for expected in folder.components() {
+        match path.next() {
+            Some(actual) if component_key(actual) == component_key(expected) => {}
+            _ => return false,
+        }
+    }
+    path.next().is_some()
+}
+
 /// `path.relative(from, to)` for two resolved paths, with the host separator.
 pub fn relative_path(from: &Path, to: &Path) -> String {
     let from: Vec<_> = from.components().collect();
