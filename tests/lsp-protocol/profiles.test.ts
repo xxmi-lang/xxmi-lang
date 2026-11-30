@@ -46,24 +46,31 @@ describe('xxmi-lsp game profile', { timeout: 30_000 }, () => {
     expect((await diagnostics).filter((d) => d.severity === 1)).toEqual([]);
   });
 
-  it('resolves ShapeKeys when the Satan1c ZZMI profile is selected', async () => {
+  it('detects the Satan1c ZZMI profile from ShapeKeys references in auto mode', async () => {
     const s = begin();
     const text = [
       '[Present]',
-      '$\\ZZMI\\sk_index = 0',
+      'Resource\\ZZMI\\SKBase = null',
       'Resource\\ZZMI\\SKDeltas = null',
-      'run = CommandList\\ZZMI\\SetShapeKeyValue',
-      'run = CommandList\\ZZMI\\ApplyShapekeys',
+      'Resource\\ZZMI\\SKIdentity = null',
+      'Resource\\ZZMI\\SKMultipliers = null',
+      'Resource\\ZZMI\\SKOverrides = null',
+      '$\\ZZMI\\sk_deltas_count = 24061',
+      'run = CommandList\\ZZMI\\ApplyShapeKeys',
+      'run = CommandList\\ZZMI\\GatherSKData',
+      'run = CommandListMissing',
     ].join('\n');
     const path = s.write('a.ini', text);
     const initial = s.next(path, hasCode('XM201'));
     await s.start();
     await s.open(path, text);
-    await initial;
+    expect((await initial).map((d) => d.message)).toEqual([
+      'Unresolved command list `CommandListMissing`.',
+    ]);
 
-    const after = s.next(path, resolved);
-    await s.changeSettings({ miPackage: 'zzmi-satan1c' });
-    expect((await after).filter((d) => d.severity === 1)).toEqual([]);
+    const forced = s.next(path, hasCode('XM202'));
+    await s.changeSettings({ miPackage: 'zzmi' });
+    expect(hasCode('XM201')(await forced)).toBe(true);
   });
 
   it('honors the profile of xxmi.toml over detection', async () => {

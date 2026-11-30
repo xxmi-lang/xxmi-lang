@@ -24,11 +24,14 @@ pub struct Evidence<'a> {
 /// `xxmi.toml`, then the package's folder, then what its files reference; the generic profile
 /// when none of them decides.
 pub fn detect(evidence: &Evidence) -> &'static Profile {
-    evidence
-        .configured
-        .or_else(|| from_layout(evidence))
+    if let Some(configured) = evidence.configured {
+        return configured;
+    }
+
+    let base = from_layout(evidence)
         .or_else(|| from_references(evidence))
-        .unwrap_or_else(generic)
+        .unwrap_or_else(generic);
+    from_fork_references(evidence, base).unwrap_or(base)
 }
 
 /// A package folder named after the MI (`.../ZZMI/d3dx.ini`), or one holding `Core/<MI>/`.
@@ -81,11 +84,49 @@ fn from_references(evidence: &Evidence) -> Option<&'static Profile> {
     }
 }
 
+/// A reference to an export unique to a fork distinguishes it from its base importer.
+fn from_fork_references(evidence: &Evidence, base: &Profile) -> Option<&'static Profile> {
+    let fork = PROFILES
+        .iter()
+        .find(|profile| profile.id != base.id && profile.mi_id() == base.id)?;
+    let base_snapshot = evidence.snapshots.iter().find(|s| s.name == base.id)?;
+    let fork_snapshot = evidence.snapshots.iter().find(|s| s.name == fork.id)?;
+
+    let mut references: HashSet<String> = evidence
+        .files
+        .iter()
+        .flat_map(|file| &file.references)
+        .filter(|reference| library_namespace(&reference.text).is_some())
+        .map(|reference| reference.text.to_lowercase())
+        .collect();
+
+    for name in snapshot_names(base_snapshot) {
+        references.remove(&name.to_lowercase());
+    }
+
+    snapshot_names(fork_snapshot)
+        .any(|name| references.contains(&name.to_lowercase()))
+        .then_some(fork)
+}
+
+fn snapshot_names(snapshot: &SymbolSnapshot) -> impl Iterator<Item = &str> {
+    snapshot
+        .sections
+        .iter()
+        .map(|section| section.qualified_name.as_str())
+        .chain(
+            snapshot
+                .variables
+                .iter()
+                .map(|variable| variable.key.as_str()),
+        )
+}
+
 /// Snapshot names by lower-cased namespace.
 fn namespace_owners(snapshots: &[SymbolSnapshot]) -> HashMap<String, Vec<&str>> {
     let mut owners: HashMap<String, Vec<&str>> = HashMap::new();
     for snapshot in snapshots {
-        // Forks share namespaces with their base package and require explicit selection.
+        // Only the base contributes namespace evidence for a shared importer.
         if by_id(&snapshot.name).is_some_and(|profile| profile.id != profile.mi_id()) {
             continue;
         }
