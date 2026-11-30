@@ -293,11 +293,18 @@ static bool scan_namespace_res_body(TSLexer *lexer, bool probe) {
             }
             consume(lexer);
             break;
+        case '-':
+            // The first namespace segment takes any character (NamespaceScanner, ParsingParent):
+            // a hyphen only ends the name once a closing backslash was seen
+            consume(lexer);
+            if (found_end) {
+                return true;
+            }
+            break;
         case '=':
         case '&':
         case '|':
         case '+':
-        case '-':
         case '/':
         case '*':
         case '<':
@@ -520,12 +527,14 @@ callable:
                 // Perform an extra lookahead
                 array_push(&scanner->word, lexer->lookahead);
                 consume(lexer); // consume the 'p'
-                if (towlower(lexer->lookahead) == 'r') {
+                // A prefix only counts where the grammar expects it: `preset = Foo` at the start of
+                // a command list line is an instruction, and must reach the internal keyword lexer
+                if (towlower(lexer->lookahead) == 'r' && valid_symbols[PRESET_HEADER_PREFIX]) {
                     lexer->result_symbol = PRESET_HEADER_PREFIX;
                     target_term = "preset";
                     search_lengths[0] = 6;
                 }
-                else if (towlower(lexer->lookahead) == 'o') {
+                else if (towlower(lexer->lookahead) == 'o' && valid_symbols[RESOURCEPOOL_HEADER_PREFIX]) {
                     lexer->result_symbol = RESOURCEPOOL_HEADER_PREFIX;
                     target_term = "pool";
                     search_lengths[0] = 4;
@@ -776,8 +785,34 @@ static inline bool scan_not_pooled_variable_lookahead(Scanner *scanner, TSLexer 
         // fprintf(stderr, "[Lykare]: first 4 chars matched 'pool', checking for index expression\n");
 
         bool tmp = false;
+        // FindResourceCopyTargetTokenEnd: the first namespace segment takes any character,
+        // including spaces and `[`, and hyphens are part of the name
+        bool in_namespace_parent = false;
+        bool seen_namespace = false;
 
         for (;;) {
+            if (in_namespace_parent) {
+                if (is_eof(lexer) || lookahead == '\n') {
+                    break;
+                }
+
+                if (lookahead == '\\') {
+                    in_namespace_parent = false;
+                }
+
+                consume(lexer);
+                lookahead = lexer->lookahead;
+                continue;
+            }
+
+            if (lookahead == '\\' && !seen_namespace) {
+                in_namespace_parent = true;
+                seen_namespace = true;
+                consume(lexer);
+                lookahead = lexer->lookahead;
+                continue;
+            }
+
             if (lookahead == '[') {
                 res = false;
                 break;
@@ -798,7 +833,6 @@ static inline bool scan_not_pooled_variable_lookahead(Scanner *scanner, TSLexer 
             case '^':
             case '(':
             case ')':
-            case '-':
             case '!':
                 tmp = true;
                 break;
@@ -1096,7 +1130,9 @@ static inline bool scan_for_regex_suffix(Scanner *scanner, TSLexer *lexer, const
 
                 strlwr(scanner->word.contents);
 
-                if (!strcmp(scanner->word.contents, "pattern")) {
+                // IniHandler.cpp:2988: the Replace parent only needs to start with "Pattern"
+                if (lexer->lookahead == '.' ? !strncmp(scanner->word.contents, "pattern", 7)
+                                            : !strcmp(scanner->word.contents, "pattern")) {
                     if (lexer->lookahead == '.') {
                         ss = REPSEARCH;
                         reset(scanner);
