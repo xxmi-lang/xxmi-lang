@@ -485,3 +485,15 @@ jobs:
 
       - if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: docker logs mcp-acceptance
+
+  docker:
+    # The main branch ruleset still requires this check name.
+    needs: docker-rust
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require the MCP image checks to pass
+        env:
+          DOCKER_RUST_RESULT: ${{ needs.docker-rust.result }}
+        run: test "$DOCKER_RUST_RESULT" = success
