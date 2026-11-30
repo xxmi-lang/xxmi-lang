@@ -146,10 +146,10 @@ jobs:
         shell: bash
         run: |
           failed=0
-          for profile in gimi srmi wwmi zzmi himi efmi; do
+          for profile in gimi srmi wwmi zzmi zzmi-satan1c himi efmi; do
             repo=$(node -p "require('./snapshots/$profile.json').source.repository")
             commit=$(node -p "require('./snapshots/$profile.json').source.commit")
-            mi=$(echo "$profile" | tr '[:lower:]' '[:upper:]')
+            mi=$(echo "${profile%-satan1c}" | tr '[:lower:]' '[:upper:]')
             dir="$RUNNER_TEMP/$profile-package"
             git init -q "$dir"
             git -C "$dir" remote add origin "$repo"

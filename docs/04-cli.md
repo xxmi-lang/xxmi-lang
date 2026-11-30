@@ -10,7 +10,7 @@ xxmi lint [paths…]            Lint files/folders. Default path: .
     --rules XM201,XM202       only these
     --max-warnings N          exit 1 if exceeded
     --require-package         skip files not inside a package (no d3dx.ini in a parent folder)
-    --mi-package ID           game profile for every package: xxmi, gimi, srmi, wwmi, zzmi, himi, efmi (default: detect per package)
+    --mi-package ID           game profile for every package: xxmi, gimi, srmi, wwmi, zzmi, zzmi-satan1c, himi, efmi (default: detect per package)
     --spec FILE               use this spec.json instead of the built-in one
     --stdin --stdin-path P    lint the text on stdin as if it were the file P
 

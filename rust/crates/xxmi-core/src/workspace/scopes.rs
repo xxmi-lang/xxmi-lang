@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 use crate::model::IniFile;
 use crate::profile::{Evidence, Profile, detect, generic};
 
+use super::package::is_core_file;
+use super::snapshot::SymbolSnapshot;
 use super::symbols::SymbolTable;
 use super::{FileId, Workspace};
 
@@ -72,10 +74,9 @@ fn scope(workspace: &Workspace, root: Option<&Path>, files: Vec<FileId>) -> Scop
         symbols.add_file(id, &workspace.files[id]);
     }
 
-    // A package that ships its own copy of the library wins over the snapshot.
-    let library = workspace.library_of(profile);
-    if let Some(snapshot) =
-        library.filter(|s| !s.namespaces.iter().any(|ns| symbols.has_namespace(ns)))
+    if let Some(snapshot) = workspace
+        .library_of(profile)
+        .filter(|snapshot| !has_local_library(workspace, root, &files, snapshot))
     {
         symbols.add_snapshot(snapshot);
     }
@@ -86,6 +87,26 @@ fn scope(workspace: &Workspace, root: Option<&Path>, files: Vec<FileId>) -> Scop
         symbols,
         files,
     }
+}
+
+// A local package's library is authoritative. A mod can share its namespace without replacing it.
+fn has_local_library(
+    workspace: &Workspace,
+    root: Option<&Path>,
+    files: &[FileId],
+    snapshot: &SymbolSnapshot,
+) -> bool {
+    let Some(root) = root else {
+        return false;
+    };
+    files.iter().any(|&id| {
+        let file = &workspace.files[id];
+        is_core_file(&file.path, root)
+            && snapshot
+                .namespaces
+                .iter()
+                .any(|ns| ns.eq_ignore_ascii_case(&file.namespace))
+    })
 }
 
 /// The profile, and whether detection found nothing and the generic one stands in.

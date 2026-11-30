@@ -13,8 +13,9 @@ const hasCode =
   (code: string) =>
   (d: Diagnostic[]): boolean =>
     d.some((x) => x.code === code);
-// XM201 is an unresolved reference, XM206 one whose library namespace is not loaded.
-const unresolved = (d: Diagnostic[]): boolean => hasCode('XM201')(d) || hasCode('XM206')(d);
+// XM201 and XM202 are unresolved sections and resources. XM206 is an unloaded namespace.
+const unresolved = (d: Diagnostic[]): boolean =>
+  hasCode('XM201')(d) || hasCode('XM202')(d) || hasCode('XM206')(d);
 const resolved = (d: Diagnostic[]): boolean => !unresolved(d);
 
 let session: Session | undefined;
@@ -28,6 +29,43 @@ afterEach(() => {
 });
 
 describe('xxmi-lsp game profile', { timeout: 30_000 }, () => {
+  it('resolves SlotFix references even when a standalone mod declares ZZMI', async () => {
+    const s = begin();
+    const text = [
+      'namespace = ZZMI',
+      '[Present]',
+      ZZMI_REF,
+      'Resource\\ZZMI\\LightMap = null',
+      'Resource\\ZZMI\\MaterialMap = null',
+    ].join('\n');
+    const path = s.write('a.ini', text);
+    const diagnostics = s.next(path, () => true);
+    await s.start();
+    await s.open(path, text);
+
+    expect((await diagnostics).filter((d) => d.severity === 1)).toEqual([]);
+  });
+
+  it('resolves ShapeKeys when the Satan1c ZZMI profile is selected', async () => {
+    const s = begin();
+    const text = [
+      '[Present]',
+      '$\\ZZMI\\sk_index = 0',
+      'Resource\\ZZMI\\SKDeltas = null',
+      'run = CommandList\\ZZMI\\SetShapeKeyValue',
+      'run = CommandList\\ZZMI\\ApplyShapekeys',
+    ].join('\n');
+    const path = s.write('a.ini', text);
+    const initial = s.next(path, hasCode('XM201'));
+    await s.start();
+    await s.open(path, text);
+    await initial;
+
+    const after = s.next(path, resolved);
+    await s.changeSettings({ miPackage: 'zzmi-satan1c' });
+    expect((await after).filter((d) => d.severity === 1)).toEqual([]);
+  });
+
   it('honors the profile of xxmi.toml over detection', async () => {
     const s = begin();
     s.write('xxmi.toml', 'profile = "wwmi"\n');

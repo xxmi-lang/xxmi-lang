@@ -1,0 +1,5085 @@
+{
+  "version": 1,
+  "name": "zzmi-satan1c",
+  "source": {
+    "repository": "https://github.com/Satan1c/ZZMI-Package",
+    "commit": "1ed30dbb82c77770b39cce36cd09fc7fc09301d0"
+  },
+  "namespaces": [
+    "Character",
+    "Core\\ZZMI\\Libraries\\Character\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\Game\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\HP bar\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\MergedSkeleton\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\Offset\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\Shapekeys\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\SlotFix\\Includes.ini",
+    "Core\\ZZMI\\Libraries\\TTLib\\Includes.ini",
+    "Game",
+    "Healthbar",
+    "MergedSkeleton",
+    "Offset",
+    "SlotFix",
+    "SlotFix\\Matches",
+    "TTL",
+    "ZZMI",
+    "ZZMIv1",
+    "shaderfixes\\help.ini",
+    "zHealthbar"
+  ],
+  "sections": [
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\.Judge",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 254
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\.NextGeneration",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 132
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\BeginSkinning",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 171
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\Check",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 196
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\EndSkinning",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 178
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\Is",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 212
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\Mark",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 187
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\Resolve",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 108
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\Restore",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 147
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\RestoreParams",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 161
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\Save",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 140
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Character\\SaveParams",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 151
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Game\\.Begin",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 53
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Game\\.End",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 60
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Game\\BindPlacement",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 81
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Game\\UsePalette",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 66
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Game\\Where",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 73
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Healthbar\\.Reset",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 738
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Healthbar\\RequestUpdate",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 8
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Healthbar\\SetValue",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 526
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Assemble",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 294
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.ClearCharacter",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 224
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Defer",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 304
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Gather",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 263
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Merge",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 278
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Order",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 179
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Pose",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 150
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Record",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 250
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Redo",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 322
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.RedoNext",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 341
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Register",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 188
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Reskin",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 356
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Trace",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 370
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\.Usage",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 239
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\MergedSkeleton\\Apply",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 133
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\.Compute",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 258
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\.Draw",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 204
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\.Fit",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 183
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\.Place",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 221
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\.Reelect",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 167
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\.Register",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 141
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\.Skinned",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 116
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\Offset\\Apply",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 101
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\shaderfixes\\help.ini\\Initialize",
+      "path": "Core/ZZMI/help.ini",
+      "line": 10
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\.SlotFix.CharactersWeapons.Glow",
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 156
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\.SlotFix.CharactersWeapons.Glow.Censor",
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 551
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\CleanUp",
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 992
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\Matches\\.Run",
+      "path": "Core/ZZMI/Libraries/SlotFix/Matches.ini",
+      "line": 19
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\Matches\\Match",
+      "path": "Core/ZZMI/Libraries/SlotFix/Matches.ini",
+      "line": 9
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\SaveDefault",
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 981
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\SaveDefault.All",
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 974
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\SlotFix\\SlotFix",
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 25
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ApplyAgentSelect",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1115
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ApplyAgentSelectResolve",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1141
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ApplyLateWorldComposite",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 972
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ApplyNativeUI",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1238
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ApplyParams",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1480
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ApplyParamsObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1496
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ApplyPresentFallback",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1300
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BackupOutputs",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1522
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Batch.Post",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 443
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Batch.Pre",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 421
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Batch.PreObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 455
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BeginPendingLayer",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 589
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BeginPendingLayerObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 634
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BindBackLayer",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1416
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BindBackLayerObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1445
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BindFrontLayer",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1401
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BindFrontLayerObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1434
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\BindTransparencyTex",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 523
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\C",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 279
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\CaptureLegacyDraw",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 468
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\CaptureObjectDraw",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 496
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ClearDrawArgs",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 819
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Component",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 275
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Create",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 354
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\D",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 266
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\DepthMask",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 828
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\DepthMask.Stamp",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 884
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Destroy",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 361
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\DM",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 842
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Draw",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 246
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Draw.Impl",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 285
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Draw.ImplObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 318
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\DrawFromVars",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 814
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\DrawIndexedAutoOrArgs",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 803
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Drop",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 332
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\EnsureCaptureTargets",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 554
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\EnsureCaptureTargetsObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 604
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Except",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 348
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\FrameReset",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 181
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\GameHooks.Classify",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 55
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\LatchCallParams",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 370
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\LatchCallParamsObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 386
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Mask",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 836
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\MaskBatch",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 855
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\MB",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 881
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\MeshMask",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 839
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\PopParams",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1509
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.B",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 677
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.B.Obj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 755
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.F",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 658
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.F.Obj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 736
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.Mask.B",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 716
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.Mask.B.Obj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 794
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.Mask.F",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 697
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Prepare.Mask.F.Obj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 775
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ProbeAgentSelectResolve",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1108
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ProbeLateWorldFlip",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 923
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ProbeLateWorldTransfer",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 957
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\PublishLegacyResources",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 540
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\PushParams",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1467
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\RequestUIPlacement",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 77
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\ResetCallParams",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 407
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\RestoreOutputs",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1529
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\RestoreT69",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 532
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\SM",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 852
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\SolidMask",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 845
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\T",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 272
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\Transparency",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 269
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\UIPlacement.Measure",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 209
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\UIPlacement.MeasureMatch",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 184
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\UIPlacement.Publish",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 115
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\UIPlacement.Transfer",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 140
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\UnbindLayer",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1456
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\TTL\\WorldDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 178
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\zHealthbar\\.Clear",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 26
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\zHealthbar\\.SetValue",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 73
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\.Clear.Aliases",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 31
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\.Clear.Main",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 22
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\.Set.FromAlias",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 19
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\ApplyShapekeys",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 68
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\GatherSKData",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 29
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\ResetData",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 39
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\SetShapeKeyValue",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 99
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\SetTex",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 3
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMI\\SetTextures",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 3
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMIv1\\PassWindowInfo",
+      "path": "Core/ZZMI/main.ini",
+      "line": 150
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMIv1\\PrintText",
+      "path": "Core/ZZMI/main.ini",
+      "line": 22
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMIv1\\RenderGUI",
+      "path": "Core/ZZMI/main.ini",
+      "line": 277
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMIv1\\RenderText",
+      "path": "Core/ZZMI/main.ini",
+      "line": 167
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMIv1\\Skin",
+      "path": "Core/ZZMI/main.ini",
+      "line": 95
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandList\\ZZMIv1\\SkinTexture",
+      "path": "Core/ZZMI/main.ini",
+      "line": 127
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandListSkinTexture",
+      "path": "Core/ZZMI/d3dx_patch.ini",
+      "line": 4
+    },
+    {
+      "kind": "commandlist",
+      "qualifiedName": "CommandListUnbindAllRenderTargets",
+      "path": "d3dx.ini",
+      "line": 1101
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\MergedSkeleton\\.Assemble.CS",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 412
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\MergedSkeleton\\.Gather.CS",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 394
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\MergedSkeleton\\.Register.CS",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 379
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\MergedSkeleton\\.Relate.CS",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 402
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\MergedSkeleton\\.Trace.CS",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 421
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\MergedSkeleton\\.Usage.CS",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 386
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\Offset\\.Fit",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 272
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\Offset\\.Place",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 280
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\Offset\\.Scale",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 290
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\shaderfixes\\help.ini\\FormatText",
+      "path": "Core/ZZMI/help.ini",
+      "line": 37
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\AgentSelectBack",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1200
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\AgentSelectFront",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1218
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\AgentSelectResolveBack",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1164
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\AgentSelectResolveFront",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1182
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureBack",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 664
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureBackObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 742
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureFront",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 645
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureFrontObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 723
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureMaskBack",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 702
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureMaskBackObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 780
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureMaskFront",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 683
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\CaptureMaskFrontObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 761
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\DepthMask",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 903
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\FallbackBack",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1333
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\FallbackBackObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1367
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\FallbackFront",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1350
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\FallbackFrontObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1384
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\LateWorldBack",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1035
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\LateWorldBackObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1069
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\LateWorldFlipDetect",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 938
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\LateWorldFront",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1052
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\LateWorldFrontObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1086
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\UI6443Back",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1261
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\UI6443Front",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1279
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\UIPlacementMeasure",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 224
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\TTL\\UIPlacementPublish",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 121
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\zHealthbar\\.OrderIds",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 104
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\zHealthbar\\.SummHp",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 131
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\ZZMI\\ApplyShapekeys",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 86
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\ZZMI\\SetShapeKeyValue",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 103
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\ZZMI\\SKDataGather",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 53
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\ZZMIv1\\FormatText",
+      "path": "Core/ZZMI/main.ini",
+      "line": 181
+    },
+    {
+      "kind": "customshader",
+      "qualifiedName": "CustomShader\\ZZMIv1\\RenderText",
+      "path": "Core/ZZMI/main.ini",
+      "line": 209
+    },
+    {
+      "kind": "key",
+      "qualifiedName": "Key\\ZZMIv1\\ToggleHuntingModeGuide",
+      "path": "Core/ZZMI/main.ini",
+      "line": 14
+    },
+    {
+      "kind": "key",
+      "qualifiedName": "Key\\ZZMIv1\\ToggleMods",
+      "path": "Core/ZZMI/main.ini",
+      "line": 4
+    },
+    {
+      "kind": "key",
+      "qualifiedName": "Key\\ZZMIv1\\ToggleUserGuide",
+      "path": "Core/ZZMI/main.ini",
+      "line": 9
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\Characters",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 55
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\CopyFrame",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 90
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\CopyOf",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 87
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\DecidedBy",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 97
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\JudgedBy",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 101
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\Marked",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 80
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\MarkX",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 71
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\MarkZ",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 75
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\OwnedBy",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 94
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\Parts",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 62
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\SavedT",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 66
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Character\\SavedU",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 68
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Bones",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 96
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\CharacterGeneration",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 71
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\CharacterGenerationOf",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 88
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\CharacterOf",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 90
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\End",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 75
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\EndSlot",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 125
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Epoch",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 77
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\GatherFrame",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 100
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Generation",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 86
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\LastSlot",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 122
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Local",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 92
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Next",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 73
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Offset",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 94
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Parts",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 81
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\PassFrame",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 120
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Pending",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 130
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\PendingCount",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 128
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Replaced",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 98
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\SkinBlends",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 107
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\SkinCount",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 113
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\SkinOutputs",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 109
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\SkinPositions",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 105
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\SkinShader",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 117
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\SkinStart",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 111
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\SkinStride",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 115
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Stores",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 59
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\MergedSkeleton\\Tables",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 65
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\CharacterGeneration",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 42
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\CharacterGenerationOf",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 67
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\CharacterOf",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 69
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\CharacterRecords",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 36
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\ComponentRecords",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 52
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Drawn",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 92
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\ElectionFrame",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 47
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\GameOutputs",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 71
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Generation",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 65
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Hips",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 89
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\LastGameOutputs",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 73
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Offset",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 87
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Outputs",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 59
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Palettes",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 57
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Parity",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 81
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\PlacedPass",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 79
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Previous",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 83
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\ReferenceSlot",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 44
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\SavedT",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 98
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\SavedU",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 96
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\Scale",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 85
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\SkinnedFrame",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 77
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\Offset\\SkinnedPass",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 75
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\SlotFix\\Matches\\Cache",
+      "path": "Core/ZZMI/Libraries/SlotFix/Matches.ini",
+      "line": 106
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\SlotFix\\t",
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 1011
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\TTL\\UIPlacementCallers",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 47
+    },
+    {
+      "kind": "pool",
+      "qualifiedName": "Pool\\TTL\\UIPlacementRecords",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 51
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Character\\GameBlend",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 52
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Character\\GamePalette",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 53
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Character\\GamePositions",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 51
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Character\\Of",
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 49
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Game\\Palette",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 31
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Game\\WholePalette",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 33
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.BlendCopy",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 38
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.RedoOutput",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 48
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Saved.Blend",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 45
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Saved.Output",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 47
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Saved.Palette",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 46
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Saved.Position",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 44
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Store",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 42
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Table",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 43
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Trace",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 50
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\MergedSkeleton\\.Trace.Count",
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 54
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Offset\\CharacterRecord",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 31
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Offset\\ComponentRecord",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 32
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Offset\\Output",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 33
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Offset\\Palette",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 29
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Offset\\ReferencePalette",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 30
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\Offset\\SavedCB0",
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 34
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\Font",
+      "path": "Core/ZZMI/help.ini",
+      "line": 46
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\Help",
+      "path": "Core/ZZMI/help.ini",
+      "line": 41
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\HelpFull",
+      "path": "Core/ZZMI/help.ini",
+      "line": 39
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\HelpShort",
+      "path": "Core/ZZMI/help.ini",
+      "line": 40
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\Notification",
+      "path": "Core/ZZMI/help.ini",
+      "line": 43
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\NotificationParams",
+      "path": "Core/ZZMI/help.ini",
+      "line": 45
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\NotificationParamsDefault",
+      "path": "Core/ZZMI/help.ini",
+      "line": 64
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\Params",
+      "path": "Core/ZZMI/help.ini",
+      "line": 42
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\ParamsFull",
+      "path": "Core/ZZMI/help.ini",
+      "line": 48
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\shaderfixes\\help.ini\\ParamsShort",
+      "path": "Core/ZZMI/help.ini",
+      "line": 56
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackAux",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1542
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackAuxObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1557
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackColor",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1540
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackColor1",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1541
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackColor1Obj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1556
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackColorObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1555
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1543
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\BackDepthObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1558
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\Fakeo0.B",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1591
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\Fakeo0.F",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1587
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\Fakeo1.B",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1592
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\Fakeo1.F",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1588
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\Fakeo6.B",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1593
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\Fakeo6.F",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1589
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FakeoD.B",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1594
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FakeoD.F",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1590
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontAux",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1538
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontAuxObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1553
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontColor",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1536
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontColor1",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1537
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontColor1Obj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1552
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontColorObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1551
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1539
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\FrontDepthObj",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1554
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\LateWorldDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1569
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\LateWorldProbeDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1571
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\LateWorldProbeTarget",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1570
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\LateWorldTarget",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1568
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\LayoutData",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1597
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\MeshMaskColor",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1548
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\MeshMaskDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1547
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\PortraitRT",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1596
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SavedLegacySceneDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1546
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SavedO0",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1560
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SavedO1",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1561
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SavedO2",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1562
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SavedO3",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1563
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SavedOD",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1564
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SavedT69",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1565
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\SceneDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1544
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\TransparencyTex",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1595
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacement",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 40
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacementQuad",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 59
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacementRecord",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 65
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacementSavedCSCB0",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 67
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacementSavedCSCB1",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 68
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacementSavedCST0",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 66
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacementSavedCSU0",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 69
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UIPlacementSavedCSU1",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 70
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\UITarget",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1567
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\WorldRTFlip",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1574
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\TTL\\WorldSceneDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 1545
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\zHealthbar\\.UAV",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 99
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\D",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 8
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\Diffuse",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 10
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\EmptyGlowMap",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 37
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\FlatNormalMap",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 35
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\G",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 12
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\G2",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 13
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\G3",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 14
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\GlowGradient",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 14
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\GlowMap",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 15
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\GlowMap2",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 16
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\GlowMap3",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 17
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\L",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 10
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\LightMap",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 12
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\M",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 11
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\MaterialMap",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 13
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\N",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 9
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\NormalMap",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 11
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\SKBase",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 116
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\SKDeltas",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 118
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\SKIdentity",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 120
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\SKMultipliers",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 122
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\SKOverrides",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 124
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\W",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 15
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\W2",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 16
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\W3",
+      "path": "Core/ZZMI/Libraries/SlotFix/Aliases.ini",
+      "line": 17
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\WengineFx",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 18
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\WengineFx2",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 19
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMI\\WengineFx3",
+      "path": "Core/ZZMI/Libraries/SlotFix/Resources/Resources.ini",
+      "line": 20
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\DebugRW",
+      "path": "Core/ZZMI/main.ini",
+      "line": 144
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\ErrorIncompatibleVersionModNameParams",
+      "path": "Core/ZZMI/main.ini",
+      "line": 330
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\ErrorOldVersionZZMI",
+      "path": "Core/ZZMI/main.ini",
+      "line": 310
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\Font",
+      "path": "Core/ZZMI/main.ini",
+      "line": 262
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\HuntingModeGuide",
+      "path": "Core/ZZMI/main.ini",
+      "line": 305
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\Text",
+      "path": "Core/ZZMI/main.ini",
+      "line": 258
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\TextExample",
+      "path": "Core/ZZMI/main.ini",
+      "line": 34
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\TextFileExample",
+      "path": "Core/ZZMI/main.ini",
+      "line": 39
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\TextParams",
+      "path": "Core/ZZMI/main.ini",
+      "line": 260
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\TextParamsExample",
+      "path": "Core/ZZMI/main.ini",
+      "line": 48
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\TextPosition",
+      "path": "Core/ZZMI/main.ini",
+      "line": 269
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\TopNotificationParams",
+      "path": "Core/ZZMI/main.ini",
+      "line": 315
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\UserGuide",
+      "path": "Core/ZZMI/main.ini",
+      "line": 300
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\UserGuideParams",
+      "path": "Core/ZZMI/main.ini",
+      "line": 344
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\UserNotificationParams",
+      "path": "Core/ZZMI/main.ini",
+      "line": 322
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\VersionNotification",
+      "path": "Core/ZZMI/main.ini",
+      "line": 79
+    },
+    {
+      "kind": "resource",
+      "qualifiedName": "Resource\\ZZMIv1\\VersionNotificationParams",
+      "path": "Core/ZZMI/main.ini",
+      "line": 337
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\Game\\ Skinning Rigid VS",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 46
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\Game\\ Skinning VS",
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 39
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\TTL\\TTLAgentScreenShadowPS",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 48
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\TTL\\TTLAgentSelectPortraitConsumer",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 150
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\TTL\\TTLAgentSelectResolveProbe",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 142
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\TTL\\TTLLateUIConsumer",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 163
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\TTL\\TTLUIPlacement",
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 176
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\TTL\\TTLWorldDepth",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 173
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\zHealthbar\\z UI Hp bar PS",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 161
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\zHealthbar\\z UI Hp bar VS",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 157
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\zHealthbar\\z UI Icons PS",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 58
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\zHealthbar\\z UI Icons VS",
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 49
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\ZZMI\\ShapeKeyLoaderCS_HSR",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 20
+    },
+    {
+      "kind": "shaderoverride",
+      "qualifiedName": "ShaderOverride\\ZZMI\\ShapeKeyLoaderCS_ZZZ",
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 13
+    },
+    {
+      "kind": "shaderregex",
+      "qualifiedName": "ShaderRegex\\TTL\\TTLLateWorldTransfer",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 70
+    },
+    {
+      "kind": "shaderregex",
+      "qualifiedName": "ShaderRegex\\TTL\\TTLLateWorldTransfer.Pattern",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 75
+    },
+    {
+      "kind": "shaderregex",
+      "qualifiedName": "ShaderRegex\\ZZMIv1\\EnableTextureOverrides",
+      "path": "Core/ZZMI/main.ini",
+      "line": 91
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Alice",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 97
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Alice Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 102
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Anby",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 107
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Anton",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 117
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Aria",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 122
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Aria KFC",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 132
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Aria Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 127
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ AsabaHarumasa",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 207
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ AstraYao",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 137
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ AstraYao Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 142
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Banyue",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 147
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Ben",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 152
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Billy",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 157
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Billy Starlight",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 162
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Burnice",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 167
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Caesar",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 172
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Cissia",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 444
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Claret",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 490
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Corin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 177
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Dialyn",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 182
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Ellen",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 187
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Ellen Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 192
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Evelyn",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 197
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Grace",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 202
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ HoshimiMiyabi",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 271
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ HoshimiMiyabi Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 276
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Hugo",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 212
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ JaneDoe",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 217
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ JaneDoe Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 222
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ JuFufu",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 227
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Koleda",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 232
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Lighter",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 237
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Lucia",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 242
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Lucy",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 247
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Lucy Summer",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 251
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Lycaon",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 256
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Manato",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 261
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Manato Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 266
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ NangongYu",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 431
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ NangongYu KFC",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 439
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ NangongYu Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 435
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Nekomata",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 281
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Nicole",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 286
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Nicole Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 291
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Norma",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 463
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Orphie",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 296
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ PanYinhu",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 301
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ PanYinhu Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 306
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Phoenix",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 495
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Phoenix Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 500
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Piper",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 311
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Promeia",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 449
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Pulchra",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 316
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Pyrois",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 468
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Qingyi",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 321
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Remielle",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 473
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Remielle Moonlight",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 481
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Remielle Moonlight Veil",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 485
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Remielle Summer",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 477
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Rina",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 326
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Roxy",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 505
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Seed",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 336
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Seth",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 331
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Severian",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 510
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Sigrid",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 515
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Sigrid Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 520
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Soldier0Anby",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 112
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Soldier11",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 341
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Soukaku",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 346
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Sunna",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 351
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Sunna KFC",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 361
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Sunna Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 356
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Trigger",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 366
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ TsukishiroYanagi",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 381
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Velina",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 454
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Velina Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 458
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Vivian",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 371
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Vivian Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 376
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ YeShunguang",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 386
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ YeShunguang Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 391
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Yidhari",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 396
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Yixuan",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 401
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Yixuan Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 406
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Yuzuha",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 411
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Yuzuha Skin",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 416
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ Zhao",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 421
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\Healthbar\\ ZhuYuan",
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 426
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\SlotFix\\Matches\\ NormalMap",
+      "path": "Core/ZZMI/Libraries/SlotFix/Matches.ini",
+      "line": 112
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\TTL\\TTLAgentSelectPortraitColor",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 115
+    },
+    {
+      "kind": "textureoverride",
+      "qualifiedName": "TextureOverride\\TTL\\TTLAgentSelectPortraitMask",
+      "path": "Core/ZZMI/Libraries/TTLib/GameHooks.ini",
+      "line": 106
+    }
+  ],
+  "variables": [
+    {
+      "key": "$\\character\\character",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 20
+    },
+    {
+      "key": "$\\character\\character_generation",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 21
+    },
+    {
+      "key": "$\\character\\copy",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 47
+    },
+    {
+      "key": "$\\character\\count_limit",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 29
+    },
+    {
+      "key": "$\\character\\default_reach",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 41
+    },
+    {
+      "key": "$\\character\\generation",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 24
+    },
+    {
+      "key": "$\\character\\mine",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 39
+    },
+    {
+      "key": "$\\character\\outfit",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 45
+    },
+    {
+      "key": "$\\character\\output",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 46
+    },
+    {
+      "key": "$\\character\\param_w0",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 33
+    },
+    {
+      "key": "$\\character\\param_w1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 37
+    },
+    {
+      "key": "$\\character\\param_x0",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 30
+    },
+    {
+      "key": "$\\character\\param_x1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 34
+    },
+    {
+      "key": "$\\character\\param_y0",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 31
+    },
+    {
+      "key": "$\\character\\param_y1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 35
+    },
+    {
+      "key": "$\\character\\param_z0",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 32
+    },
+    {
+      "key": "$\\character\\param_z1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 36
+    },
+    {
+      "key": "$\\character\\part",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 22
+    },
+    {
+      "key": "$\\character\\part_generation",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 23
+    },
+    {
+      "key": "$\\character\\pass",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 16
+    },
+    {
+      "key": "$\\character\\reach",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 40
+    },
+    {
+      "key": "$\\character\\release_squared",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 44
+    },
+    {
+      "key": "$\\character\\replaced",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 18
+    },
+    {
+      "key": "$\\character\\resolved_frame",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 26
+    },
+    {
+      "key": "$\\character\\resolved_key",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 25
+    },
+    {
+      "key": "$\\character\\resolved_pass",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 27
+    },
+    {
+      "key": "$\\character\\saved",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 19
+    },
+    {
+      "key": "$\\character\\shader",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 17
+    },
+    {
+      "key": "$\\character\\skinning",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Character/Character.ini",
+      "line": 15
+    },
+    {
+      "key": "$\\game\\bone_bytes",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 17
+    },
+    {
+      "key": "$\\game\\max_bones",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 18
+    },
+    {
+      "key": "$\\game\\placed",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 27
+    },
+    {
+      "key": "$\\game\\placement_bytes",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 23
+    },
+    {
+      "key": "$\\game\\translation_x",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 21
+    },
+    {
+      "key": "$\\game\\translation_z",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 22
+    },
+    {
+      "key": "$\\game\\where_x",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 28
+    },
+    {
+      "key": "$\\game\\where_z",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 29
+    },
+    {
+      "key": "$\\game\\window_bytes",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Game/Game.ini",
+      "line": 25
+    },
+    {
+      "key": "$\\healthbar\\alice",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 21
+    },
+    {
+      "key": "$\\healthbar\\anby",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 22
+    },
+    {
+      "key": "$\\healthbar\\anby0",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 23
+    },
+    {
+      "key": "$\\healthbar\\anton",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 25
+    },
+    {
+      "key": "$\\healthbar\\aria",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 27
+    },
+    {
+      "key": "$\\healthbar\\asabaharumasa",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 41
+    },
+    {
+      "key": "$\\healthbar\\astra",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 28
+    },
+    {
+      "key": "$\\healthbar\\astrayao",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 29
+    },
+    {
+      "key": "$\\healthbar\\banyue",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 30
+    },
+    {
+      "key": "$\\healthbar\\ben",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 31
+    },
+    {
+      "key": "$\\healthbar\\billy",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 32
+    },
+    {
+      "key": "$\\healthbar\\burnice",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 33
+    },
+    {
+      "key": "$\\healthbar\\caesar",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 34
+    },
+    {
+      "key": "$\\healthbar\\character_id",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 12
+    },
+    {
+      "key": "$\\healthbar\\character_id_0",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 17
+    },
+    {
+      "key": "$\\healthbar\\character_id_1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 18
+    },
+    {
+      "key": "$\\healthbar\\character_id_2",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 19
+    },
+    {
+      "key": "$\\healthbar\\chinatsu",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 67
+    },
+    {
+      "key": "$\\healthbar\\cissia",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 82
+    },
+    {
+      "key": "$\\healthbar\\claret",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 89
+    },
+    {
+      "key": "$\\healthbar\\corin",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 35
+    },
+    {
+      "key": "$\\healthbar\\current_id",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 14
+    },
+    {
+      "key": "$\\healthbar\\current_value",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 15
+    },
+    {
+      "key": "$\\healthbar\\dialyn",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 36
+    },
+    {
+      "key": "$\\healthbar\\ellen",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 37
+    },
+    {
+      "key": "$\\healthbar\\evelyn",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 38
+    },
+    {
+      "key": "$\\healthbar\\grace",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 39
+    },
+    {
+      "key": "$\\healthbar\\harumasa",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 40
+    },
+    {
+      "key": "$\\healthbar\\hoshimimiyabi",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 53
+    },
+    {
+      "key": "$\\healthbar\\hugo",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 42
+    },
+    {
+      "key": "$\\healthbar\\jane",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 43
+    },
+    {
+      "key": "$\\healthbar\\janedoe",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 44
+    },
+    {
+      "key": "$\\healthbar\\jufufu",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 45
+    },
+    {
+      "key": "$\\healthbar\\koleda",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 46
+    },
+    {
+      "key": "$\\healthbar\\lighter",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 47
+    },
+    {
+      "key": "$\\healthbar\\lucia",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 48
+    },
+    {
+      "key": "$\\healthbar\\lucy",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 49
+    },
+    {
+      "key": "$\\healthbar\\lycaon",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 50
+    },
+    {
+      "key": "$\\healthbar\\manato",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 51
+    },
+    {
+      "key": "$\\healthbar\\miyabi",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 52
+    },
+    {
+      "key": "$\\healthbar\\nangong",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 80
+    },
+    {
+      "key": "$\\healthbar\\nangongyu",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 81
+    },
+    {
+      "key": "$\\healthbar\\nekomata",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 54
+    },
+    {
+      "key": "$\\healthbar\\nicole",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 55
+    },
+    {
+      "key": "$\\healthbar\\norma",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 85
+    },
+    {
+      "key": "$\\healthbar\\orphie",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 56
+    },
+    {
+      "key": "$\\healthbar\\pan",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 57
+    },
+    {
+      "key": "$\\healthbar\\panyinhu",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 58
+    },
+    {
+      "key": "$\\healthbar\\phoenix",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 90
+    },
+    {
+      "key": "$\\healthbar\\piper",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 59
+    },
+    {
+      "key": "$\\healthbar\\promeia",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 83
+    },
+    {
+      "key": "$\\healthbar\\pulchra",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 60
+    },
+    {
+      "key": "$\\healthbar\\pyrois",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 86
+    },
+    {
+      "key": "$\\healthbar\\qingyi",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 61
+    },
+    {
+      "key": "$\\healthbar\\remielle",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 87
+    },
+    {
+      "key": "$\\healthbar\\remielledan",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 88
+    },
+    {
+      "key": "$\\healthbar\\rina",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 62
+    },
+    {
+      "key": "$\\healthbar\\rokudo",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 79
+    },
+    {
+      "key": "$\\healthbar\\roxy",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 91
+    },
+    {
+      "key": "$\\healthbar\\seed",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 64
+    },
+    {
+      "key": "$\\healthbar\\seth",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 63
+    },
+    {
+      "key": "$\\healthbar\\severian",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 92
+    },
+    {
+      "key": "$\\healthbar\\sigrid",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 93
+    },
+    {
+      "key": "$\\healthbar\\soldier0anby",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 24
+    },
+    {
+      "key": "$\\healthbar\\soldier11",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 65
+    },
+    {
+      "key": "$\\healthbar\\soukaku",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 66
+    },
+    {
+      "key": "$\\healthbar\\sunna",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 68
+    },
+    {
+      "key": "$\\healthbar\\trigger",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 69
+    },
+    {
+      "key": "$\\healthbar\\tsukishiroyanagi",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 72
+    },
+    {
+      "key": "$\\healthbar\\velina",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 84
+    },
+    {
+      "key": "$\\healthbar\\vivian",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 70
+    },
+    {
+      "key": "$\\healthbar\\yanagi",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 71
+    },
+    {
+      "key": "$\\healthbar\\yeshunguang",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 73
+    },
+    {
+      "key": "$\\healthbar\\yidhari",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 74
+    },
+    {
+      "key": "$\\healthbar\\yixuan",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 75
+    },
+    {
+      "key": "$\\healthbar\\yutane",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 26
+    },
+    {
+      "key": "$\\healthbar\\yuzuha",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 76
+    },
+    {
+      "key": "$\\healthbar\\zhao",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 77
+    },
+    {
+      "key": "$\\healthbar\\zhuyuan",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/characters.ini",
+      "line": 78
+    },
+    {
+      "key": "$\\mergedskeleton\\assemble_groups",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 23
+    },
+    {
+      "key": "$\\mergedskeleton\\assemble_threads",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 30
+    },
+    {
+      "key": "$\\mergedskeleton\\borrow_count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 15
+    },
+    {
+      "key": "$\\mergedskeleton\\borrow_start",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 14
+    },
+    {
+      "key": "$\\mergedskeleton\\count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 13
+    },
+    {
+      "key": "$\\mergedskeleton\\epoch",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 18
+    },
+    {
+      "key": "$\\mergedskeleton\\gather_groups",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 21
+    },
+    {
+      "key": "$\\mergedskeleton\\gather_threads",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 29
+    },
+    {
+      "key": "$\\mergedskeleton\\max_epoch",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 33
+    },
+    {
+      "key": "$\\mergedskeleton\\max_pending",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 31
+    },
+    {
+      "key": "$\\mergedskeleton\\merge_slot",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 20
+    },
+    {
+      "key": "$\\mergedskeleton\\offset",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 12
+    },
+    {
+      "key": "$\\mergedskeleton\\pose_slot",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 19
+    },
+    {
+      "key": "$\\mergedskeleton\\redo_character",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 25
+    },
+    {
+      "key": "$\\mergedskeleton\\redo_i",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 26
+    },
+    {
+      "key": "$\\mergedskeleton\\relate_groups",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 22
+    },
+    {
+      "key": "$\\mergedskeleton\\trace",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 36
+    },
+    {
+      "key": "$\\mergedskeleton\\vertex_count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/MergedSkeleton/MergedSkeleton.ini",
+      "line": 16
+    },
+    {
+      "key": "$\\offset\\draw_slot",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 22
+    },
+    {
+      "key": "$\\offset\\hips",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 13
+    },
+    {
+      "key": "$\\offset\\offset",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 14
+    },
+    {
+      "key": "$\\offset\\recent",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 26
+    },
+    {
+      "key": "$\\offset\\reference_field",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 19
+    },
+    {
+      "key": "$\\offset\\reference_gone",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 27
+    },
+    {
+      "key": "$\\offset\\scale",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 12
+    },
+    {
+      "key": "$\\offset\\scale_threads",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 17
+    },
+    {
+      "key": "$\\offset\\skin_slot",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 21
+    },
+    {
+      "key": "$\\offset\\vertex_count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Offset/Offset.ini",
+      "line": 23
+    },
+    {
+      "key": "$\\shaderfixes\\help.ini\\notification_timeout",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/help.ini",
+      "line": 7
+    },
+    {
+      "key": "$\\slotfix\\default_filter",
+      "persist": false,
+      "locked": true,
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 17
+    },
+    {
+      "key": "$\\slotfix\\is_color_shader",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 14
+    },
+    {
+      "key": "$\\slotfix\\is_disable_glow",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 18
+    },
+    {
+      "key": "$\\slotfix\\is_outline_shader",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 15
+    },
+    {
+      "key": "$\\slotfix\\matches\\match",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/SlotFix/Matches.ini",
+      "line": 6
+    },
+    {
+      "key": "$\\slotfix\\matches\\slot",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/SlotFix/Matches.ini",
+      "line": 5
+    },
+    {
+      "key": "$\\slotfix\\saved_glow",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 21
+    },
+    {
+      "key": "$\\slotfix\\saved_main",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/SlotFix/SlotFix.ini",
+      "line": 20
+    },
+    {
+      "key": "$\\ttl\\_1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 28
+    },
+    {
+      "key": "$\\ttl\\_2",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 29
+    },
+    {
+      "key": "$\\ttl\\_3",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 30
+    },
+    {
+      "key": "$\\ttl\\action",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 49
+    },
+    {
+      "key": "$\\ttl\\agent_select_context",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 144
+    },
+    {
+      "key": "$\\ttl\\agent_select_resolve_probe",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 145
+    },
+    {
+      "key": "$\\ttl\\agent_select_resolve_ready",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 146
+    },
+    {
+      "key": "$\\ttl\\alpha",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 27
+    },
+    {
+      "key": "$\\ttl\\back_render",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 47
+    },
+    {
+      "key": "$\\ttl\\bak_w69",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 158
+    },
+    {
+      "key": "$\\ttl\\bak_x100",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 168
+    },
+    {
+      "key": "$\\ttl\\bak_x72",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 159
+    },
+    {
+      "key": "$\\ttl\\bak_x73",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 160
+    },
+    {
+      "key": "$\\ttl\\bak_x95",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 163
+    },
+    {
+      "key": "$\\ttl\\bak_x99",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 165
+    },
+    {
+      "key": "$\\ttl\\bak_y73",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 161
+    },
+    {
+      "key": "$\\ttl\\bak_y95",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 164
+    },
+    {
+      "key": "$\\ttl\\bak_y99",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 166
+    },
+    {
+      "key": "$\\ttl\\bak_z73",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 162
+    },
+    {
+      "key": "$\\ttl\\bak_z99",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 167
+    },
+    {
+      "key": "$\\ttl\\capture_height",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 129
+    },
+    {
+      "key": "$\\ttl\\capture_height_obj",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 153
+    },
+    {
+      "key": "$\\ttl\\capture_width",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 128
+    },
+    {
+      "key": "$\\ttl\\capture_width_obj",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 152
+    },
+    {
+      "key": "$\\ttl\\color_target",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 46
+    },
+    {
+      "key": "$\\ttl\\content_filter",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 103
+    },
+    {
+      "key": "$\\ttl\\content_min_sim",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 104
+    },
+    {
+      "key": "$\\ttl\\default_alpha",
+      "persist": false,
+      "locked": true,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 26
+    },
+    {
+      "key": "$\\ttl\\depth_mode",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 48
+    },
+    {
+      "key": "$\\ttl\\diag_captures",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 130
+    },
+    {
+      "key": "$\\ttl\\diag_captures_obj",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 154
+    },
+    {
+      "key": "$\\ttl\\diag_fallback",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 133
+    },
+    {
+      "key": "$\\ttl\\diag_openworld",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 131
+    },
+    {
+      "key": "$\\ttl\\diag_ui",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 132
+    },
+    {
+      "key": "$\\ttl\\drawn",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 109
+    },
+    {
+      "key": "$\\ttl\\dump_points",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 108
+    },
+    {
+      "key": "$\\ttl\\edge_case_skip_capture",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 143
+    },
+    {
+      "key": "$\\ttl\\enabled",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 23
+    },
+    {
+      "key": "$\\ttl\\exists",
+      "persist": false,
+      "locked": true,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 15
+    },
+    {
+      "key": "$\\ttl\\frame_agent_select",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 138
+    },
+    {
+      "key": "$\\ttl\\frame_capture",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 134
+    },
+    {
+      "key": "$\\ttl\\frame_capture_obj",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 155
+    },
+    {
+      "key": "$\\ttl\\frame_fallback",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 140
+    },
+    {
+      "key": "$\\ttl\\frame_late_world",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 136
+    },
+    {
+      "key": "$\\ttl\\frame_openworld",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 135
+    },
+    {
+      "key": "$\\ttl\\frame_reject_edge_case",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 142
+    },
+    {
+      "key": "$\\ttl\\frame_reject_outline",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 141
+    },
+    {
+      "key": "$\\ttl\\frame_ui",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 137
+    },
+    {
+      "key": "$\\ttl\\frame_ui_6443",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 139
+    },
+    {
+      "key": "$\\ttl\\h",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 40
+    },
+    {
+      "key": "$\\ttl\\has_mesh_mask",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 87
+    },
+    {
+      "key": "$\\ttl\\has_pending_layer",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 126
+    },
+    {
+      "key": "$\\ttl\\has_pending_layer_obj",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 151
+    },
+    {
+      "key": "$\\ttl\\internal_control",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 125
+    },
+    {
+      "key": "$\\ttl\\layer_alpha",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 57
+    },
+    {
+      "key": "$\\ttl\\layer_back_render",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 65
+    },
+    {
+      "key": "$\\ttl\\layer_color_target",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 64
+    },
+    {
+      "key": "$\\ttl\\layer_depth_mode",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 66
+    },
+    {
+      "key": "$\\ttl\\layer_h",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 58
+    },
+    {
+      "key": "$\\ttl\\layer_mask_channel",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 61
+    },
+    {
+      "key": "$\\ttl\\layer_mask_invert",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 62
+    },
+    {
+      "key": "$\\ttl\\layer_mask_threshold",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 63
+    },
+    {
+      "key": "$\\ttl\\layer_obj_alpha",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 75
+    },
+    {
+      "key": "$\\ttl\\layer_obj_back_render",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 83
+    },
+    {
+      "key": "$\\ttl\\layer_obj_color_target",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 82
+    },
+    {
+      "key": "$\\ttl\\layer_obj_depth_mode",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 84
+    },
+    {
+      "key": "$\\ttl\\layer_obj_h",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 76
+    },
+    {
+      "key": "$\\ttl\\layer_obj_mask_channel",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 79
+    },
+    {
+      "key": "$\\ttl\\layer_obj_mask_invert",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 80
+    },
+    {
+      "key": "$\\ttl\\layer_obj_mask_threshold",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 81
+    },
+    {
+      "key": "$\\ttl\\layer_obj_s",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 77
+    },
+    {
+      "key": "$\\ttl\\layer_obj_v",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 78
+    },
+    {
+      "key": "$\\ttl\\layer_s",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 59
+    },
+    {
+      "key": "$\\ttl\\layer_v",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 60
+    },
+    {
+      "key": "$\\ttl\\layout_debug",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 102
+    },
+    {
+      "key": "$\\ttl\\layout_hijack",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 101
+    },
+    {
+      "key": "$\\ttl\\legacy_depth_target",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 127
+    },
+    {
+      "key": "$\\ttl\\m1c",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 91
+    },
+    {
+      "key": "$\\ttl\\m1f",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 92
+    },
+    {
+      "key": "$\\ttl\\m2c",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 93
+    },
+    {
+      "key": "$\\ttl\\m2f",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 94
+    },
+    {
+      "key": "$\\ttl\\m3c",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 95
+    },
+    {
+      "key": "$\\ttl\\m3f",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 96
+    },
+    {
+      "key": "$\\ttl\\m4c",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 97
+    },
+    {
+      "key": "$\\ttl\\m4f",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 98
+    },
+    {
+      "key": "$\\ttl\\m_n",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 90
+    },
+    {
+      "key": "$\\ttl\\mask_channel",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 43
+    },
+    {
+      "key": "$\\ttl\\mask_discard_threshold",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 45
+    },
+    {
+      "key": "$\\ttl\\mask_invert",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 44
+    },
+    {
+      "key": "$\\ttl\\mesh_mask_ready",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 88
+    },
+    {
+      "key": "$\\ttl\\mesh_mask_replace",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 89
+    },
+    {
+      "key": "$\\ttl\\min_ui_luma",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 105
+    },
+    {
+      "key": "$\\ttl\\object",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 37
+    },
+    {
+      "key": "$\\ttl\\openworld_flip_y",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 116
+    },
+    {
+      "key": "$\\ttl\\present_fallback",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 113
+    },
+    {
+      "key": "$\\ttl\\s",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 41
+    },
+    {
+      "key": "$\\ttl\\slot_enable",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 107
+    },
+    {
+      "key": "$\\ttl\\slot_id",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 106
+    },
+    {
+      "key": "$\\ttl\\touch_depth_on_drop",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 122
+    },
+    {
+      "key": "$\\ttl\\ui_placement_frame",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 22
+    },
+    {
+      "key": "$\\ttl\\ui_placement_index_1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 34
+    },
+    {
+      "key": "$\\ttl\\ui_placement_index_2",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 35
+    },
+    {
+      "key": "$\\ttl\\ui_placement_index_3",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 36
+    },
+    {
+      "key": "$\\ttl\\ui_placement_index_4",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 37
+    },
+    {
+      "key": "$\\ttl\\ui_placement_key",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 23
+    },
+    {
+      "key": "$\\ttl\\ui_placement_pending_count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 24
+    },
+    {
+      "key": "$\\ttl\\ui_placement_pending_index_1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 25
+    },
+    {
+      "key": "$\\ttl\\ui_placement_pending_index_2",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 26
+    },
+    {
+      "key": "$\\ttl\\ui_placement_pending_index_3",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 27
+    },
+    {
+      "key": "$\\ttl\\ui_placement_pending_index_4",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 28
+    },
+    {
+      "key": "$\\ttl\\ui_placement_route_1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 30
+    },
+    {
+      "key": "$\\ttl\\ui_placement_route_2",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 31
+    },
+    {
+      "key": "$\\ttl\\ui_placement_route_3",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 32
+    },
+    {
+      "key": "$\\ttl\\ui_placement_route_4",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 33
+    },
+    {
+      "key": "$\\ttl\\ui_placement_route_count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/UIPlacement.ini",
+      "line": 29
+    },
+    {
+      "key": "$\\ttl\\use_auto_draw",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 31
+    },
+    {
+      "key": "$\\ttl\\v",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 42
+    },
+    {
+      "key": "$\\ttl\\version",
+      "persist": false,
+      "locked": true,
+      "path": "Core/ZZMI/Libraries/TTLib/TTLib.ini",
+      "line": 14
+    },
+    {
+      "key": "$\\zhealthbar\\active",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 4
+    },
+    {
+      "key": "$\\zhealthbar\\character_counter",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 6
+    },
+    {
+      "key": "$\\zhealthbar\\height",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 18
+    },
+    {
+      "key": "$\\zhealthbar\\hp_main",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 10
+    },
+    {
+      "key": "$\\zhealthbar\\hp_team_1",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 11
+    },
+    {
+      "key": "$\\zhealthbar\\hp_team_2",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 12
+    },
+    {
+      "key": "$\\zhealthbar\\icon_counter",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 7
+    },
+    {
+      "key": "$\\zhealthbar\\next_update",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 14
+    },
+    {
+      "key": "$\\zhealthbar\\store_temp",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 8
+    },
+    {
+      "key": "$\\zhealthbar\\update_request",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 15
+    },
+    {
+      "key": "$\\zhealthbar\\width",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/HP bar/hp.ini",
+      "line": 17
+    },
+    {
+      "key": "$\\zzmi\\_format",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 6
+    },
+    {
+      "key": "$\\zzmi\\null_multipliers",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 9
+    },
+    {
+      "key": "$\\zzmi\\shapekey_count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 5
+    },
+    {
+      "key": "$\\zzmi\\sk_deltas_count",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 4
+    },
+    {
+      "key": "$\\zzmi\\sk_index",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 7
+    },
+    {
+      "key": "$\\zzmi\\sk_value",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/Libraries/Shapekeys/ShapeKeys.ini",
+      "line": 8
+    },
+    {
+      "key": "$\\zzmiv1\\check_textures",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 89
+    },
+    {
+      "key": "$\\zzmiv1\\first_run",
+      "persist": true,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 71
+    },
+    {
+      "key": "$\\zzmiv1\\is_legacy",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 87
+    },
+    {
+      "key": "$\\zzmiv1\\show_hunting_mode_guide",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 73
+    },
+    {
+      "key": "$\\zzmiv1\\show_user_guide",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 72
+    },
+    {
+      "key": "$\\zzmiv1\\version",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 67
+    },
+    {
+      "key": "$\\zzmiv1\\window_height",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 70
+    },
+    {
+      "key": "$\\zzmiv1\\window_width",
+      "persist": false,
+      "locked": false,
+      "path": "Core/ZZMI/main.ini",
+      "line": 69
+    },
+    {
+      "key": "$costume_mods",
+      "persist": false,
+      "locked": false,
+      "path": "d3dx.ini",
+      "line": 332
+    }
+  ]
+}
