@@ -131,7 +131,7 @@ Moved to the maintainer's C# app, together with M4 (see above). Old plan, for hi
 ## M7: Polish and ecosystem
 
 - LSP phase 2 capabilities (semantic tokens, workspace symbols, folding, inlay hints, signature help).
-- Kate syntax PRs to lupomikti's `3dmigoto-ini-extension` for the XXMI dialect (`08-editor-integration.md`, "Kate syntax updates"). Can start as soon as M1's spec exists; it doesn't depend on the LSP.
+- Kate syntax PRs to lupomikti's `3dmigoto-ini-extensions` for the XXMI dialect (`08-editor-integration.md`, "Kate syntax updates"). Can start as soon as M1's spec exists; it doesn't depend on the LSP.
 - Kate `hlsl.xml`, then offer it to lupomikti's `kate-plugin` and/or KDE.
 - **XXMITools template CI:** in XXMITools (PR to leotorrez), add a job that renders each `templates/*.ini.j2` with fixture contexts (derive the context shape from where `migoto/exporter.py` renders the template), then runs `xxmi lint` on the output.
 - Propose the `;;` doc-comment convention to ZZMI maintainers, with a PR annotating the public API of SlotFix and TTLib.

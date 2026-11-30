@@ -6,7 +6,7 @@ Every release zip carries an `editors/` folder with the editor config and `manif
 
 ## Relationship to lupomikti's work
 
-`lupomikti/3dmigoto-ini-extension` provides grammars for VS Code (`migoto-vscode`, language id **`migoto`**, scope `source.migoto`), Kate (`kate-plugin/syntaxes/migoto.xml`, language name **`Migoto`**, extensions `*.ini;*.3dm;*.migoto`), Sublime, Notepad++, Zed and Helix, plus `tree-sitter-migoto`. The author plans an LSP "one day", but has limited time.
+`lupomikti/3dmigoto-ini-extensions` provides grammars for VS Code (`migoto-vscode`, language id **`migoto`**, scope `source.migoto`), Kate (`kate-plugin/syntaxes/migoto.xml`, language name **`Migoto`**, extensions `*.ini;*.3dm;*.migoto`), Sublime, Notepad++, Zed and Helix, plus `tree-sitter-migoto`. The author plans an LSP "one day", but has limited time.
 
 Our position: **LSP features on top of their grammars, never competing grammars.** Concretely:
 
@@ -69,8 +69,8 @@ Highlighting fixes are filed as an issue in `lupomikti/migoto-vscode` (their CON
 
 - `->` property access on every operand (built-in resources, shaders, pools, longer expressions, namespaced names, `$var` arguments):
   - Issue: https://github.com/lupomikti/migoto-vscode/issues/1
-  - PR for VS Code, Sublime and Kate grammars: https://github.com/lupomikti/3dmigoto-ini-extension/pull/1
-  - PR for the regenerated VS Code grammar: https://github.com/lupomikti/migoto-vscode/pull/2
+  - PR for VS Code, Sublime and Kate grammars: https://github.com/lupomikti/3dmigoto-ini-extensions/pull/1 (closed: upstream fixed these cases itself)
+  - PR for the regenerated VS Code grammar: https://github.com/lupomikti/migoto-vscode/pull/2 (closed, same reason)
   - The `vscode-ext` submodule pointer is left to their usual "submod: update submodules" commit.
 - How it was tested, each with the editor's own engine and a sample file covering every form:
   - VS Code: vscode-textmate with oniguruma, then the same result read back from a real VS Code through `_workbench.captureSyntaxTokens`.
@@ -78,6 +78,10 @@ Highlighting fixes are filed as an issue in `lupomikti/migoto-vscode` (their CON
   - Sublime: Sublime HQ's `st_syntax_tests` with a `syntax_test_*.ini` file.
   - Regression: old vs new grammar over the ZZMI package and the fixtures; no line may lose colour.
 - Until a PR is merged, point users at the PR branch in the org fork.
+- Open reports, none merged yet:
+  - `lupomikti/migoto-vscode#3`, with PRs #4–#8.
+  - `lupomikti/3dmigoto-ini-extensions#2`, with PRs #4–#8.
+  - `lupomikti/3dmigoto-ini-extensions#3` (Kate load errors), with PR #9. The pinned `migoto.xml` at `32e1c86` loads in KSyntaxHighlighting 6.13 but logs load errors, and highlights less than `778c400` in `[Key…]` sections, ShaderRegex `Pattern` bodies and arithmetic.
 
 ### Kate syntax updates (PRs to lupomikti)
 
