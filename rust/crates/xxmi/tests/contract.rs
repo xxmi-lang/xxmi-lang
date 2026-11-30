@@ -148,7 +148,16 @@ fn an_unknown_mi_package_is_a_usage_error_listing_the_ids() {
     let stderr = String::from_utf8(output.stderr).unwrap();
 
     assert_eq!(output.status.code(), Some(2));
-    for id in ["xxmi", "gimi", "srmi", "wwmi", "zzmi", "himi", "efmi"] {
+    for id in [
+        "xxmi",
+        "gimi",
+        "srmi",
+        "wwmi",
+        "zzmi",
+        "zzmi-satan1c",
+        "himi",
+        "efmi",
+    ] {
         assert!(stderr.contains(id), "{stderr}");
     }
 }

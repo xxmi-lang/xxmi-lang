@@ -155,6 +155,14 @@ impl SymbolTable {
             self.namespaces.insert(namespace.to_lowercase());
         }
         for section in &snapshot.sections {
+            if self
+                .sections_named(&section.qualified_name)
+                .iter()
+                .any(|symbol| matches!(symbol.origin, Origin::File { .. }))
+            {
+                continue;
+            }
+
             self.add_section(SectionSymbol {
                 kind: section.kind,
                 qualified_name: section.qualified_name.clone(),
@@ -162,6 +170,15 @@ impl SymbolTable {
             });
         }
         for variable in &snapshot.variables {
+            if self
+                .variables
+                .get(&variable.key)
+                .iter()
+                .any(|symbol| matches!(symbol.origin, Origin::File { .. }))
+            {
+                continue;
+            }
+
             self.add_variable(VariableSymbol {
                 key: variable.key.clone(),
                 persist: variable.persist,

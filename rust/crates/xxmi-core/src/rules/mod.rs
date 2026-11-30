@@ -70,7 +70,7 @@ impl RuleContext<'_> {
 
     /// The ZZMI profile: its library defines what XM305 and XM306 check.
     pub fn is_zzmi(&self) -> bool {
-        self.profile.id == "zzmi"
+        self.profile.mi_id() == "zzmi"
     }
 
     /// Files under a package's `Core/` folder are libraries other mods call into.
@@ -78,12 +78,7 @@ impl RuleContext<'_> {
         let Some(root) = self.package_root else {
             return false;
         };
-        self.file
-            .path
-            .strip_prefix(root)
-            .ok()
-            .and_then(|relative| relative.components().next())
-            .is_some_and(|first| first.as_os_str().to_string_lossy().to_lowercase() == "core")
+        crate::workspace::package::is_core_file(&self.file.path, root)
     }
 }
 

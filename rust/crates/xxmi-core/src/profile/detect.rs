@@ -38,7 +38,7 @@ fn from_layout(evidence: &Evidence) -> Option<&'static Profile> {
     let named = root
         .file_name()
         .and_then(|name| by_id(&name.to_string_lossy()))
-        .filter(|profile| profile.snapshot.is_some());
+        .filter(|profile| profile.snapshot.is_some() && profile.id == profile.mi_id());
     named.or_else(|| core_library(root, evidence.resolver))
 }
 
@@ -46,7 +46,7 @@ fn core_library(root: &Path, resolver: &PathResolver) -> Option<&'static Profile
     let core = child_named(root, "core", resolver)?;
     PROFILES
         .iter()
-        .filter(|p| p.snapshot.is_some())
+        .filter(|p| p.snapshot.is_some() && p.id == p.mi_id())
         .find(|p| child_named(&core, p.id, resolver).is_some())
 }
 
@@ -85,6 +85,11 @@ fn from_references(evidence: &Evidence) -> Option<&'static Profile> {
 fn namespace_owners(snapshots: &[SymbolSnapshot]) -> HashMap<String, Vec<&str>> {
     let mut owners: HashMap<String, Vec<&str>> = HashMap::new();
     for snapshot in snapshots {
+        // Forks share namespaces with their base package and require explicit selection.
+        if by_id(&snapshot.name).is_some_and(|profile| profile.id != profile.mi_id()) {
+            continue;
+        }
+
         for namespace in &snapshot.namespaces {
             let list = owners.entry(namespace.to_lowercase()).or_default();
             if !list.contains(&snapshot.name.as_str()) {

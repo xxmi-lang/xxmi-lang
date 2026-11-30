@@ -227,7 +227,7 @@ mod tests {
         let unknown = parse("profile = \"nope\"\n").unwrap_err().to_string();
         assert_eq!(
             unknown,
-            "xxmi.toml: unknown profile nope; use one of xxmi, gimi, srmi, wwmi, zzmi, himi, efmi"
+            "xxmi.toml: unknown profile nope; use one of xxmi, gimi, srmi, wwmi, zzmi, zzmi-satan1c, himi, efmi"
         );
         let mistyped = parse("profile = 3\n").unwrap_err().to_string();
         assert!(mistyped.starts_with("xxmi.toml: profile must be one of"));

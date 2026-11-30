@@ -30,3 +30,11 @@ pub fn path_namespace(path: &Path, root: &Path) -> String {
 pub fn default_excludes() -> Vec<Glob> {
     vec![Glob::new("DISABLED*")]
 }
+
+/// Whether a file is under the package's Core directory, regardless of letter case.
+pub(crate) fn is_core_file(path: &Path, root: &Path) -> bool {
+    path.strip_prefix(root)
+        .ok()
+        .and_then(|relative| relative.components().next())
+        .is_some_and(|first| first.as_os_str().eq_ignore_ascii_case("core"))
+}

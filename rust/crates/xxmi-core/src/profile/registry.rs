@@ -13,7 +13,7 @@ pub enum Dialect {
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Profile {
-    /// Lower-case: the `--mi-package` value, the snapshot name and the `Core/<MI>` folder.
+    /// Lower-case profile id used by `--mi-package` and the snapshot.
     pub id: &'static str,
     pub name: &'static str,
     pub dialect: Dialect,
@@ -32,7 +32,17 @@ macro_rules! snapshot {
     };
 }
 
-pub static PROFILES: [Profile; 7] = [
+impl Profile {
+    /// The model importer this profile targets. Forks share their base importer.
+    pub fn mi_id(&self) -> &'static str {
+        match self.id {
+            "zzmi-satan1c" => "zzmi",
+            id => id,
+        }
+    }
+}
+
+pub static PROFILES: [Profile; 8] = [
     Profile {
         id: "xxmi",
         name: "XXMI (generic)",
@@ -62,6 +72,12 @@ pub static PROFILES: [Profile; 7] = [
         name: "ZZMI (Zenless Zone Zero)",
         dialect: Dialect::Xxmi,
         snapshot: snapshot!("zzmi"),
+    },
+    Profile {
+        id: "zzmi-satan1c",
+        name: "ZZMI (Satan1c fork)",
+        dialect: Dialect::Xxmi,
+        snapshot: snapshot!("zzmi-satan1c"),
     },
     Profile {
         id: "himi",

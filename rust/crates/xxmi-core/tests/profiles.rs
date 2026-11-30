@@ -100,7 +100,7 @@ fn a_package_folder_named_after_the_mi_picks_it() {
 fn library_ids() -> Vec<&'static str> {
     profile::PROFILES
         .iter()
-        .filter(|p| p.snapshot.is_some())
+        .filter(|p| p.snapshot.is_some() && p.id == p.mi_id())
         .map(|p| p.id)
         .collect()
 }
