@@ -1883,42 +1883,6 @@
           "gimi": false
         },
         {
-          "name": "proxy_d3d11",
-          "valueType": "string",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
-          "name": "load_library_redirect",
-          "valueType": "int",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
-          "name": "hook",
-          "valueType": "string",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
-          "name": "allow_check_interface",
-          "valueType": "bool",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
-          "name": "allow_create_device",
-          "valueType": "int",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
-          "name": "allow_platform_update",
-          "valueType": "bool",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
           "name": "check_foreground_window",
           "valueType": "bool",
           "source": "IniHandler.cpp:literal",
@@ -1967,7 +1931,32 @@
           "gimi": false
         }
       ],
-      "removedKeys": [],
+      "removedKeys": [
+        {
+          "name": "proxy_d3d11",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
+          "name": "load_library_redirect",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
+          "name": "hook",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
+          "name": "allow_check_interface",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
+          "name": "allow_create_device",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
+          "name": "allow_platform_update",
+          "source": "IniHandler.cpp:literal"
+        }
+      ],
       "dynamicKeys": [],
       "source": "IniHandler.cpp:RegularSections",
       "xxmi": false
@@ -2033,18 +2022,6 @@
           "xxmi": false
         },
         {
-          "name": "upscaling",
-          "valueType": "int",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
-          "name": "upscale_mode",
-          "valueType": "int",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
-        },
-        {
           "name": "filter_refresh_rate",
           "valueType": "string",
           "source": "IniHandler.cpp:literal",
@@ -2085,17 +2062,23 @@
           "valueType": "bool",
           "source": "IniHandler.cpp:literal",
           "xxmi": false
-        },
-        {
-          "name": "cursor_upscaling_bypass",
-          "valueType": "bool",
-          "source": "IniHandler.cpp:literal",
-          "xxmi": false
         }
       ],
       "removedKeys": [
         {
+          "name": "upscaling",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
+          "name": "upscale_mode",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
           "name": "force_stereo",
+          "source": "IniHandler.cpp:literal"
+        },
+        {
+          "name": "cursor_upscaling_bypass",
           "source": "IniHandler.cpp:literal"
         }
       ],
@@ -2399,20 +2382,14 @@
         {
           "name": "check_target_even_without_loader",
           "valueType": "bool",
-          "source": "D3D11Wrapper.cpp:literal",
+          "source": "DllMain.cpp:literal",
           "xxmi": false
         },
         {
           "name": "Target",
           "valueType": "string",
-          "source": "D3D11Wrapper.cpp:literal",
+          "source": "DllMain.cpp:literal",
           "xxmi": false
-        },
-        {
-          "name": "loader",
-          "valueType": "string",
-          "source": "DLLMainHook.cpp:literal",
-          "xxmi": true
         },
         {
           "name": "module",

@@ -345,12 +345,6 @@
       "match": "exact",
       "values": [
         {
-          "name": "upscaling_switch_bb",
-          "match": "exact",
-          "source": "CommandList.cpp:ParseCommandListGeneralCommands",
-          "xxmi": false
-        },
-        {
           "name": "draw_3dmigoto_overlay",
           "match": "exact",
           "source": "CommandList.cpp:ParseCommandListGeneralCommands",
