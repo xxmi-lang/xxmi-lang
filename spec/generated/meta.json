@@ -2,8 +2,8 @@
   "extractorVersion": 4,
   "dll": {
     "repository": "https://github.com/SpectrumQT/XXMI-Libs-Package",
-    "commit": "9c6b40d5a12743439182f215450001a84744bd39",
-    "commitDate": "2026-11-25T16:23:02+07:00"
+    "commit": "ed912dc5b786cf274376f0228dc734c285783553",
+    "commitDate": "2026-12-07T19:02:47+07:00"
   },
   "baseline": {
     "repository": "https://github.com/bo3b/3Dmigoto",
