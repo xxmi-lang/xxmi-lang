@@ -3,6 +3,7 @@
 //! `ParseIncludedIniFiles`, and builds the symbol table.
 
 pub mod load_order;
+mod loose;
 pub mod package;
 mod scopes;
 pub mod snapshot;
@@ -27,7 +28,7 @@ use crate::profile::Profile;
 use crate::trace;
 
 use package::{default_excludes, find_package_root, path_namespace};
-use scopes::{PerPackage, Scopes};
+use scopes::{Scope, Scopes};
 use snapshot::{Snapshots, SymbolSnapshot};
 use symbols::SymbolTable;
 use usage::Usage;
@@ -50,6 +51,9 @@ pub struct Workspace {
     package_roots: HashMap<PathBuf, PathBuf>,
     /// Where each file's namespace is counted from.
     namespace_roots: HashMap<PathBuf, PathBuf>,
+    /// How far up to look for what game a file in no package is for;
+    /// a file outside this folder is judged from where its namespace is counted.
+    loose_root: Option<PathBuf>,
     /// Files that were linted or explicitly added, as opposed to pulled in by includes.
     targets: HashSet<PathBuf>,
     loaded_packages: HashSet<PathBuf>,
@@ -68,7 +72,8 @@ pub struct Workspace {
     /// `canonicalize` results: symlinked libraries share an editor buffer with their target.
     real_paths: RefCell<HashMap<PathBuf, PathBuf>>,
     scopes: OnceCell<Scopes>,
-    usage: OnceCell<PerPackage<Usage>>,
+    /// One per scope.
+    usage: OnceCell<Vec<Usage>>,
 }
 
 impl Workspace {
@@ -91,6 +96,7 @@ impl Workspace {
             file_ids: HashMap::new(),
             package_roots: HashMap::new(),
             namespace_roots: HashMap::new(),
+            loose_root: None,
             targets: HashSet::new(),
             loaded_packages: HashSet::new(),
             excludes: HashMap::new(),
@@ -113,6 +119,12 @@ impl Workspace {
     /// Reads each package's `xxmi.toml` through `configs`; none is read by default.
     pub fn set_configs(&mut self, configs: ConfigLoader) {
         self.configs = configs;
+        self.invalidate();
+    }
+
+    /// Takes the files below `root` as related, though each was added with its own folder as root.
+    pub fn set_loose_root(&mut self, root: Option<PathBuf>) {
+        self.loose_root = root;
         self.invalidate();
     }
 
@@ -250,6 +262,44 @@ impl Workspace {
         Ok(Some(id))
     }
 
+    /// Stops treating `path` as a file to lint, and unloads every file that nothing needs any more:
+    /// one stays while it's a target, a d3dx.ini, or included by a file that stays.
+    pub fn release(&mut self, path: &Path) {
+        self.targets.remove(&resolve_path(path));
+
+        let needed = self.needed_files();
+        let unneeded: Vec<PathBuf> = self
+            .file_ids
+            .keys()
+            .filter(|path| !needed.contains(*path))
+            .cloned()
+            .collect();
+
+        for path in unneeded {
+            self.included.remove(&path);
+            if let Some(id) = self.file_id(&path) {
+                self.forget_file(id, &path);
+            }
+        }
+    }
+
+    fn needed_files(&self) -> HashSet<PathBuf> {
+        // Only a d3dx.ini has a fixed namespace.
+        let roots = self.targets.iter().chain(self.fixed_namespaces.keys());
+        let mut pending: Vec<PathBuf> = roots.cloned().collect();
+        let mut needed = HashSet::new();
+
+        while let Some(path) = pending.pop() {
+            let Some(id) = self.file_id(&path) else {
+                continue;
+            };
+            if needed.insert(path) {
+                pending.extend(self.include_targets(id));
+            }
+        }
+        needed
+    }
+
     /// Other loaded paths of the same file on disk (symlinks: a library linked into `Core/` while
     /// its working copy lives elsewhere). They follow the editor buffer of any of them.
     fn aliases(&self, path: &Path) -> Vec<PathBuf> {
@@ -304,35 +354,43 @@ impl Workspace {
             .get_or_init(|| trace::span("symbols", || scopes::build(self)))
     }
 
+    fn scope_of(&self, file: &IniFile) -> &Scope {
+        let scopes = self.scopes();
+        &scopes.all()[scopes.index_of(self.file_id(&file.path))]
+    }
+
     /// The symbols of the package `file` belongs to, plus the library snapshot of its profile
     /// unless a loaded file provides that library. Other packages' files are not in it.
+    /// The files that sit in no package share symbols when they have the same profile.
     pub fn symbols_for(&self, file: &IniFile) -> &SymbolTable {
-        self.symbols_at(self.package_root(file))
+        &self.scope_of(file).symbols
     }
 
-    /// `symbols_for` by package root (`None`: the files that sit in no package).
+    /// `symbols_for` by package root (`None`: the files in no package that no MI is known for).
     pub fn symbols_at(&self, root: Option<&Path>) -> &SymbolTable {
-        &self.scopes().get(root).symbols
+        let scopes = self.scopes();
+        &scopes.all()[scopes.index_at(root)].symbols
     }
 
-    /// The profile `file`'s package is checked against.
+    /// The profile `file` is checked against.
     pub fn profile_for(&self, file: &IniFile) -> &'static Profile {
-        self.scopes().get(self.package_root(file)).profile
+        self.scope_of(file).profile
     }
 
-    /// Whether `file`'s package got the generic profile because no MI could be detected.
+    /// Whether `file` got the generic profile because no MI could be detected.
     pub fn profile_is_fallback(&self, file: &IniFile) -> bool {
-        self.scopes().get(self.package_root(file)).by_fallback
+        self.scopes().is_fallback(self.file_id(&file.path))
     }
 
-    /// What the references in `file`'s package resolve to.
+    /// What the references in `file`'s scope resolve to.
     pub fn usage_for(&self, file: &IniFile) -> &Usage {
         let usage = self.usage.get_or_init(|| {
             trace::span("usage", || {
-                self.scopes().map(|scope| usage::compute(self, scope))
+                let scopes = self.scopes().all().iter();
+                scopes.map(|scope| usage::compute(self, scope)).collect()
             })
         });
-        usage.get(self.package_root(file))
+        &usage[self.scopes().index_of(self.file_id(&file.path))]
     }
 
     /// Adds a file to lint. Its namespace comes from its path relative to the package root (or to

@@ -237,7 +237,11 @@ impl<'a> Server<'a> {
         self.last_change.remove(uri);
         self.send(publish(uri, &[]));
 
-        self.close_buffer(&uri_to_path(uri));
+        let path = uri_to_path(uri);
+        self.close_buffer(&path);
+        if !self.is_indexed(&path) {
+            self.workspace.release(&path);
+        }
         self.publish(false);
     }
 
@@ -282,19 +286,28 @@ impl<'a> Server<'a> {
     /// Loads a file the startup index would have loaded.
     fn index_created(&mut self, path: &Path) {
         let full = resolve_path(path);
-        let root = self
-            .roots
-            .iter()
-            .map(|root| resolve_path(root))
-            .filter(|root| full.starts_with(root))
-            .max_by_key(|root| root.as_os_str().len());
-
-        if let Some(root) = root
-            && is_collected(&root, &full)
+        if let Some(root) = self.collecting_root(&full)
             && full.is_file()
         {
             self.index_file(&full, &root);
         }
+    }
+
+    /// The nearest workspace folder above a file, if scanning that folder finds the file.
+    fn collecting_root(&self, full: &Path) -> Option<PathBuf> {
+        self.roots
+            .iter()
+            .map(|root| resolve_path(root))
+            .filter(|root| full.starts_with(root))
+            .max_by_key(|root| root.as_os_str().len())
+            .filter(|root| is_collected(root, full))
+    }
+
+    /// Whether the index covers a file by itself, open or not.
+    fn is_indexed(&self, path: &Path) -> bool {
+        let full = resolve_path(path);
+        self.collecting_root(&full)
+            .is_some_and(|root| !self.workspace.is_excluded(&full, Some(&root)))
     }
 
     pub fn publish(&mut self, full: bool) {

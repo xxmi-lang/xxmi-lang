@@ -11,38 +11,66 @@ use super::{PROFILES, Profile, by_id, generic};
 
 /// What is known about one package.
 pub struct Evidence<'a> {
-    /// `None` for the files that sit in no package.
-    pub root: Option<&'a Path>,
+    pub root: &'a Path,
     pub resolver: &'a PathResolver,
-    /// The `profile` of the package's `xxmi.toml`.
-    pub configured: Option<&'static Profile>,
     pub files: &'a [&'a IniFile],
     /// The libraries on offer: references are matched against their namespaces.
     pub snapshots: &'a [SymbolSnapshot],
 }
 
-/// `xxmi.toml`, then the package's folder, then what its files reference; the generic profile
-/// when none of them decides.
+/// The package's folder, then what its files reference, else the generic profile.
 pub fn detect(evidence: &Evidence) -> &'static Profile {
-    if let Some(configured) = evidence.configured {
-        return configured;
-    }
-
     let base = from_layout(evidence)
         .or_else(|| from_references(evidence))
         .unwrap_or_else(generic);
-    from_fork_references(evidence, base).unwrap_or(base)
+    with_fork(base, evidence.files, evidence.snapshots)
+}
+
+/// The profile whose library some references name.
+#[derive(Debug, Clone, Copy, Default)]
+pub enum Owner {
+    /// The references name no library that belongs to one profile only.
+    #[default]
+    Unknown,
+    One(&'static Profile),
+    Several,
+}
+
+impl Owner {
+    /// The owner of this evidence and `other` together.
+    pub fn merge(self, other: Self) -> Self {
+        if self.covers(other) {
+            self
+        } else if other.covers(self) {
+            other
+        } else {
+            Self::Several
+        }
+    }
+
+    /// Whether merging `other` into this changes nothing.
+    pub fn covers(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Several, _) | (_, Self::Unknown) => true,
+            (Self::One(a), Self::One(b)) => a.id == b.id,
+            _ => false,
+        }
+    }
+
+    pub fn is_unknown(self) -> bool {
+        matches!(self, Self::Unknown)
+    }
 }
 
 /// A package folder named after the MI (`.../ZZMI/d3dx.ini`), or one holding `Core/<MI>/`.
 /// Only profiles with a library match: a folder called `XXMI` says nothing about the game.
 fn from_layout(evidence: &Evidence) -> Option<&'static Profile> {
-    let root = evidence.root?;
-    let named = root
+    let named = evidence
+        .root
         .file_name()
         .and_then(|name| by_id(&name.to_string_lossy()))
         .filter(|profile| profile.snapshot.is_some() && profile.id == profile.mi_id());
-    named.or_else(|| core_library(root, evidence.resolver))
+    named.or_else(|| core_library(evidence.root, evidence.resolver))
 }
 
 fn core_library(root: &Path, resolver: &PathResolver) -> Option<&'static Profile> {
@@ -64,36 +92,56 @@ fn child_named(dir: &Path, name: &str, resolver: &PathResolver) -> Option<std::p
 /// references point at exactly one.
 fn from_references(evidence: &Evidence) -> Option<&'static Profile> {
     let owners = namespace_owners(evidence.snapshots);
-    let mut found: HashSet<&str> = HashSet::new();
+    let owner = evidence
+        .files
+        .iter()
+        .map(|file| owner_of(file, &owners))
+        .fold(Owner::Unknown, Owner::merge);
 
-    for file in evidence.files {
-        for reference in &file.references {
-            let Some(namespace) = library_namespace(&reference.text) else {
-                continue;
-            };
-            if let Some([owner]) = owners.get(&namespace.to_lowercase()).map(Vec::as_slice) {
-                found.insert(owner);
-            }
-        }
-    }
-
-    let mut found = found.into_iter();
-    match (found.next(), found.next()) {
-        (Some(id), None) => by_id(id),
-        _ => None,
+    match owner {
+        Owner::One(profile) => Some(profile),
+        Owner::Unknown | Owner::Several => None,
     }
 }
 
+/// Whose library the references of one file name.
+pub fn owner_of(file: &IniFile, owners: &NamespaceOwners) -> Owner {
+    file.references
+        .iter()
+        .filter_map(|reference| library_namespace(&reference.text))
+        .filter_map(
+            |namespace| match owners.get(&namespace.to_lowercase())?.as_slice() {
+                [owner] => by_id(owner),
+                _ => None,
+            },
+        )
+        .fold(Owner::Unknown, |found, profile| {
+            found.merge(Owner::One(profile))
+        })
+}
+
+/// `base`, or its fork when `files` use an export only the fork has.
+pub fn with_fork(
+    base: &'static Profile,
+    files: &[&IniFile],
+    snapshots: &[SymbolSnapshot],
+) -> &'static Profile {
+    from_fork_references(files, snapshots, base).unwrap_or(base)
+}
+
 /// A reference to an export unique to a fork distinguishes it from its base importer.
-fn from_fork_references(evidence: &Evidence, base: &Profile) -> Option<&'static Profile> {
+fn from_fork_references(
+    files: &[&IniFile],
+    snapshots: &[SymbolSnapshot],
+    base: &Profile,
+) -> Option<&'static Profile> {
     let fork = PROFILES
         .iter()
         .find(|profile| profile.id != base.id && profile.mi_id() == base.id)?;
-    let base_snapshot = evidence.snapshots.iter().find(|s| s.name == base.id)?;
-    let fork_snapshot = evidence.snapshots.iter().find(|s| s.name == fork.id)?;
+    let base_snapshot = snapshots.iter().find(|s| s.name == base.id)?;
+    let fork_snapshot = snapshots.iter().find(|s| s.name == fork.id)?;
 
-    let mut references: HashSet<String> = evidence
-        .files
+    let mut references: HashSet<String> = files
         .iter()
         .flat_map(|file| &file.references)
         .filter(|reference| library_namespace(&reference.text).is_some())
@@ -123,8 +171,10 @@ fn snapshot_names(snapshot: &SymbolSnapshot) -> impl Iterator<Item = &str> {
 }
 
 /// Snapshot names by lower-cased namespace.
-fn namespace_owners(snapshots: &[SymbolSnapshot]) -> HashMap<String, Vec<&str>> {
-    let mut owners: HashMap<String, Vec<&str>> = HashMap::new();
+pub type NamespaceOwners<'a> = HashMap<String, Vec<&'a str>>;
+
+pub fn namespace_owners(snapshots: &[SymbolSnapshot]) -> NamespaceOwners<'_> {
+    let mut owners = NamespaceOwners::new();
     for snapshot in snapshots {
         // Only the base contributes namespace evidence for a shared importer.
         if by_id(&snapshot.name).is_some_and(|profile| profile.id != profile.mi_id()) {

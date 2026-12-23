@@ -119,6 +119,64 @@ impl Client {
         }
     }
 
+    /// Starts a session on these workspace folders.
+    pub fn initialize(&mut self, roots: &[&Path]) {
+        let folders: Vec<Value> = roots
+            .iter()
+            .map(|root| json!({ "uri": uri(root), "name": "w" }))
+            .collect();
+        self.request(
+            "initialize",
+            json!({
+                "processId": null,
+                "rootUri": folders[0]["uri"],
+                "workspaceFolders": folders,
+                "capabilities": { "workspace": { "configuration": true } },
+            }),
+        );
+        self.notify("initialized", json!({}));
+    }
+
+    /// Opens a file with the text it has on disk.
+    pub fn open(&mut self, path: &Path) {
+        let text = std::fs::read_to_string(path).unwrap();
+        let item = json!({ "uri": uri(path), "languageId": "migoto", "version": 1, "text": text });
+        self.notify("textDocument/didOpen", json!({ "textDocument": item }));
+    }
+
+    pub fn close(&mut self, path: &Path) {
+        let document = json!({ "uri": uri(path) });
+        self.notify("textDocument/didClose", json!({ "textDocument": document }));
+    }
+
+    /// Sends one batch of watcher events: 1 is created, 2 changed, 3 deleted.
+    pub fn watched(&mut self, events: &[(&Path, u32)]) {
+        let changes: Vec<Value> = events
+            .iter()
+            .map(|(path, kind)| json!({ "uri": uri(path), "type": kind }))
+            .collect();
+        self.notify(
+            "workspace/didChangeWatchedFiles",
+            json!({ "changes": changes }),
+        );
+    }
+
+    /// The diagnostic codes of an open document once everything sent so far is handled.
+    pub fn codes(&mut self, path: &Path) -> Vec<String> {
+        let uri = uri(path);
+        let document = json!({ "textDocument": { "uri": uri } });
+        // The server answers in order, so what it published by now has arrived with the answer.
+        self.request("textDocument/documentSymbol", document);
+
+        let (_, found) = self
+            .diagnostics
+            .iter()
+            .find(|(known, _)| *known == uri)
+            .unwrap();
+        let codes = found.as_array().unwrap().iter().map(|d| d["code"].as_str());
+        codes.map(|code| code.unwrap().to_string()).collect()
+    }
+
     /// Reads until the latest diagnostics of `uri` satisfy `accept`.
     pub fn diagnostics_until(&mut self, uri: &str, accept: impl Fn(&Value) -> bool) -> Value {
         loop {
@@ -130,6 +188,31 @@ impl Client {
             let message = self.read();
             self.handle(message);
         }
+    }
+}
+
+/// A folder of files, removed when the test ends.
+pub struct TempDir(pub PathBuf);
+
+impl TempDir {
+    pub fn new(name: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("xxmi-lsp-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Self(dir.canonicalize().unwrap())
+    }
+
+    pub fn write(&self, name: &str, text: &str) -> PathBuf {
+        let path = self.0.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, text).unwrap();
+        path
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
     }
 }
 
