@@ -115,20 +115,36 @@ describe('xxmi-lsp game profile', { timeout: 30_000 }, () => {
 
   it('re-detects when a file with another library is opened, and when it is deleted', async () => {
     const s = begin();
-    const first = s.write('a.ini', `[CommandListA]\n${WWMI_REF}\n`);
-    const initial = s.next(first, resolved);
+    s.write('a.ini', `[CommandListA]\n${WWMI_REF}\n`);
+    // Not a WWMI name, but accepted while no game is known.
+    const text = '[CommandListPlain]\nrun = CommandListSkinTexture\n';
+    const plain = s.write('plain.ini', text);
+    const initial = s.next(plain, hasCode('XM201'));
     await s.start();
-    await s.open(first, `[CommandListA]\n${WWMI_REF}\n`);
+    await s.open(plain, text);
     await initial;
 
     const second = s.write('b.ini', `[CommandListB]\n${ZZMI_REF}\n`);
-    const ambiguous = s.next(first, hasCode('XM206'));
+    const ambiguous = s.next(plain, resolved);
     await s.open(second, `[CommandListB]\n${ZZMI_REF}\n`);
-    expect(hasCode('XM206')(await ambiguous)).toBe(true);
+    expect(unresolved(await ambiguous)).toBe(false);
 
-    const restored = s.next(first, resolved);
+    const restored = s.next(plain, hasCode('XM201'));
     await s.close(second);
     await s.deleted(second);
-    expect(unresolved(await restored)).toBe(false);
+    expect(hasCode('XM201')(await restored)).toBe(true);
+  });
+
+  it('keeps the library of a file when one for another game is opened next to it', async () => {
+    const s = begin();
+    const first = s.write('a.ini', `[CommandListA]\n${WWMI_REF}\n`);
+    await s.start();
+    await s.open(first, `[CommandListA]\n${WWMI_REF}\n`);
+
+    const second = s.write('b.ini', `[CommandListB]\n${ZZMI_REF}\n`);
+    const after = [s.next(first, () => true), s.next(second, () => true)];
+    await s.open(second, `[CommandListB]\n${ZZMI_REF}\n`);
+
+    expect((await Promise.all(after)).some(unresolved)).toBe(false);
   });
 });

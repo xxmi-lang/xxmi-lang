@@ -3,6 +3,7 @@
 //! `ParseIncludedIniFiles`, and builds the symbol table.
 
 pub mod load_order;
+mod loose;
 pub mod package;
 mod scopes;
 pub mod snapshot;
@@ -27,7 +28,7 @@ use crate::profile::Profile;
 use crate::trace;
 
 use package::{default_excludes, find_package_root, path_namespace};
-use scopes::{PerPackage, Scopes};
+use scopes::{Scope, Scopes};
 use snapshot::{Snapshots, SymbolSnapshot};
 use symbols::SymbolTable;
 use usage::Usage;
@@ -50,6 +51,9 @@ pub struct Workspace {
     package_roots: HashMap<PathBuf, PathBuf>,
     /// Where each file's namespace is counted from.
     namespace_roots: HashMap<PathBuf, PathBuf>,
+    /// How far up to look for what game a file in no package is for;
+    /// a file outside this folder is judged from where its namespace is counted.
+    loose_root: Option<PathBuf>,
     /// Files that were linted or explicitly added, as opposed to pulled in by includes.
     targets: HashSet<PathBuf>,
     loaded_packages: HashSet<PathBuf>,
@@ -68,7 +72,8 @@ pub struct Workspace {
     /// `canonicalize` results: symlinked libraries share an editor buffer with their target.
     real_paths: RefCell<HashMap<PathBuf, PathBuf>>,
     scopes: OnceCell<Scopes>,
-    usage: OnceCell<PerPackage<Usage>>,
+    /// One per scope.
+    usage: OnceCell<Vec<Usage>>,
 }
 
 impl Workspace {
@@ -91,6 +96,7 @@ impl Workspace {
             file_ids: HashMap::new(),
             package_roots: HashMap::new(),
             namespace_roots: HashMap::new(),
+            loose_root: None,
             targets: HashSet::new(),
             loaded_packages: HashSet::new(),
             excludes: HashMap::new(),
@@ -113,6 +119,12 @@ impl Workspace {
     /// Reads each package's `xxmi.toml` through `configs`; none is read by default.
     pub fn set_configs(&mut self, configs: ConfigLoader) {
         self.configs = configs;
+        self.invalidate();
+    }
+
+    /// Takes the files below `root` as related, though each was added with its own folder as root.
+    pub fn set_loose_root(&mut self, root: Option<PathBuf>) {
+        self.loose_root = root;
         self.invalidate();
     }
 
@@ -145,6 +157,10 @@ impl Workspace {
         self.targets.contains(&file.path)
     }
 
+    pub fn target_count(&self) -> usize {
+        self.targets.len()
+    }
+
     /// Whether the file can still be loaded: an editor buffer or a file on disk.
     /// An index entry goes stale when its folder is deleted,
     /// which the client may not report file by file.
@@ -161,6 +177,15 @@ impl Workspace {
             .filter(|path| is_below(path, &folder))
             .cloned()
             .collect()
+    }
+
+    /// Whether `path` is in a loaded package, in the folder of a loaded file or above one.
+    pub fn is_near_loaded(&self, path: &Path) -> bool {
+        let mut roots = self
+            .loaded_packages
+            .iter()
+            .chain(self.namespace_roots.values());
+        roots.any(|root| path.starts_with(root)) || !self.paths_under(path).is_empty()
     }
 
     pub fn package_root(&self, file: &IniFile) -> Option<&Path> {
@@ -188,11 +213,9 @@ impl Workspace {
         self.overlays.insert(full.clone(), text);
 
         for alias in &aliases {
-            self.reload(alias);
+            self.reload(alias)?;
         }
-        if self.file_ids.contains_key(&full)
-            && let Some(id) = self.reload(&full)
-        {
+        if let Some(id) = self.reload(&full)? {
             self.targets.insert(full);
             return Ok(id);
         }
@@ -200,43 +223,94 @@ impl Workspace {
     }
 
     /// Drops the editor buffer; the file is re-read from disk (or removed if it's gone).
-    pub fn close_document(&mut self, path: &Path) {
+    /// A file that can't be read keeps the content of the buffer, and the error is returned.
+    pub fn close_document(&mut self, path: &Path) -> io::Result<()> {
         let full = resolve_path(path);
         let mut paths = self.aliases(&full);
         paths.insert(0, full);
 
+        let mut closed = Ok(());
         for path in paths {
             self.overlays.remove(&path);
             self.documents.remove(&path);
-            self.reload(&path);
+            closed = closed.and(self.reload(&path).map(|_| ()));
+        }
+        closed
+    }
+
+    /// Re-lowers a loaded file from its overlay or from disk (after a file-watcher event).
+    /// `None` means the file isn't loaded: it never was, or it no longer exists and is removed.
+    /// Any other read error leaves the last good content in place.
+    /// The file moves to the end of the load order, which is what decides between duplicate
+    /// sections, so ids from before the call are stale.
+    pub fn reload(&mut self, path: &Path) -> io::Result<Option<FileId>> {
+        let full = resolve_path(path);
+        let Some(id) = self.file_id(&full) else {
+            return Ok(None);
+        };
+
+        let source = match self.read_text(&full) {
+            Ok(source) => source,
+            Err(error) if is_gone(&error) => {
+                self.forget_file(id, &full);
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+        };
+
+        let namespace_root = self.namespace_roots[&full].clone();
+        let package_root = self.package_roots.get(&full).cloned();
+        let namespace = self.fixed_namespaces.get(&full).cloned();
+        self.remove_file(id, &full);
+        let id = self.insert(
+            &full,
+            source,
+            &namespace_root,
+            package_root.as_deref(),
+            namespace,
+        );
+
+        // A missing include only costs references; the file itself is fine.
+        let _ = self.follow_includes(id, &namespace_root, package_root.as_deref());
+        Ok(Some(id))
+    }
+
+    /// Stops treating `path` as a file to lint, and unloads every file that nothing needs any more:
+    /// one stays while it's a target, a d3dx.ini, or included by a file that stays.
+    pub fn release(&mut self, path: &Path) {
+        self.targets.remove(&resolve_path(path));
+
+        let needed = self.needed_files();
+        let unneeded: Vec<PathBuf> = self
+            .file_ids
+            .keys()
+            .filter(|path| !needed.contains(*path))
+            .cloned()
+            .collect();
+
+        for path in unneeded {
+            self.included.remove(&path);
+            if let Some(id) = self.file_id(&path) {
+                self.forget_file(id, &path);
+            }
         }
     }
 
-    /// Re-lowers a loaded file from its overlay or from disk (after a file-watcher event). A file
-    /// that no longer exists is removed. The file moves to the end of the load order, which is
-    /// what decides between duplicate sections, so ids from before the call are stale.
-    pub fn reload(&mut self, path: &Path) -> Option<FileId> {
-        let full = resolve_path(path);
-        let id = self.file_ids.get(&full).copied()?;
-        let namespace_root = self.namespace_roots.get(&full)?.clone();
-        let package_root = self.package_roots.get(&full).cloned();
-        let namespace = self.fixed_namespaces.get(&full).cloned();
+    fn needed_files(&self) -> HashSet<PathBuf> {
+        // Only a d3dx.ini has a fixed namespace.
+        let roots = self.targets.iter().chain(self.fixed_namespaces.keys());
+        let mut pending: Vec<PathBuf> = roots.cloned().collect();
+        let mut needed = HashSet::new();
 
-        self.remove_file(id, &full);
-        match self.load(&full, &namespace_root, package_root.as_deref(), namespace) {
-            Ok(id) => {
-                // A missing include only costs references; the file itself is fine.
-                let _ = self.follow_includes(id, &namespace_root, package_root.as_deref());
-                Some(id)
-            }
-            Err(_) => {
-                self.namespace_roots.remove(&full);
-                self.package_roots.remove(&full);
-                self.fixed_namespaces.remove(&full);
-                self.targets.remove(&full);
-                None
+        while let Some(path) = pending.pop() {
+            let Some(id) = self.file_id(&path) else {
+                continue;
+            };
+            if needed.insert(path) {
+                pending.extend(self.include_targets(id));
             }
         }
+        needed
     }
 
     /// Other loaded paths of the same file on disk (symlinks: a library linked into `Core/` while
@@ -262,6 +336,15 @@ impl Workspace {
         real
     }
 
+    /// Removes a file along with everything a reload would need.
+    fn forget_file(&mut self, id: FileId, path: &Path) {
+        self.remove_file(id, path);
+        self.namespace_roots.remove(path);
+        self.package_roots.remove(path);
+        self.fixed_namespaces.remove(path);
+        self.targets.remove(path);
+    }
+
     fn remove_file(&mut self, id: FileId, path: &Path) {
         self.files.remove(id);
         self.file_ids.remove(path);
@@ -284,35 +367,43 @@ impl Workspace {
             .get_or_init(|| trace::span("symbols", || scopes::build(self)))
     }
 
+    fn scope_of(&self, file: &IniFile) -> &Scope {
+        let scopes = self.scopes();
+        &scopes.all()[scopes.index_of(self.file_id(&file.path))]
+    }
+
     /// The symbols of the package `file` belongs to, plus the library snapshot of its profile
     /// unless a loaded file provides that library. Other packages' files are not in it.
+    /// The files that sit in no package share symbols when they have the same profile.
     pub fn symbols_for(&self, file: &IniFile) -> &SymbolTable {
-        self.symbols_at(self.package_root(file))
+        &self.scope_of(file).symbols
     }
 
-    /// `symbols_for` by package root (`None`: the files that sit in no package).
+    /// `symbols_for` by package root (`None`: the files in no package that no MI is known for).
     pub fn symbols_at(&self, root: Option<&Path>) -> &SymbolTable {
-        &self.scopes().get(root).symbols
+        let scopes = self.scopes();
+        &scopes.all()[scopes.index_at(root)].symbols
     }
 
-    /// The profile `file`'s package is checked against.
+    /// The profile `file` is checked against.
     pub fn profile_for(&self, file: &IniFile) -> &'static Profile {
-        self.scopes().get(self.package_root(file)).profile
+        self.scope_of(file).profile
     }
 
-    /// Whether `file`'s package got the generic profile because no MI could be detected.
+    /// Whether `file` got the generic profile because no MI could be detected.
     pub fn profile_is_fallback(&self, file: &IniFile) -> bool {
-        self.scopes().get(self.package_root(file)).by_fallback
+        self.scopes().is_fallback(self.file_id(&file.path))
     }
 
-    /// What the references in `file`'s package resolve to.
+    /// What the references in `file`'s scope resolve to.
     pub fn usage_for(&self, file: &IniFile) -> &Usage {
         let usage = self.usage.get_or_init(|| {
             trace::span("usage", || {
-                self.scopes().map(|scope| usage::compute(self, scope))
+                let scopes = self.scopes().all().iter();
+                scopes.map(|scope| usage::compute(self, scope)).collect()
             })
         });
-        usage.get(self.package_root(file))
+        &usage[self.scopes().index_of(self.file_id(&file.path))]
     }
 
     /// Adds a file to lint. Its namespace comes from its path relative to the package root (or to
@@ -352,6 +443,29 @@ impl Workspace {
         self.excludes
             .insert(root.to_path_buf(), exclude_globs(&self.files[id]));
         self.follow_includes(id, root, Some(root))
+    }
+
+    /// Loads what the loaded packages and files include but had to do without:
+    /// files that were deleted, moved away or unreadable, and are on disk now.
+    /// Returns the files whose includes still can't be read.
+    pub fn load_returned(&mut self) -> Vec<(PathBuf, io::Error)> {
+        let mut failed = Vec::new();
+        for root in std::mem::take(&mut self.loaded_packages) {
+            if let Err(error) = self.load_package(&root) {
+                failed.push((root, error));
+            }
+        }
+
+        // Files loaded on the way go to the end, with their own includes already followed.
+        for id in 0..self.files.len() {
+            let path = self.files[id].path.clone();
+            let namespace_root = self.namespace_roots[&path].clone();
+            let package_root = self.package_roots.get(&path).cloned();
+            if let Err(error) = self.follow_includes(id, &namespace_root, package_root.as_deref()) {
+                failed.push((path, error));
+            }
+        }
+        failed
     }
 
     /// Whether the DLL skips `path` while walking `include_recursive` folders: a folder or file
@@ -414,7 +528,19 @@ impl Workspace {
             return Ok(id);
         }
 
-        let (text, encoding) = self.read_text(path)?;
+        let source = self.read_text(path)?;
+        Ok(self.insert(path, source, namespace_root, package_root, fixed_namespace))
+    }
+
+    /// Lowers the text of a file that isn't loaded and puts it at the end of the load order.
+    fn insert(
+        &mut self,
+        path: &Path,
+        (text, encoding): (String, Encoding),
+        namespace_root: &Path,
+        package_root: Option<&Path>,
+        fixed_namespace: Option<String>,
+    ) -> FileId {
         let open = self.overlay_for(path).is_some();
         let lookup = self.lookup;
         let options = |document| LowerOptions {
@@ -449,7 +575,7 @@ impl Workspace {
         if let Some(namespace) = fixed_namespace {
             self.fixed_namespaces.insert(path.to_path_buf(), namespace);
         }
-        Ok(id)
+        id
     }
 
     /// The parsed text of an open file. Its trees outlive the edit, so the next edit only parses
@@ -533,6 +659,18 @@ impl Workspace {
         }
         targets
     }
+}
+
+/// Whether a read failed because the path names no file,
+/// rather than because the file is locked, unreadable or on a flaky drive.
+fn is_gone(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::NotFound
+            | io::ErrorKind::NotADirectory
+            | io::ErrorKind::IsADirectory
+            | io::ErrorKind::InvalidFilename
+    )
 }
 
 /// The `exclude_recursive` globs of d3dx.ini's `[Include]` sections.

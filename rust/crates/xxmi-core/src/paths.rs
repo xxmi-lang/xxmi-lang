@@ -106,8 +106,9 @@ pub fn display_path(path: &Path, base: &Path) -> String {
 }
 
 /// Resolves an ini-relative path against a host directory the way Windows would: segment by
-/// segment, matching names case-insensitively. `..` goes up. Directory listings are cached per
-/// resolver, so one resolver should serve a single lint run.
+/// segment, matching names case-insensitively. `..` goes up.
+/// Directory listings are cached per resolver:
+/// one that outlives a lint run needs `forget_listings` when files come or go.
 #[derive(Default)]
 pub struct PathResolver {
     /// Directory listings of a fixed set of in-memory files; the host file system is never read.
@@ -181,6 +182,11 @@ impl PathResolver {
     /// Whether `path` is still on disk; the files of an in-memory resolver are all there.
     pub fn exists(&self, path: &Path) -> bool {
         self.virtual_dirs.is_some() || fs::metadata(path).is_ok()
+    }
+
+    /// Lists every directory anew from now on: the files on disk have changed.
+    pub fn forget_listings(&self) {
+        self.listings.borrow_mut().clear();
     }
 
     /// Directory entries (names), or `None` if `dir` can't be read.
