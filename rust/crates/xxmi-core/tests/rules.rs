@@ -409,15 +409,16 @@ fn xxmi_1_3_1_fixtures_match_the_golden_output() {
 }
 
 /// fixtures/xxmi-dialect: hex and binary literals (and the forms that stay errors),
-/// multi-term pool indexes and `dump` options on either side of the target,
+/// multi-term pool indexes, `dump` options on either side of the target,
+/// and match expressions, flags and masks as key values,
 /// so a parser that lacks them fails here.
 #[test]
 fn xxmi_dialect_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-dialect"),
-        6,
+        7,
         "binary-literals, hex-literals, index-expressions, numeric-literals-rejected, \
-         dump-options and dump-unknown-option"
+         dump-options, dump-unknown-option and option-values"
     );
 }
 

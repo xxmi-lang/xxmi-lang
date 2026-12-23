@@ -10,7 +10,7 @@ use crate::workspace::{FileId, Workspace};
 
 use super::markdown::docs;
 use super::text::{
-    enum_table, is_word, js_trim_start, line_of, suffix_where, utf16_len, utf16_prefix,
+    is_word, js_trim_start, line_of, suffix_where, utf16_len, utf16_prefix, value_table,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -310,7 +310,7 @@ fn value_items(
     }
 
     let key_spec = spec.and_then(|s| lookup.key(s, key));
-    if let Some(table) = key_spec.and_then(|k| enum_table(&k.value_type)) {
+    if let Some((kind, table)) = key_spec.and_then(|k| value_table(&k.value_type)) {
         let range = cursor.word_range(is_word);
         let values = lookup
             .enum_table(table)
@@ -320,7 +320,7 @@ fn value_items(
             .iter()
             .map(|v| {
                 CompletionItem::new(&v.name, CompletionKind::Value, range)
-                    .detail(format!("enum:{table}"))
+                    .detail(format!("{kind}:{table}"))
             })
             .collect();
     }

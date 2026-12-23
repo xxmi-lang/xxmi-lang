@@ -56,6 +56,55 @@ fn serves_a_session_over_the_fixture_package() {
     assert!(common::wait_exit(&mut client.child, "exit after shutdown").success());
 }
 
+#[test]
+fn completes_option_keys_with_the_type_the_dll_parses() {
+    let uri = uri(&package().join("Mods/MyMod/options.ini"));
+    let text = "[TextureOverrideOptions]\n\nmatch_cpu_access_flags = +\n";
+    let mut client = Client::start();
+    client.request(
+        "initialize",
+        json!({ "processId": null, "rootUri": null, "capabilities": {} }),
+    );
+    client.notify("initialized", json!({}));
+
+    let item = json!({ "uri": uri, "languageId": "migoto", "version": 1, "text": text });
+    client.notify("textDocument/didOpen", json!({ "textDocument": item }));
+
+    let keys = client.request("textDocument/completion", at(&uri, 1, 0));
+    for (key, value_type) in [
+        ("match_priority", "int"),
+        ("match_depth", "int-expr"),
+        ("match_mips", "int-expr"),
+        ("match_cpu_access_flags", "flags:ResourceCPUAccessFlagNames"),
+    ] {
+        assert_eq!(detail(&keys, key), value_type, "{key}");
+    }
+
+    let flags = client.request("textDocument/completion", at(&uri, 2, 26));
+    assert_eq!(labels(&flags), ["write", "read"]);
+    assert_eq!(flags[0]["textEdit"]["range"], range((2, 26), (2, 26)));
+
+    let hover = client.request("textDocument/hover", at(&uri, 2, 3));
+    assert!(
+        hover
+            .to_string()
+            .contains("flags:ResourceCPUAccessFlagNames")
+    );
+
+    client.request("shutdown", Value::Null);
+    client.notify("exit", Value::Null);
+    assert!(common::wait_exit(&mut client.child, "exit after shutdown").success());
+}
+
+fn detail<'a>(items: &'a Value, label: &str) -> &'a str {
+    let found = items
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["label"] == label);
+    found.and_then(|i| i["detail"].as_str()).unwrap()
+}
+
 fn capabilities(initialized: &Value) {
     let capabilities = &initialized["capabilities"];
 

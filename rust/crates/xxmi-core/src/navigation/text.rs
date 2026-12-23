@@ -49,17 +49,13 @@ pub fn suffix_where(text: &str, accept: impl Fn(char) -> bool) -> &str {
     &text[start..]
 }
 
-/// `enum:<Table>` in a key's value type.
-pub fn enum_table(value_type: &str) -> Option<&str> {
-    let mut rest = value_type;
-    while let Some(at) = rest.find("enum:") {
-        rest = &rest[at + 5..];
-        let word = &rest[..rest.find(|c| !is_word(c)).unwrap_or(rest.len())];
-        if !word.is_empty() {
-            return Some(word);
-        }
-    }
-    None
+/// The table named by a key's value type, as (`enum` or `flags`, table):
+/// `enum:<Table>` takes one of its names, `flags:<Table>` any number.
+pub fn value_table(value_type: &str) -> Option<(&str, &str)> {
+    value_type
+        .split('|')
+        .filter_map(|part| part.split_once(':'))
+        .find(|(kind, _)| matches!(*kind, "enum" | "flags"))
 }
 
 /// A comment without its `;` or `;;` marker and the one space after it (`/^;;?\s?/`).
