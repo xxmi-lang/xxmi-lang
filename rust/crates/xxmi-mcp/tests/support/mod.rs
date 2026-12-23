@@ -27,7 +27,7 @@ use xxmi_mcp::tools::{BlockingGate, ToolContext};
 const SHA_HEAD: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const SHA_TAG: &str = "cccccccccccccccccccccccccccccccccccccccc";
 
-/// Owner, name, alias, fixture directory, default branch, tag.
+/// Owner, name, alias, fixture directory, served branch, tag.
 type Repo = (
     &'static str,
     &'static str,
@@ -37,7 +37,7 @@ type Repo = (
     Option<&'static str>,
 );
 
-const REPOS: [Repo; 4] = [
+const REPOS: [Repo; 5] = [
     (
         "SpectrumQT",
         "XXMI-Libs-Package",
@@ -63,6 +63,14 @@ const REPOS: [Repo; 4] = [
         None,
     ),
     ("bo3b", "3Dmigoto", "migoto", "dll", "master", None),
+    (
+        "Satan1c",
+        "XXMI-Libs-Package",
+        "dll-fork",
+        "dll-fork",
+        "refactor/dev",
+        None,
+    ),
 ];
 
 fn copy_dir(from: &Path, to: &Path) {

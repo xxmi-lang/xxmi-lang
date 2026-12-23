@@ -224,7 +224,7 @@ impl<R: ReleaseLookup + 'static> PollingIndexer<R> {
     ) -> Result<(), String> {
         let refs = self.o.sources.list_refs(repo).await?;
         let wanted = VersionRef {
-            name: refs.default_branch.clone(),
+            name: refs.branch.clone(),
             sha: refs.head.clone(),
             kind: KIND_HEAD.to_string(),
             tag: None,

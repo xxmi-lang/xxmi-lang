@@ -140,6 +140,70 @@ async fn read_source_returns_numbered_lines_and_rejects_escapes() {
     assert_eq!(bad["isError"], json!(true));
 }
 
+const FORK_COMMAND_LIST: &str = "Graphics/DirectX11/Commands/CommandList.cpp";
+const FORK_LABEL: &str = "Satan1c/XXMI-Libs-Package @ refactor/dev (aaaaaaa)";
+
+#[tokio::test]
+async fn the_dll_fork_is_read_and_searched_by_name_and_labelled() {
+    let dir = tempfile::tempdir().unwrap();
+    let app = app(dir.path(), &[]).await;
+
+    let search = call(
+        &app,
+        "search_source",
+        json!({ "repo": "dll-fork", "query": "ParseIniSection" }),
+    )
+    .await;
+    let read = call(
+        &app,
+        "read_source",
+        json!({ "repo": "Satan1c/XXMI-Libs-Package", "path": FORK_COMMAND_LIST, "start_line": 1, "end_line": 3 }),
+    )
+    .await;
+
+    let (search, read) = (text_of(&search), text_of(&read));
+    assert!(search.starts_with(FORK_LABEL), "{search}");
+    assert!(search.contains("Script/Ini/IniParser.cpp:3"), "{search}");
+    assert!(read.starts_with(FORK_LABEL), "{read}");
+    assert!(
+        read.contains("github.com/Satan1c/XXMI-Libs-Package/"),
+        "{read}"
+    );
+}
+
+#[tokio::test]
+async fn the_default_dll_source_stays_upstream() {
+    let dir = tempfile::tempdir().unwrap();
+    let app = app(dir.path(), &[]).await;
+
+    let found = call(&app, "find_implementation", json!({ "feature": "store" })).await;
+    let search = call(
+        &app,
+        "search_source",
+        json!({ "repo": "dll", "query": "ParseCommandListGeneralCommands" }),
+    )
+    .await;
+    let fork_path = call(
+        &app,
+        "read_source",
+        json!({ "repo": "dll", "path": FORK_COMMAND_LIST, "start_line": 1, "end_line": 3 }),
+    )
+    .await;
+
+    for text in [text_of(&found), text_of(&search)] {
+        assert!(
+            text.contains("SpectrumQT/XXMI-Libs-Package @ master"),
+            "{text}"
+        );
+        assert!(text.contains("DirectX11/CommandList.cpp"), "{text}");
+        assert!(
+            !text.contains("Satan1c") && !text.contains("Graphics/"),
+            "{text}"
+        );
+    }
+    assert_eq!(fork_path["isError"], json!(true));
+}
+
 #[tokio::test]
 async fn lint_ini_reports_diagnostics_and_rejects_non_ini_files() {
     let dir = tempfile::tempdir().unwrap();
@@ -190,6 +254,6 @@ async fn list_versions_lists_every_tracked_repo() {
     let ok = call(&app, "list_versions", json!({ "format": "json" })).await;
     let bad = call(&app, "list_versions", json!({ "format": "xml" })).await;
 
-    assert_eq!(data_of(&ok)["repos"].as_array().unwrap().len(), 4, "{ok}");
+    assert_eq!(data_of(&ok)["repos"].as_array().unwrap().len(), 5, "{ok}");
     assert_eq!(bad["isError"], json!(true));
 }

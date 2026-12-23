@@ -180,14 +180,15 @@ impl Catalog {
         self.snapshot().repos.get(repo.alias).cloned()
     }
 
-    /// True once every tracked repo but the baseline has its default branch indexed:
-    /// the baseline only backs DLL comparisons,
+    /// True once every tracked repo but the baseline and the DLL fork has its branch indexed:
+    /// the baseline only backs DLL comparisons and the fork is an extra,
     /// so a failing one must not keep the server "warming up".
     pub fn ready(&self) -> bool {
         let state = self.snapshot();
-        TRACKED_REPOS
-            .iter()
-            .all(|r| r.role == RepoRole::Baseline || state.repos.contains_key(r.alias))
+        TRACKED_REPOS.iter().all(|r| {
+            matches!(r.role, RepoRole::Baseline | RepoRole::DllFork)
+                || state.repos.contains_key(r.alias)
+        })
     }
 
     pub fn is_ready(&self, repo: &TrackedRepo) -> bool {

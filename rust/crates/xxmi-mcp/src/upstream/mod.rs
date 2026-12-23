@@ -52,10 +52,7 @@ impl GitSources {
             .iter()
             .map(|t| (t.sha.clone(), format!("refs/tags/{}", t.name)))
             .collect();
-        hints.insert(
-            refs.head.clone(),
-            format!("refs/heads/{}", refs.default_branch),
-        );
+        hints.insert(refs.head.clone(), format!("refs/heads/{}", refs.branch));
         self.ref_hints
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -93,7 +90,7 @@ impl GitSources {
             .await
             .map_err(|e| e.to_string())?;
 
-        let refs = parse_ls_remote(&output)?;
+        let refs = parse_ls_remote(&output, repo.branch)?;
         self.remember_refs(repo, &refs);
         Ok(refs)
     }
@@ -155,8 +152,8 @@ impl GitSources {
         let mut archive = self.bare.git().stream(&args, &call)?;
 
         let stdout = SyncIoBridge::new(archive.take_stdout());
-        let (dest, role) = (dest.to_path_buf(), repo.role);
-        let extraction = tokio::task::spawn_blocking(move || extract_tar(stdout, &dest, role));
+        let (dest, dirs) = (dest.to_path_buf(), repo.dirs);
+        let extraction = tokio::task::spawn_blocking(move || extract_tar(stdout, &dest, dirs));
 
         let both = async {
             let extracted = extraction.await;
