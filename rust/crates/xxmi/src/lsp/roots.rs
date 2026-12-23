@@ -42,9 +42,10 @@ impl Roots {
     }
 }
 
-/// The file system root (also of a Windows drive or share), or the home directory itself.
+/// The file system root (also of a Windows drive or share), the home directory or one above it.
+/// An external drive mounted in a folder is not broad: it may hold nothing but mods.
 fn is_broad(root: &Path, home: Option<&Path>) -> bool {
-    root.parent().is_none() || home == Some(root)
+    root.parent().is_none() || home.is_some_and(|home| home.starts_with(root))
 }
 
 /// A path that can't be resolved is compared as it is.
@@ -66,6 +67,15 @@ mod tests {
     #[test]
     fn the_file_system_root_and_home_are_broad_but_not_the_folders_in_them() {
         let all = paths(&["", "no-such-home", "no-such-home/mods"]);
+        let roots = Roots::new(all.clone(), Some(&all[1]));
+
+        assert_eq!(roots.broad(), &all[..2]);
+        assert_eq!(roots.folders(), &all[2..]);
+    }
+
+    #[test]
+    fn folders_above_home_are_broad_but_not_the_ones_beside_it() {
+        let all = paths(&["Users", "Users/me", "Users/me2", "Users/m", "Volumes/X"]);
         let roots = Roots::new(all.clone(), Some(&all[1]));
 
         assert_eq!(roots.broad(), &all[..2]);
