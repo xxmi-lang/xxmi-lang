@@ -147,6 +147,7 @@ fn invalid_name_message(is_variable: bool) -> &'static str {
     }
 }
 
+/// Whether `file` already sees a symbol under the new name.
 fn conflicts(
     workspace: &Workspace,
     file: &IniFile,
@@ -169,10 +170,10 @@ fn conflicts(
         }
         Symbol::Variable(variable) => {
             let renamed = stem(&variable.key) + &new_name.to_lowercase();
-            workspace
+            !workspace
                 .symbols_for(file)
-                .all_variables()
-                .any(|v| v.key == renamed)
+                .variables_named(&renamed)
+                .is_empty()
         }
     };
     found && new_name.to_lowercase() != placeholder.to_lowercase()
@@ -202,6 +203,7 @@ pub fn rename(
     let placeholder = declaring.slice(declaration.name).to_string();
 
     let mut edits = Vec::new();
+    let mut edited = vec![declaring];
     let mut placeholder_range = range;
     if let Some(new_name) = new_name {
         add_edit(&mut edits, declaring, declaration.name, new_name);
@@ -220,6 +222,7 @@ pub fn rename(
         };
         if let Some(new_name) = new_name {
             add_edit(&mut edits, other, name, new_name);
+            edited.push(other);
         }
         if other_id == id && contains(reference.span, offset) {
             placeholder_range = other.range_of(name);
@@ -227,7 +230,8 @@ pub fn rename(
     }
 
     if let Some(new_name) = new_name {
-        validate(workspace, file, &symbol, &placeholder, new_name)?;
+        // Each edited file can see names that the others don't.
+        validate(workspace, &edited, &symbol, &placeholder, new_name)?;
     }
     Ok(RenameOutcome {
         range: placeholder_range,
@@ -238,7 +242,7 @@ pub fn rename(
 
 fn validate(
     workspace: &Workspace,
-    file: &IniFile,
+    seen_from: &[&IniFile],
     symbol: &Symbol,
     placeholder: &str,
     new_name: &str,
@@ -252,7 +256,8 @@ fn validate(
     if !valid {
         return Err(invalid_name_message(is_variable).to_string());
     }
-    if conflicts(workspace, file, symbol, placeholder, new_name) {
+    let mut files = seen_from.iter();
+    if files.any(|file| conflicts(workspace, file, symbol, placeholder, new_name)) {
         return Err(format!(
             "`{new_name}` is already declared in that namespace."
         ));

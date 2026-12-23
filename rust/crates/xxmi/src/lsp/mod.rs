@@ -7,6 +7,7 @@ mod convert;
 mod documents;
 mod guard;
 mod requests;
+mod roots;
 mod server;
 mod uri;
 
@@ -24,7 +25,8 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use guard::guarded;
-use server::Server;
+use roots::Roots;
+use server::{FileEvent, Server};
 use uri::uri_to_path;
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -39,8 +41,10 @@ pub fn run() -> Result<i32, BoxError> {
     connection.initialize_finish(id, initialize_result())?;
 
     // `initialize_finish` consumes the client's `initialized` notification.
+    let roots = Roots::new(roots, std::env::home_dir().as_deref());
     let mut server = Server::new(&connection, roots, supports_configuration);
     server.request_settings();
+    server.warn_about_broad_roots();
     server.index_roots();
     let code = main_loop(&connection, server)?;
 
@@ -210,7 +214,10 @@ fn handle_notification(server: &mut Server, notification: Notification) -> Resul
             let changed = params
                 .changes
                 .into_iter()
-                .map(|e| (e.uri.0, e.kind == FileChangeType::Created))
+                .map(|e| FileEvent {
+                    uri: e.uri.0,
+                    created: e.kind == FileChangeType::Created,
+                })
                 .collect();
             server.files_changed(changed);
         }

@@ -1,6 +1,9 @@
 //! Editor state: the workspace, the open documents, the debounce timers and diagnostics.
 
-use std::collections::{HashMap, HashSet};
+mod watched;
+
+use std::collections::HashMap;
+use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -18,7 +21,9 @@ use xxmi_core::workspace::{FileId, Workspace};
 use super::convert::publish;
 use super::documents::Documents;
 use super::guard::guarded;
+use super::roots::Roots;
 use super::uri::{path_to_uri, uri_to_path};
+pub use watched::FileEvent;
 
 const DEBOUNCE: Duration = Duration::from_millis(50);
 /// Bigger files only get syntax and structure rules while typing (docs/03-lsp.md "Robustness").
@@ -40,7 +45,9 @@ pub struct Server<'a> {
     /// Documents with a change waiting out the debounce, and when it is due.
     pending: HashMap<String, Instant>,
     last_change: HashMap<String, Instant>,
-    roots: Vec<PathBuf>,
+    roots: Roots,
+    /// The index is full; the user is told once.
+    limit_reported: bool,
     supports_configuration: bool,
     configuration_request: Option<RequestId>,
     next_request: i32,
@@ -49,11 +56,7 @@ pub struct Server<'a> {
 }
 
 impl<'a> Server<'a> {
-    pub fn new(
-        connection: &'a Connection,
-        roots: Vec<PathBuf>,
-        supports_configuration: bool,
-    ) -> Self {
+    pub fn new(connection: &'a Connection, roots: Roots, supports_configuration: bool) -> Self {
         let options = LintOptions::bundled();
         let configs = ConfigLoader::lenient();
         let mut workspace = Workspace::new(options.lookup, &options.snapshots);
@@ -69,6 +72,7 @@ impl<'a> Server<'a> {
             pending: HashMap::new(),
             last_change: HashMap::new(),
             roots,
+            limit_reported: false,
             supports_configuration,
             configuration_request: None,
             next_request: 0,
@@ -132,26 +136,43 @@ impl<'a> Server<'a> {
         let path = uri_to_path(uri);
 
         let resynced = guarded(|| {
-            self.workspace.close_document(&path);
+            self.close_buffer(&path);
             self.update(uri);
         });
         if resynced.is_none() {
             eprintln!("xxmi-lsp: {uri} panics again; leaving it unloaded");
-            let _ = guarded(|| self.workspace.close_document(&path));
+            let _ = guarded(|| self.close_buffer(&path));
             self.send(publish(uri, &[]));
         }
     }
 
+    fn close_buffer(&mut self, path: &Path) {
+        if let Err(error) = self.workspace.close_document(path) {
+            self.log_kept(path, &error);
+        }
+    }
+
+    /// The file with its current text, or `None` when it isn't loaded or is gone from disk.
+    fn reload(&mut self, path: &Path) -> Option<FileId> {
+        self.workspace.reload_changed(path).unwrap_or_else(|error| {
+            self.log_kept(path, &error);
+            self.workspace.file_id(&resolve_path(path))
+        })
+    }
+
+    fn log_kept(&self, path: &Path, error: &io::Error) {
+        let message = format!(
+            "xxmi-lsp: could not read {}, keeping its last content: {error}",
+            path.display()
+        );
+        self.log(WARNING, message);
+    }
+
     fn fallback_root(&self, path: &Path) -> PathBuf {
-        let text = path.to_string_lossy();
-        let nearest = self
-            .roots
-            .iter()
-            .filter(|root| text.starts_with(root.to_string_lossy().as_ref()))
-            .max_by_key(|root| root.as_os_str().len());
-        nearest
-            .cloned()
-            .unwrap_or_else(|| path.parent().unwrap_or(path).to_path_buf())
+        self.roots
+            .nearest(path)
+            .unwrap_or_else(|| path.parent().unwrap_or(path))
+            .to_path_buf()
     }
 
     /// Re-reads an open document into the workspace.
@@ -215,64 +236,19 @@ impl<'a> Server<'a> {
         self.last_change.remove(uri);
         self.send(publish(uri, &[]));
 
-        self.workspace.close_document(&uri_to_path(uri));
+        let path = uri_to_path(uri);
+        self.close_buffer(&path);
+        if !self.is_indexed(&path) {
+            self.workspace.release(&path);
+        }
         self.publish(false);
     }
 
-    /// One notification is one batch with a single refresh:
-    /// unpacking an archive reports hundreds of created files at once.
-    pub fn files_changed(&mut self, changed: Vec<(String, bool)>) {
-        let mut seen = HashSet::new();
-        let mut dropped = false;
-        let refresh = changed.iter().any(|(uri, _)| is_watched_file(uri));
-        for (uri, created) in changed {
-            // The editor buffer wins; a repeated uri is read from disk only once.
-            if self.documents.get(&uri).is_some() || !seen.insert(uri.clone()) {
-                continue;
-            }
-
-            let path = uri_to_path(&uri);
-            if self.workspace.reload(&path).is_some() {
-                continue;
-            }
-            if created {
-                self.index_created(&path);
-            } else {
-                dropped |= self.drop_deleted_folder(&path);
-            }
-        }
-        if refresh || dropped {
-            self.publish(false);
-        }
-    }
-
-    /// Drops the indexed files under a path that is gone.
-    /// The client reports a deleted folder as one event for the folder:
-    /// its `.ini` files are not reported one by one.
-    fn drop_deleted_folder(&mut self, folder: &Path) -> bool {
-        let files = self.workspace.paths_under(folder);
-        for file in &files {
-            self.workspace.reload(file);
-        }
-        !files.is_empty()
-    }
-
-    /// Loads a file the startup index would have loaded.
-    fn index_created(&mut self, path: &Path) {
-        let full = resolve_path(path);
-        let root = self
-            .roots
-            .iter()
-            .map(|root| resolve_path(root))
-            .filter(|root| full.starts_with(root))
-            .max_by_key(|root| root.as_os_str().len());
-
-        if let Some(root) = root
-            && is_collected(&root, &full)
-            && full.is_file()
-        {
-            self.index_file(&full, &root);
-        }
+    /// Whether the index covers a file by itself, open or not.
+    fn is_indexed(&self, path: &Path) -> bool {
+        self.roots.nearest(path).is_some_and(|root| {
+            is_collected(root, path) && !self.workspace.is_excluded(path, Some(root))
+        })
     }
 
     pub fn publish(&mut self, full: bool) {
@@ -354,51 +330,78 @@ impl<'a> Server<'a> {
         self.publish(false);
     }
 
+    pub fn warn_about_broad_roots(&self) {
+        let broad = self.roots.broad();
+        if broad.is_empty() {
+            return;
+        }
+
+        let names: Vec<String> = broad.iter().map(|r| r.display().to_string()).collect();
+        let message = format!(
+            "XXMI: too broad to index as a workspace folder: {}. Open the folder with your mods instead.",
+            names.join(", ")
+        );
+        let params = json!({ "type": WARNING, "message": message });
+        self.send(Notification::new("window/showMessage".to_string(), params));
+    }
+
     /// Opens the rest of the workspace folders, so references and rename see files that aren't open.
     pub fn index_roots(&mut self) {
-        let mut indexed = 0;
-        for root in self.roots.clone() {
-            let Ok(paths) = collect_ini_files(&root) else {
-                continue;
-            };
-            for path in paths {
-                if indexed >= MAX_INDEXED_FILES {
-                    let message = format!(
-                        "xxmi-lsp: indexed the first {MAX_INDEXED_FILES} .ini files; open a smaller folder for full coverage."
-                    );
-                    self.log(WARNING, message);
-                    return;
-                }
-                if self.workspace.file_id(&path).is_some() {
-                    continue;
-                }
-                indexed += usize::from(self.index_file(&path, &root));
-            }
+        for root in self.roots.folders().to_vec() {
+            self.index_files(&root, &root, collect_ini_files(&root));
         }
         self.publish(false);
     }
 
-    /// Whether the file was added; DISABLED folders and the like are skipped.
-    fn index_file(&mut self, path: &Path, root: &Path) -> bool {
+    /// Loads what was collected in `folder`, up to the limit for the whole index.
+    fn index_files(&mut self, folder: &Path, root: &Path, collected: io::Result<Vec<PathBuf>>) {
+        let paths = collected.unwrap_or_else(|error| {
+            self.log_skipped(folder, &error);
+            Vec::new()
+        });
+
+        for path in paths {
+            if self.workspace.file_id(&path).is_some() {
+                continue;
+            }
+            if self.workspace.target_count() >= MAX_INDEXED_FILES {
+                self.report_limit();
+                return;
+            }
+            self.index_file(&path, root);
+        }
+    }
+
+    fn report_limit(&mut self) {
+        if self.limit_reported {
+            return;
+        }
+        self.limit_reported = true;
+
+        let message = format!(
+            "xxmi-lsp: indexed the first {MAX_INDEXED_FILES} .ini files; open a smaller folder for full coverage."
+        );
+        self.log(WARNING, message);
+    }
+
+    /// DISABLED folders and the like are skipped.
+    fn index_file(&mut self, path: &Path, root: &Path) {
         let added = match self.workspace.excluded(path, Some(root)) {
-            Ok(true) => return false,
+            Ok(true) => return,
             Ok(false) => self.workspace.add_target(path, root).map(|_| ()),
             Err(error) => Err(error),
         };
         if let Err(error) = &added {
-            self.log(
-                WARNING,
-                format!("xxmi-lsp: skipped {}: {error}", path.display()),
-            );
+            self.log_skipped(path, error);
         }
-        added.is_ok()
     }
-}
 
-/// The files the client's `**/*.{ini,toml}` watcher reports; any other path may be a folder.
-fn is_watched_file(uri: &str) -> bool {
-    let lower = uri.to_lowercase();
-    lower.ends_with(".ini") || lower.ends_with(".toml")
+    fn log_skipped(&self, path: &Path, error: &io::Error) {
+        self.log(
+            WARNING,
+            format!("xxmi-lsp: skipped {}: {error}", path.display()),
+        );
+    }
 }
 
 /// `xxmi.requirePackage` of the settings answer; off unless it is `true`.

@@ -33,7 +33,7 @@ Line numbers are from `master` as of 2026-09-29 and will move. The extractor mus
 `xxmi-spec-extractor` reads `DirectX11/*.{cpp,h}` plus the root `util.h`. It strips comments (string-aware, so `L"//"` survives), then finds tables and functions by name:
 
 - **Section tables and key lists:** `{L"Name", bool}` arrays; `wchar_t *XIniKeys[]` whitelists, expanding same-file `#define` macros such as `TEXTURE_OVERRIDE_FUZZY_MATCHES`.
-- **Keys and their types:** `GetIni*(section, L"key", …)` call sites, typed by the getter (`GetIniInt` → `int`, `GetIniEnumClass(…, XNames)` → `enum:XNames`, a string passed straight to `ParseFormatString` → `enum:DXGIFormats`). Calls with a literal section name (`GetIniBool(L"Logging", …)`, `RegisterIniKeyBinding(L"Hunting", …)`) are collected from every file. Calls with a variable section are attributed through `SECTION_KEY_SOURCES` in `rust/crates/xxmi-spec-extractor/src/sections.rs`, the one hand-kept map from section to parser function. For command-list sections, only whitelisted keys count as keys; everything else is a command.
+- **Keys and their types:** `GetIni*(section, L"key", …)` call sites, typed by the getter (`GetIniInt` → `int`, `GetIniEnumClass(…, XNames)` → `enum:XNames`, a string by the parser it is handed to, see [Value types](#value-types)). Calls with a literal section name (`GetIniBool(L"Logging", …)`, `RegisterIniKeyBinding(L"Hunting", …)`) are collected from every file. Calls with a variable section are attributed through `SECTION_KEY_SOURCES` in `rust/crates/xxmi-spec-extractor/src/sections.rs`, the one hand-kept map from section to parser function. For command-list sections, only whitelisted keys count as keys; everything else is a command.
 - **Commands:** literal comparisons on the key, value or line (`!wcscmp(key, L"…")` is exact, `wcsncmp` / `.compare(0, n, …)` is a prefix match) in the dispatch functions, plus `ParseDrawCommandArgs(…, indirect, nargs, …)` for draw argument counts.
 - **Operators:** `operator_tokens[]`, plus precedence from the order of the `transform_operators_recursive(&tree, <group>, …, right_assoc, unary)` calls, and `DEFINE_OPERATOR(name, "pattern", …)` for each group member. Identifier patterns in `unary_operators` are the math functions.
 - **Enums:** every `EnumName_t<…> XNames[]` table, plus `DXGIFormats[]` from `util.h`.
@@ -43,6 +43,24 @@ A missing anchor makes extraction exit 3 and name what's missing, instead of sil
 `gimi: false` marks what the GIMI DLL lacks. Most Genshin players can't use the XXMI DLL (anti-cheat) and run the GIMI DLL, which is XXMI-Libs-Package at tag `v0.1.0` (vanilla GIMI DLL code). With `GIMI_DLL_SRC` set, the extractor runs the same lenient extraction over that checkout and flags every entry it lacks; the field is omitted when the entry is present, and absent entirely when no GIMI source is given. Entries only the `v0.1.0` tree has (removed since, such as the 3D Vision keys) are not added to the spec; the extractor lists them on stderr. Overlay-only (`manual`) entries are never stamped, so they count as present in the GIMI DLL. The extractor does not model the `resource_copy`, `filter` and `pool` command forms as commands, so they carry no flag. Core exposes the flag as `Meta::gimi` (default `true`).
 
 Known limits: keys the DLL builds at runtime (`blend[0]`…`mask[7]`, via `swprintf`) have `valueType: "unknown"`; overlays may supply a type. XXMI no longer reads any `[Stereo]` or `[ConvergenceMap]` keys (vanilla did), so those sections have none.
+
+### Value types
+
+A key's `valueType` is the DLL getter's type (`int`, `float`, `bool`, `hash`, `hex`, `bool-or-int`, `enum`, `key-binding`, `string`). A getter that returns a string says nothing about its content, so the extractor looks up the parser that takes the string next, in `VALUE_PARSERS` (`rust/crates/xxmi-spec-extractor/src/value_types.rs`):
+
+| Parser | `valueType` | Value |
+|---|---|---|
+| `ParseFormatString` | `enum:DXGIFormats` | A DXGI format name or number |
+| `parse_fuzzy_numeric_match_expression` | `int-expr` | An optional comparison operator, then a number or a resource field with an optional multiplier and divisor: `>= 4`, `res_width / 2` |
+| `parse_masked_flags_field` | `flags:<Table>` | Names with optional `+`/`-` signs (`+write -read`), or a hex value with an optional mask (`0x20 / 0x28`) |
+| `parse_enum_option_string` | `flags:<Table>` | Space-separated names |
+| `swscanf_s` | `int-list` for `%d,%d,…`, `hex` for `%08lx` | Comma-separated integers, or one hex number |
+| `lookup_enum_val` | `enum` | One name. The table is not given, because the caller decides what an unknown name means |
+| `RegisterKeyBinding` | `key-binding` | A key combination |
+
+`enum:<Table>` is one name of a table in `enums.json`, and XM105 reports any other value. `flags:<Table>` lists names of such a table and is never checked, since signs and masks are valid too; it is plain `flags` when the parser isn't given a `*Names` table. A string with no known parser stays `string`: paths, names, and values with a format of their own (`data`, `stencil_front`).
+
+Known limit: the grammar accepts neither a signed flag (`+write`) nor an unquoted integer list (`1,2,3`) as a setting value yet, so XM001 still reports those lines. The fix belongs in the fork.
 
 ### Output
 
@@ -209,12 +227,21 @@ As built (`rust/crates/xxmi-core/src/profile/`):
 - **Profiles:** `xxmi` (generic: XXMI dialect, no library), `gimi` (GIMI dialect), and `srmi`, `wwmi`, `zzmi`, `himi`, `efmi` (XXMI dialect). Each named game profile has a library snapshot, `snapshots/<id>.json`, pinned to its package commit. `xxmi capabilities --json` lists them.
 - **Satan1c ZZMI fork:** Standalone mods can select `zzmi-satan1c` explicitly. Auto mode also selects it when a ZZMI mod references a qualified symbol exported only by the fork. The snapshot follows the package’s active includes at its pinned commit. It maps SlotFix (`SlotFix`, `SlotFix\Matches`, `ZZMI`), TTLib (`TTL`), HP bar (`Healthbar`, `zHealthbar`), ShapeKeys (`ZZMI`), Game (`Game`), Character (`Character`), MergedSkeleton (`MergedSkeleton`), and Offset (`Offset`). ShapeKeys exports commands such as `CommandList\ZZMI\ApplyShapekeys` and `CommandList\ZZMI\SetShapeKeyValue`, along with resources such as `Resource\ZZMI\SKDeltas` and globals such as `$\ZZMI\sk_index`. The fork and upstream share the same installation layout and several namespaces. A local installation supplies its own symbols.
 - **Why `gimi` has its own dialect:** many Genshin players can't use the XXMI DLL because of its anti-cheat, so they run the GIMI DLL (XXMI-Libs-Package v0.1.0 is vanilla GIMI code). The latest GIMI-Package still works with it, and some players do run the XXMI DLL.
-- **A package** is the folder with `d3dx.ini` nearest above a file, i.e. one MI install. Files with none form one implicit package. Each package is checked against its own profile's library only. Symbols never resolve across packages in one run, but mods in the same package see each other.
+- **A package** is the folder with `d3dx.ini` nearest above a file, i.e. one MI install. Each package is checked against its own profile's library only. Symbols never resolve across packages in one run, but mods in the same package see each other.
+- **Files in no package** ("loose": a mod folder opened on its own) pick a profile one by one, so mods for two games can sit side by side, each with its own library.
+- **Which files see each other's names:** one rule (`Workspace::visible_from`) for diagnostics, references and rename. It is mutual: if one file sees another, the other sees it too. The exception is a library symbol: no file declares it, so its references are searched for in every file.
+  - The files of one package see each other, and no file outside it.
+  - Loose files for the same game see each other. Two profiles are one game when they are for the same MI: a `zzmi` and a `zzmi-satan1c` mod share names, but each is checked against its own library.
+  - An undecided loose file (see below) and all other loose files see each other.
+  - Loose files for different games don't see each other.
 - **Which profile a package uses**, first match wins:
   1. `--mi-package <id>` (CLI) or the `xxmi.miPackage` editor setting, unless it is `auto`.
   2. `profile = "<id>"` in the `xxmi.toml` at or above the package root.
   3. A package folder named after one of the six MI ids (`gimi`, `srmi`, `wwmi`, `zzmi`, `himi`, `efmi`; case-insensitive), or one holding `Core/<MI>/`.
   4. References to a library namespace that only one base profile's snapshot declares.
   5. `xxmi`. A loose file with no reference or setting that picks an MI gets no library completion. Only in this case, XM201 accepts a name without a namespace that some bundled library defines that way (`CommandListSkinTexture` in ZZMI's `d3dx_patch.ini`, kept for older mods): the MI can't be known, and it is not an error. A profile chosen by `--mi-package`, the editor setting or `xxmi.toml` (even `xxmi`) decides on its own library.
+- **Which profile a loose file uses:** the setting, then the `xxmi.toml` at or above its folder, then the nearest references: its own, then those of the loose files under its folder, then under each folder above that, up to the folder that was opened or linted. The first of these levels that names any game's library decides. If it names several, or no level names one, the file is undecided:
+  - If all the other loose files are for one game, the file takes that game too, wherever it was opened from. When they use both a base importer and its fork, it takes the base importer's profile. A shared library in its own workspace folder is checked like the mods that use it.
+  - Otherwise the file gets `xxmi`. It sees the names of every game, but the mods of two games still don't see each other's. A name that two games declare is resolved, in an undecided file, to the one loaded first. A rename is refused when any file it edits already sees the new name.
 
 Not implemented: the earlier `spec/profiles/zzmi.toml` sketch (format eras, hash sources, core namespace). The registry holds only id, name, dialect and snapshot.

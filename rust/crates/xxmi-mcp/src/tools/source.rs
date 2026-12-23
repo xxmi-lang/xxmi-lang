@@ -42,18 +42,22 @@ fn hit_block(hit: &ImplementationHit) -> String {
     )
 }
 
+fn version_label(repo: &TrackedRepo, target: &ResolvedRef) -> String {
+    format!(
+        "{} @ {} ({})",
+        repo.full_name(),
+        target.name,
+        short(&target.sha)
+    )
+}
+
 fn implementation_text(
     target: &ResolvedRef,
     feature: &str,
     entries: &[SpecEntry],
     hits: &[ImplementationHit],
 ) -> String {
-    let mut lines = vec![format!(
-        "DLL source: {} @ {} ({})",
-        dll_repo().full_name(),
-        target.name,
-        short(&target.sha)
-    )];
+    let mut lines = vec![format!("DLL source: {}", version_label(dll_repo(), target))];
     lines.extend(entries.iter().map(entry_line));
     if hits.is_empty() {
         lines.push(format!("No matches for \"{feature}\" in the DLL source."));
@@ -127,12 +131,7 @@ pub async fn search_source_tool(ctx: &ToolContext, args: &Args) -> ToolResult {
     };
     let result = search_source(&target.dir, args.required("query"), &options).await?;
 
-    let mut sections = vec![format!(
-        "{} @ {} ({})",
-        repo.full_name(),
-        target.name,
-        short(&target.sha)
-    )];
+    let mut sections = vec![version_label(repo, &target)];
     sections.extend(result.matches.iter().map(|m| match_block(&target, m)));
     if result.truncated {
         sections.push("(more matches exist; narrow the query or path_glob)".into());
@@ -161,10 +160,14 @@ pub fn read_source_tool(ctx: &ToolContext, args: &Args) -> ToolResult {
     let excerpt = read_excerpt(&target.dir, args.required("path"), start, end)?;
 
     let link = permalink(&target, &excerpt.path, Some(excerpt.start_line));
-    let text = format!(
+    let mut text = format!(
         "{} lines {}-{} of {}  {link}\n{}",
         excerpt.path, excerpt.start_line, excerpt.end_line, excerpt.total_lines, excerpt.text
     );
+    // The permalink names only the commit, which doesn't show that this isn't the default branch.
+    if repo.branch.is_some() {
+        text = format!("{}\n{text}", version_label(repo, &target));
+    }
 
     let mut head = source_head(repo, &target);
     head.insert("permalink".into(), Value::String(link));

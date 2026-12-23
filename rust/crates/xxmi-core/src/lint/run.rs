@@ -19,7 +19,7 @@ pub fn lint_paths(paths: &[PathBuf], options: &LintOptions) -> Result<LintResult
     let configs = ConfigLoader::default();
     let mut workspace = workspace_for(options, PathResolver::default(), &configs);
 
-    let mut targets = Vec::new();
+    let mut linted = Vec::new();
     for path in paths {
         let full = resolve_path(path);
         let base = if fs::metadata(&full)?.is_dir() {
@@ -27,7 +27,12 @@ pub fn lint_paths(paths: &[PathBuf], options: &LintOptions) -> Result<LintResult
         } else {
             full.parent().unwrap_or(Path::new("")).to_path_buf()
         };
+        linted.push((full, base));
+    }
+    workspace.set_loose_root(common_folder(linted.iter().map(|(_, base)| base)));
 
+    let mut targets = Vec::new();
+    for (full, base) in linted {
         for file in collect_ini_files(&full)? {
             // Like the DLL, skip what `exclude_recursive` skips (DISABLED folders) inside a folder.
             if file != full && workspace.excluded(&file, Some(&full))? {
@@ -85,6 +90,8 @@ pub fn lint_texts_while(
     for (path, text) in &ordered {
         workspace.set_overlay(path, text.clone());
     }
+    let full_paths: Vec<PathBuf> = files.iter().map(|(path, _)| resolve_path(path)).collect();
+    workspace.set_loose_root(common_folder(full_paths.iter().filter_map(|p| p.parent())));
 
     let mut targets = Vec::new();
     for (path, text) in ordered {
@@ -107,6 +114,17 @@ fn workspace_for(
     workspace.set_profile_override(options.profile);
     workspace.set_configs(configs.clone());
     workspace
+}
+
+/// The deepest folder that holds all of `folders`: files linted together may be one mod.
+fn common_folder(folders: impl Iterator<Item = impl AsRef<Path>>) -> Option<PathBuf> {
+    folders
+        .map(|folder| folder.as_ref().to_path_buf())
+        .reduce(|common, folder| {
+            let shared = common.components().zip(folder.components());
+            shared.take_while(|(a, b)| a == b).map(|(a, _)| a).collect()
+        })
+        .filter(|common| !common.as_os_str().is_empty())
 }
 
 fn is_d3dx(path: &Path) -> bool {

@@ -21,7 +21,7 @@ pub struct Usage {
     pub locals: HashSet<(usize, usize)>,
 }
 
-/// Resolves every reference in a package once, recording what is used.
+/// Resolves every reference that can be to a file of the scope, recording what is used.
 pub(super) fn compute(workspace: &Workspace, scope: &Scope) -> Usage {
     let symbols = &scope.symbols;
     let mut usage = Usage {
@@ -31,7 +31,7 @@ pub(super) fn compute(workspace: &Workspace, scope: &Scope) -> Usage {
         locals: HashSet::new(),
     };
 
-    for &id in &scope.files {
+    for &id in &scope.visible {
         let file = &workspace.files()[id];
         for reference in &file.references {
             if reference.kind == SymbolKind::Variable {

@@ -7,35 +7,22 @@ use std::path::Path;
 
 use tar::{Archive, EntryType};
 
-use crate::repos::RepoRole;
-
 const TEXT_EXTENSIONS: [&str; 19] = [
     ".ini", ".md", ".txt", ".cpp", ".h", ".hpp", ".c", ".hlsl", ".hlsli", ".py", ".json", ".toml",
     ".j2", ".yml", ".yaml", ".sln", ".vcxproj", ".cs", ".bat",
 ];
 
-/// What the spec extractor reads, next to root-level files.
-const SPEC_DIRS: [&str; 3] = ["directx11", "d3dcompiler", "injector"];
-
 pub const MAX_FILE_BYTES: u64 = 2_000_000;
 pub const MAX_TOTAL_BYTES: u64 = 120_000_000;
-
-/// Top-level folders worth keeping per role; third-party code in the others is skipped.
-fn role_dirs(role: RepoRole) -> Option<Vec<&'static str>> {
-    match role {
-        RepoRole::Dll => Some([&SPEC_DIRS[..], &["injectorlib", "docs"]].concat()),
-        RepoRole::Baseline => Some(SPEC_DIRS.to_vec()),
-        RepoRole::Package | RepoRole::Tools => None,
-    }
-}
 
 fn extension_of(path: &str) -> String {
     path.rfind('.')
         .map_or_else(String::new, |dot| path[dot..].to_lowercase())
 }
 
-/// Whether `rel_path` (inside the repository, `/`-separated) should be kept.
-pub fn keep_path(role: RepoRole, rel_path: &str) -> bool {
+/// Whether `rel_path` (inside the repository, `/`-separated) should be kept,
+/// given the repo's `TrackedRepo::dirs`.
+pub fn keep_path(dirs: Option<&[&str]>, rel_path: &str) -> bool {
     if !TEXT_EXTENSIONS.contains(&extension_of(rel_path).as_str()) {
         return false;
     }
@@ -43,14 +30,14 @@ pub fn keep_path(role: RepoRole, rel_path: &str) -> bool {
     if segments.iter().any(|s| *s == ".." || *s == ".git") {
         return false;
     }
-    match role_dirs(role) {
+    match dirs {
         None => true,
         Some(dirs) => segments.len() == 1 || dirs.contains(&segments[0].to_lowercase().as_str()),
     }
 }
 
 /// Extracts the tar stream into `dest` (created if missing); returns the bytes written.
-pub fn extract_tar(reader: impl Read, dest: &Path, role: RepoRole) -> io::Result<u64> {
+pub fn extract_tar(reader: impl Read, dest: &Path, dirs: Option<&[&str]>) -> io::Result<u64> {
     fs::create_dir_all(dest)?;
     let mut total = 0;
     for entry in Archive::new(reader).entries()? {
@@ -62,7 +49,7 @@ pub fn extract_tar(reader: impl Read, dest: &Path, role: RepoRole) -> io::Result
         let size = entry.header().size()?;
         if path.is_empty()
             || path.starts_with('/')
-            || !keep_path(role, &path)
+            || !keep_path(dirs, &path)
             || size > MAX_FILE_BYTES
         {
             continue;
@@ -85,20 +72,56 @@ pub fn extract_tar(reader: impl Read, dest: &Path, role: RepoRole) -> io::Result
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::repos::find_repo;
 
-    #[test]
-    fn keeps_text_files_only() {
-        assert!(keep_path(RepoRole::Package, "ZZMI/d3dx.ini"));
-        assert!(!keep_path(RepoRole::Package, "ZZMI/tex.dds"));
-        assert!(!keep_path(RepoRole::Package, "a/../b.ini"));
-        assert!(!keep_path(RepoRole::Package, ".git/config.ini"));
+    fn keeps(alias: &str, rel_path: &str) -> bool {
+        keep_path(find_repo(alias).unwrap().dirs, rel_path)
     }
 
     #[test]
-    fn dll_roles_keep_the_extractor_inputs() {
-        assert!(keep_path(RepoRole::Dll, "DirectX11/CommandList.cpp"));
-        assert!(keep_path(RepoRole::Dll, "README.md"));
-        assert!(!keep_path(RepoRole::Dll, "Libs/zlib/zlib.h"));
-        assert!(!keep_path(RepoRole::Baseline, "docs/guide.md"));
+    fn keeps_text_files_only() {
+        assert!(keeps("zzmi", "ZZMI/d3dx.ini"));
+        assert!(!keeps("zzmi", "ZZMI/tex.dds"));
+        assert!(!keeps("zzmi", "a/../b.ini"));
+        assert!(!keeps("zzmi", ".git/config.ini"));
+    }
+
+    #[test]
+    fn dll_repos_keep_the_extractor_inputs() {
+        assert!(keeps("dll", "DirectX11/CommandList.cpp"));
+        assert!(keeps("dll", "D3DCompiler/main.cpp"));
+        assert!(keeps("dll", "Injector/main.cpp"));
+        assert!(keeps("dll", "InjectorLib/Injector.cpp"));
+        assert!(keeps("dll", "docs/guide.md"));
+        assert!(keeps("dll", "README.md"));
+        assert!(!keeps("dll", "Libs/zlib/zlib.h"));
+        assert!(!keeps("dll", "Script/Ini/IniParser.cpp"));
+        assert!(!keeps("migoto", "docs/guide.md"));
+    }
+
+    #[test]
+    fn the_dll_fork_keeps_its_own_layout() {
+        for path in [
+            "Graphics/DirectX11/Commands/CommandList.cpp",
+            "Script/Ini/IniParser.cpp",
+            "Core/Logging/log.h",
+            "Platform/Windows/Root/DllMain.cpp",
+            "docs/README.md",
+            "README.md",
+        ] {
+            assert!(keeps("dll-fork", path), "{path}");
+        }
+
+        for path in [
+            "ThirdPartyLibs/zlib/zlib.h",
+            "Dependencies/d3dx.ini",
+            "TestShaders/GameExamples/shader.txt",
+            "D3D_Shaders/Assembler.cpp",
+            "vcpkg-overlays/ports/vcpkg.json",
+            "build/version.generated.h",
+            "Graphics/DirectX11/Fonts/font.spritefont",
+        ] {
+            assert!(!keeps("dll-fork", path), "{path}");
+        }
     }
 }

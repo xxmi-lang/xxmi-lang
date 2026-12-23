@@ -203,6 +203,11 @@ impl SymbolTable {
         self.sections.values()
     }
 
+    /// All globals declared under a stored key (see `global_variable_key`).
+    pub fn variables_named(&self, key: &str) -> &[VariableSymbol] {
+        self.variables.get(key)
+    }
+
     pub fn all_variables(&self) -> impl Iterator<Item = &VariableSymbol> {
         self.variables.values()
     }

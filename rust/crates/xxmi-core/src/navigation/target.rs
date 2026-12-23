@@ -255,16 +255,23 @@ pub fn same_symbol(workspace: &Workspace, a: &Symbol, b: &Symbol) -> bool {
     }
 }
 
-/// Every reference to `symbol` in the workspace, in load order.
+/// Every reference to `symbol` in the files that see its declaration, in load order.
+/// A library symbol is declared in no file, so any file can refer to it.
 pub fn matching_references<'a>(
     workspace: &'a Workspace,
     symbol: &'a Symbol,
 ) -> impl Iterator<Item = (FileId, &'a Reference)> {
-    workspace
-        .files()
-        .iter()
-        .enumerate()
-        .flat_map(move |(id, file)| file.references.iter().map(move |r| (id, r)))
+    let files = match symbol.origin() {
+        Origin::File { file, .. } => workspace.visible_from(*file).to_vec(),
+        Origin::Snapshot { .. } => (0..workspace.files().len()).collect(),
+    };
+
+    files
+        .into_iter()
+        .flat_map(move |id| {
+            let references = &workspace.files()[id].references;
+            references.iter().map(move |r| (id, r))
+        })
         .filter(move |(id, reference)| {
             (reference.kind == SymbolKind::Variable) == symbol.is_variable()
                 && resolve_ref(workspace, *id, reference)
@@ -272,7 +279,7 @@ pub fn matching_references<'a>(
         })
 }
 
-/// Every reference to `target` in the workspace, plus its declaration if asked.
+/// Every reference to `target` (see `matching_references`), plus its declaration if asked.
 pub fn references(
     workspace: &Workspace,
     target: &Target,

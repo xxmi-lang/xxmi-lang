@@ -11,6 +11,7 @@ mod output;
 pub mod overlay;
 mod sections;
 mod text;
+mod value_types;
 
 use std::path::Path;
 

@@ -93,6 +93,7 @@ mod tests {
     fn table_names() {
         assert_eq!(enum_table_name("enum:DXGIFormats"), Some("DXGIFormats"));
         assert_eq!(enum_table_name("enum:"), None);
+        assert_eq!(enum_table_name("flags:ResourceCPUAccessFlagNames"), None);
         assert_eq!(enum_table_name("string"), None);
     }
 

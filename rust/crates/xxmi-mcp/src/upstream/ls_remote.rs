@@ -13,8 +13,9 @@ pub struct RemoteTag {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RemoteRefs {
-    pub default_branch: String,
-    /// The commit the default branch points at.
+    /// The served branch: the one asked for, or the remote's default.
+    pub branch: String,
+    /// The commit `branch` points at.
     pub head: String,
     pub tags: Vec<RemoteTag>,
 }
@@ -77,6 +78,22 @@ impl<'a> Scan<'a> {
         Some((branch, head))
     }
 
+    /// A branch asked for by name never falls back to the default one:
+    /// that would serve other source under its label.
+    fn served_branch(&self, wanted: Option<&'a str>) -> Result<(&'a str, &'a str), String> {
+        let Some(branch) = wanted else {
+            return self
+                .default_branch()
+                .ok_or_else(|| "remote has no default branch (empty repository?)".to_string());
+        };
+
+        let head = self
+            .heads
+            .get(branch)
+            .ok_or_else(|| format!("remote has no branch {branch}"))?;
+        Ok((branch, head))
+    }
+
     fn remote_tags(&self) -> Vec<RemoteTag> {
         self.tags
             .iter()
@@ -88,14 +105,13 @@ impl<'a> Scan<'a> {
     }
 }
 
-pub fn parse_ls_remote(output: &str) -> Result<RemoteRefs, String> {
+/// `branch` is the branch to serve; `None` is the remote's default branch.
+pub fn parse_ls_remote(output: &str, branch: Option<&str>) -> Result<RemoteRefs, String> {
     let scan = Scan::read(output);
-    let Some((default_branch, head)) = scan.default_branch() else {
-        return Err("remote has no default branch (empty repository?)".to_string());
-    };
+    let (branch, head) = scan.served_branch(branch)?;
 
     Ok(RemoteRefs {
-        default_branch: default_branch.to_string(),
+        branch: branch.to_string(),
         head: head.to_string(),
         tags: scan.remote_tags(),
     })
@@ -114,8 +130,8 @@ mod tests {
         let output = format!(
             "ref: refs/heads/main\tHEAD\n{A}\tHEAD\n{A}\trefs/heads/main\n{B}\trefs/tags/v1\n{C}\trefs/tags/v1^{{}}\n{B}\trefs/tags/v2\n"
         );
-        let refs = parse_ls_remote(&output).unwrap();
-        assert_eq!(refs.default_branch, "main");
+        let refs = parse_ls_remote(&output, None).unwrap();
+        assert_eq!(refs.branch, "main");
         assert_eq!(refs.head, A);
         assert_eq!(
             refs.tags,
@@ -134,6 +150,22 @@ mod tests {
 
     #[test]
     fn an_empty_repository_has_no_default_branch() {
-        assert!(parse_ls_remote("").is_err());
+        assert!(parse_ls_remote("", None).is_err());
+    }
+
+    #[test]
+    fn a_named_branch_is_served_instead_of_the_default_one() {
+        let output = format!(
+            "ref: refs/heads/master\tHEAD\n{A}\tHEAD\n{A}\trefs/heads/master\n{B}\trefs/heads/refactor/dev\n"
+        );
+
+        let refs = parse_ls_remote(&output, Some("refactor/dev")).unwrap();
+        assert_eq!(
+            (refs.branch.as_str(), refs.head.as_str()),
+            ("refactor/dev", B)
+        );
+
+        let missing = parse_ls_remote(&output, Some("gone")).unwrap_err();
+        assert_eq!(missing, "remote has no branch gone");
     }
 }
