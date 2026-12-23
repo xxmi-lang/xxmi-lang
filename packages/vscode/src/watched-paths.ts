@@ -18,8 +18,9 @@ const isServerFile = (name: string): boolean => /\.(ini|toml)$/i.test(name);
 const isSkippedFolder = (name: string): boolean => name.startsWith('.') || name === 'node_modules';
 
 /**
- * Whether the server should hear that `path` (relative to its workspace folder, with `/`)
- * was created: it is a file the server reads, or it may be a folder that holds some.
+ * Whether the server should hear that `path` was created
+ * (relative to its workspace folder, with `/`):
+ * it is a file the server reads, or it may be a folder that holds some.
  * Judged by name alone, because unpacking a mod or running a build creates thousands of files.
  */
 export function isWorthReporting(path: string): boolean {

@@ -237,8 +237,8 @@ impl Workspace {
     /// Re-lowers a loaded file from its overlay or from disk (after a file-watcher event).
     /// `None` means the file isn't loaded: it never was, or it no longer exists and is removed.
     /// Any other read error leaves the last good content in place.
-    /// The file moves to the end of the load order, which is what decides between duplicate
-    /// sections, so ids from before the call are stale.
+    /// The file moves to the end of the load order, so ids from before the call are stale:
+    /// that order decides between duplicate sections.
     pub fn reload(&mut self, path: &Path) -> io::Result<Option<FileId>> {
         let full = resolve_path(path);
         let Some(id) = self.file_id(&full) else {
