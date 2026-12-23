@@ -267,3 +267,50 @@ fn a_file_without_evidence_joins_a_game_with_two_profiles() {
     let mods = Mods::new("join-base", &[&fork[..], &base, &undecided].concat());
     assert_eq!(mods.profile("P/mod.ini"), "zzmi");
 }
+
+#[test]
+fn a_rename_respects_the_names_every_edited_file_sees() {
+    let zzmi = shared(&[ZZMI, "run = CommandListFoo\n[CommandListFoo]\n"]);
+    let wwmi = shared(&[WWMI, "run = CommandListBar\n[CommandListBar]\n"]);
+    let neutral = format!("[Present]\n{CALL_SHARED}run = CommandList\\Shared\\Bar\n");
+    let files = [
+        ("A/mod.ini", zzmi.as_str()),
+        ("B/mod.ini", &wwmi),
+        ("N/mod.ini", &neutral),
+    ];
+    let mods = Mods::new("conflict", &files);
+
+    assert!(mods.rename("A/mod.ini", "[CommandListFoo", "Bar").is_err());
+    assert_eq!(
+        mods.rename("A/mod.ini", "[CommandListFoo", "Free"),
+        edited([("A/mod.ini", 2), ("N/mod.ini", 1)])
+    );
+
+    // Without a file that sees both, the other game's name is free.
+    let mods = Mods::new("no-conflict", &files[..2]);
+    assert_eq!(
+        mods.rename("A/mod.ini", "[CommandListFoo", "Bar"),
+        edited([("A/mod.ini", 2)])
+    );
+}
+
+#[test]
+fn a_variable_rename_respects_the_names_every_edited_file_sees() {
+    let zzmi = shared(&[ZZMI, "[Constants]\nglobal $x = 0\n"]);
+    let wwmi = shared(&[WWMI, "[Constants]\nglobal $y = 0\n"]);
+    let neutral = "[Present]\nif $\\Shared\\x == $\\Shared\\y\nendif\n";
+    let mods = Mods::new(
+        "variables",
+        &[
+            ("A/mod.ini", &zzmi),
+            ("B/mod.ini", &wwmi),
+            ("N/mod.ini", neutral),
+        ],
+    );
+
+    assert!(mods.rename("A/mod.ini", "global $x", "Y").is_err());
+    assert_eq!(
+        mods.rename("A/mod.ini", "global $x", "z"),
+        edited([("A/mod.ini", 1), ("N/mod.ini", 1)])
+    );
+}
