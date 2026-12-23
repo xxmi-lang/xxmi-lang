@@ -1,8 +1,10 @@
 //! Mods that sit in no package: each is checked against the game its nearest references name.
 
-use std::fs;
+mod common;
+
 use std::path::{Path, PathBuf};
 
+use common::Dir;
 use xxmi_core::lint::{ConfigLoader, LintOptions, lint_paths, lint_texts};
 use xxmi_core::paths::{PathResolver, resolve_path};
 use xxmi_core::profile;
@@ -221,31 +223,6 @@ fn calls_between_two_games_and_an_undecided_file_are_clean() {
     let result = lint_texts(&files, &LintOptions::bundled(), &ConfigLoader::disabled()).unwrap();
     let found: Vec<_> = result.files.iter().flat_map(|f| &f.diagnostics).collect();
     assert!(found.is_empty(), "{found:?}");
-}
-
-/// A folder on disk, removed when the test ends.
-struct Dir(PathBuf);
-
-impl Dir {
-    fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("xxmi-loose-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        Self(resolve_path(&dir))
-    }
-
-    fn write(&self, name: &str, text: &str) -> PathBuf {
-        let path = self.0.join(name);
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, text).unwrap();
-        path
-    }
-}
-
-impl Drop for Dir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
 }
 
 #[test]

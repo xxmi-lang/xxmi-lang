@@ -1,40 +1,18 @@
 //! XM107 only compares files the DLL loads: not disabled ones, and not ones that are gone.
 //! `paths_under` is how the server finds the stale entries of a deleted folder.
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use common::Dir;
 use xxmi_core::lint::{ConfigLoader, LintOptions, lint_file};
 use xxmi_core::paths::resolve_path;
 use xxmi_core::workspace::Workspace;
 
 const D3DX: &str = "[Include]\ninclude_recursive = Mods\nexclude_recursive = DISABLED*\n";
 const SHARED: &str = "namespace = Shared\n[ResourceBlendCopy]\n";
-
-/// A scratch folder that is removed with it.
-struct Dir(PathBuf);
-
-impl Dir {
-    fn new(name: &str) -> Self {
-        let path = std::env::temp_dir().join(format!("xxmi-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&path);
-        fs::create_dir_all(&path).unwrap();
-        Self(resolve_path(&path))
-    }
-
-    fn write(&self, relative: &str, text: &str) -> PathBuf {
-        let path = self.0.join(relative);
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, text).unwrap();
-        path
-    }
-}
-
-impl Drop for Dir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
 
 fn workspace(files: &[&Path], root: &Path) -> Workspace {
     let options = LintOptions::bundled();

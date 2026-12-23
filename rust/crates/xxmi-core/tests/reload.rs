@@ -1,33 +1,31 @@
 //! A read that fails for a moment must not cost the workspace a file; a deletion must.
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use common::Dir;
 use xxmi_core::lint::LintOptions;
-use xxmi_core::paths::resolve_path;
 use xxmi_core::workspace::Workspace;
 
 const LIBRARY: &str = "namespace = Lib\n[CommandListShared]\n";
 
-/// A folder holding one loaded library, removed when the test ends.
+/// A folder holding one loaded library.
 struct Fixture {
-    dir: PathBuf,
+    dir: Dir,
     library: PathBuf,
     workspace: Workspace,
 }
 
 impl Fixture {
     fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("xxmi-reload-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-
-        let library = resolve_path(&dir.join("library.ini"));
-        fs::write(&library, LIBRARY).unwrap();
+        let dir = Dir::new(name);
+        let library = dir.write("library.ini", LIBRARY);
 
         let options = LintOptions::bundled();
         let mut workspace = Workspace::new(options.lookup, &options.snapshots);
-        workspace.add_target(&library, &dir).unwrap();
+        workspace.add_target(&library, &dir.0).unwrap();
         Self {
             dir,
             library,
@@ -38,12 +36,6 @@ impl Fixture {
     fn sections(&self) -> usize {
         let files = self.workspace.files();
         files.iter().map(|file| file.sections.len()).sum()
-    }
-}
-
-impl Drop for Fixture {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.dir);
     }
 }
 
@@ -98,7 +90,7 @@ fn closing_a_buffer_over_an_unreadable_file_keeps_the_buffer_content() {
     let edited = format!("{LIBRARY}[CommandListMore]\n");
     fixture
         .workspace
-        .open_document(&library, edited, &fixture.dir)
+        .open_document(&library, edited, &fixture.dir.0)
         .unwrap();
 
     while_unreadable(&library, || {
@@ -122,11 +114,11 @@ fn a_deleted_file_is_removed() {
 fn a_file_whose_folder_became_a_file_is_removed() {
     let mut fixture = Fixture::new("folder");
     let library = fixture.library.clone();
-    fs::remove_dir_all(&fixture.dir).unwrap();
-    fs::write(&fixture.dir, "").unwrap();
+    fs::remove_dir_all(&fixture.dir.0).unwrap();
+    fs::write(&fixture.dir.0, "").unwrap();
 
     let reloaded = fixture.workspace.reload(&library);
-    fs::remove_file(&fixture.dir).unwrap();
+    fs::remove_file(&fixture.dir.0).unwrap();
 
     assert!(reloaded.unwrap().is_none());
 }
@@ -135,9 +127,11 @@ fn a_file_whose_folder_became_a_file_is_removed() {
 fn a_file_is_reloaded_only_when_its_text_changed() {
     let mut fixture = Fixture::new("same");
     let library = fixture.library.clone();
-    let other = fixture.dir.join("other.ini");
-    fs::write(&other, "").unwrap();
-    fixture.workspace.add_target(&other, &fixture.dir).unwrap();
+    let other = fixture.dir.write("other.ini", "");
+    fixture
+        .workspace
+        .add_target(&other, &fixture.dir.0)
+        .unwrap();
 
     // A reload would move the file to the end of the load order.
     let unchanged = fixture.workspace.reload_changed(&library).unwrap();

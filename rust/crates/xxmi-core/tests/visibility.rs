@@ -1,13 +1,13 @@
 //! Which files see each other's names, the same for diagnostics, references and rename:
 //! the files of one package, and loose files unless they are for different games.
 
-use std::fs;
-use std::path::PathBuf;
+mod common;
 
+use common::Dir;
 use xxmi_core::diagnostic::Position;
 use xxmi_core::lint::{ConfigLoader, LintOptions, lint_file};
 use xxmi_core::navigation::rename;
-use xxmi_core::paths::{relative_path, resolve_path};
+use xxmi_core::paths::relative_path;
 use xxmi_core::workspace::Workspace;
 
 const D3DX: &str = "[Include]\ninclude_recursive = Mods\n";
@@ -20,37 +20,35 @@ const CALL_SHARED: &str = "run = CommandList\\Shared\\Foo\n";
 const FORK_CONFIG: &str = "profile = \"zzmi-satan1c\"\n";
 const FORK_ONLY_LIST: &str = "CommandList\\ZZMI\\ApplyShapekeys";
 
-/// Files on disk, loaded in the given order; the folder is removed when the test ends.
+/// Files on disk, loaded in the given order.
 struct Mods {
-    dir: PathBuf,
+    dir: Dir,
     workspace: Workspace,
 }
 
 impl Mods {
     fn new(name: &str, files: &[(&str, &str)]) -> Self {
-        let dir = std::env::temp_dir().join(format!("xxmi-visible-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
+        let dir = Dir::new(name);
         for (path, text) in files {
-            let path = dir.join(path);
-            fs::create_dir_all(path.parent().unwrap()).unwrap();
-            fs::write(path, text).unwrap();
+            dir.write(path, text);
         }
 
         let options = LintOptions::bundled();
         let mut mods = Self {
             workspace: Workspace::new(options.lookup, &options.snapshots),
-            dir: resolve_path(&dir),
+            dir,
         };
         mods.workspace.set_configs(ConfigLoader::default());
+
         for (path, _) in files.iter().filter(|(path, _)| path.ends_with("mod.ini")) {
-            let path = mods.dir.join(path);
-            mods.workspace.add_target(&path, &mods.dir).unwrap();
+            let path = mods.dir.0.join(path);
+            mods.workspace.add_target(&path, &mods.dir.0).unwrap();
         }
         mods
     }
 
     fn id(&self, path: &str) -> usize {
-        self.workspace.file_id(&self.dir.join(path)).unwrap()
+        self.workspace.file_id(&self.dir.0.join(path)).unwrap()
     }
 
     fn profile(&self, path: &str) -> &'static str {
@@ -92,19 +90,13 @@ impl Mods {
             .iter()
             .map(|(path, edits)| {
                 (
-                    relative_path(&self.dir, path).replace('\\', "/"),
+                    relative_path(&self.dir.0, path).replace('\\', "/"),
                     edits.len(),
                 )
             })
             .collect();
         edited.sort();
         Ok(edited)
-    }
-}
-
-impl Drop for Mods {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.dir);
     }
 }
 
