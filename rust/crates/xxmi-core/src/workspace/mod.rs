@@ -179,6 +179,15 @@ impl Workspace {
             .collect()
     }
 
+    /// Whether `path` is in a loaded package, in the folder of a loaded file or above one.
+    pub fn is_near_loaded(&self, path: &Path) -> bool {
+        let mut roots = self
+            .loaded_packages
+            .iter()
+            .chain(self.namespace_roots.values());
+        roots.any(|root| path.starts_with(root)) || !self.paths_under(path).is_empty()
+    }
+
     pub fn package_root(&self, file: &IniFile) -> Option<&Path> {
         self.package_roots.get(&file.path).map(PathBuf::as_path)
     }

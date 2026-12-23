@@ -21,6 +21,7 @@ use xxmi_core::workspace::{FileId, Workspace};
 use super::convert::publish;
 use super::documents::Documents;
 use super::guard::guarded;
+use super::roots::Roots;
 use super::uri::{path_to_uri, uri_to_path};
 pub use watched::FileEvent;
 
@@ -44,7 +45,7 @@ pub struct Server<'a> {
     /// Documents with a change waiting out the debounce, and when it is due.
     pending: HashMap<String, Instant>,
     last_change: HashMap<String, Instant>,
-    roots: Vec<PathBuf>,
+    roots: Roots,
     /// The index is full; the user is told once.
     limit_reported: bool,
     supports_configuration: bool,
@@ -55,11 +56,7 @@ pub struct Server<'a> {
 }
 
 impl<'a> Server<'a> {
-    pub fn new(
-        connection: &'a Connection,
-        roots: Vec<PathBuf>,
-        supports_configuration: bool,
-    ) -> Self {
+    pub fn new(connection: &'a Connection, roots: Roots, supports_configuration: bool) -> Self {
         let options = LintOptions::bundled();
         let configs = ConfigLoader::lenient();
         let mut workspace = Workspace::new(options.lookup, &options.snapshots);
@@ -172,15 +169,10 @@ impl<'a> Server<'a> {
     }
 
     fn fallback_root(&self, path: &Path) -> PathBuf {
-        let text = path.to_string_lossy();
-        let nearest = self
-            .roots
-            .iter()
-            .filter(|root| text.starts_with(root.to_string_lossy().as_ref()))
-            .max_by_key(|root| root.as_os_str().len());
-        nearest
-            .cloned()
-            .unwrap_or_else(|| path.parent().unwrap_or(path).to_path_buf())
+        self.roots
+            .nearest(path)
+            .unwrap_or_else(|| path.parent().unwrap_or(path))
+            .to_path_buf()
     }
 
     /// Re-reads an open document into the workspace.
@@ -252,26 +244,11 @@ impl<'a> Server<'a> {
         self.publish(false);
     }
 
-    /// The nearest workspace folder above a path.
-    fn nearest_root(&self, full: &Path) -> Option<PathBuf> {
-        self.roots
-            .iter()
-            .map(|root| resolve_path(root))
-            .filter(|root| full.starts_with(root))
-            .max_by_key(|root| root.as_os_str().len())
-    }
-
-    /// The nearest workspace folder above a file, if scanning that folder finds the file.
-    fn collecting_root(&self, full: &Path) -> Option<PathBuf> {
-        self.nearest_root(full)
-            .filter(|root| is_collected(root, full))
-    }
-
     /// Whether the index covers a file by itself, open or not.
     fn is_indexed(&self, path: &Path) -> bool {
-        let full = resolve_path(path);
-        self.collecting_root(&full)
-            .is_some_and(|root| !self.workspace.is_excluded(&full, Some(&root)))
+        self.roots.nearest(path).is_some_and(|root| {
+            is_collected(root, path) && !self.workspace.is_excluded(path, Some(root))
+        })
     }
 
     pub fn publish(&mut self, full: bool) {
@@ -353,9 +330,24 @@ impl<'a> Server<'a> {
         self.publish(false);
     }
 
+    pub fn warn_about_broad_roots(&self) {
+        let broad = self.roots.broad();
+        if broad.is_empty() {
+            return;
+        }
+
+        let names: Vec<String> = broad.iter().map(|r| r.display().to_string()).collect();
+        let message = format!(
+            "XXMI: too broad to index as a workspace folder: {}. Open the folder with your mods instead.",
+            names.join(", ")
+        );
+        let params = json!({ "type": WARNING, "message": message });
+        self.send(Notification::new("window/showMessage".to_string(), params));
+    }
+
     /// Opens the rest of the workspace folders, so references and rename see files that aren't open.
     pub fn index_roots(&mut self) {
-        for root in self.roots.clone() {
+        for root in self.roots.folders().to_vec() {
             self.index_files(&root, &root, collect_ini_files(&root));
         }
         self.publish(false);

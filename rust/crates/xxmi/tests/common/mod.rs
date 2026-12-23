@@ -24,6 +24,8 @@ pub struct Client {
     pub next_id: i64,
     /// Latest diagnostics per document uri.
     pub diagnostics: Vec<(String, Value)>,
+    /// Messages of `window/showMessage`, in arrival order.
+    pub shown: Vec<String>,
 }
 
 impl Client {
@@ -48,6 +50,7 @@ impl Client {
             last_sent: String::from("(nothing)"),
             next_id: 0,
             diagnostics: Vec::new(),
+            shown: Vec::new(),
         }
     }
 
@@ -114,6 +117,10 @@ impl Client {
                 self.diagnostics.retain(|(known, _)| *known != uri);
                 self.diagnostics
                     .push((uri, message["params"]["diagnostics"].clone()));
+            }
+            Some("window/showMessage") => {
+                let text = message["params"]["message"].as_str().unwrap();
+                self.shown.push(text.to_string());
             }
             _ => {}
         }

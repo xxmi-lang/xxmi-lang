@@ -18,11 +18,16 @@ impl Server<'_> {
     /// One notification is one batch with a single refresh:
     /// unpacking an archive reports hundreds of created files at once.
     pub fn files_changed(&mut self, events: Vec<FileEvent>) {
+        let mut events = merged(events);
+        events.retain(|event| !self.is_unrelated(&uri_to_path(&event.uri)));
+        if events.is_empty() {
+            return;
+        }
         self.workspace.resolver().forget_listings();
 
         let mut refresh = false;
         let mut appeared = Vec::new();
-        for event in merged(events) {
+        for event in events {
             refresh |= is_watched_file(&event.uri);
             // The editor buffer wins.
             if self.documents.get(&event.uri).is_none() {
@@ -57,6 +62,11 @@ impl Server<'_> {
         reloaded || is_new
     }
 
+    /// A workspace folder too broad to index also reports what goes on everywhere else in it.
+    fn is_unrelated(&self, path: &Path) -> bool {
+        self.roots.is_only_in_broad(path) && !self.workspace.is_near_loaded(path)
+    }
+
     /// Re-reads the indexed files under a folder, which drops those that are gone.
     /// The client reports a deleted folder as one event for the folder:
     /// its `.ini` files are not reported one by one.
@@ -84,9 +94,10 @@ impl Server<'_> {
         }
 
         for path in paths {
-            if let Some(root) = self.nearest_root(path) {
-                self.index_files(path, &root, collect_below(&root, path));
-            }
+            let Some(root) = self.roots.nearest(path).map(Path::to_path_buf) else {
+                continue;
+            };
+            self.index_files(path, &root, collect_below(&root, path));
         }
     }
 }

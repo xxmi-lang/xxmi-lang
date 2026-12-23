@@ -7,6 +7,7 @@ mod convert;
 mod documents;
 mod guard;
 mod requests;
+mod roots;
 mod server;
 mod uri;
 
@@ -24,6 +25,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use guard::guarded;
+use roots::Roots;
 use server::{FileEvent, Server};
 use uri::uri_to_path;
 
@@ -39,8 +41,10 @@ pub fn run() -> Result<i32, BoxError> {
     connection.initialize_finish(id, initialize_result())?;
 
     // `initialize_finish` consumes the client's `initialized` notification.
+    let roots = Roots::new(roots, std::env::home_dir().as_deref());
     let mut server = Server::new(&connection, roots, supports_configuration);
     server.request_settings();
+    server.warn_about_broad_roots();
     server.index_roots();
     let code = main_loop(&connection, server)?;
 
