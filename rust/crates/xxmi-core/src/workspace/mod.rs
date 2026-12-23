@@ -188,11 +188,9 @@ impl Workspace {
         self.overlays.insert(full.clone(), text);
 
         for alias in &aliases {
-            self.reload(alias);
+            self.reload(alias)?;
         }
-        if self.file_ids.contains_key(&full)
-            && let Some(id) = self.reload(&full)
-        {
+        if let Some(id) = self.reload(&full)? {
             self.targets.insert(full);
             return Ok(id);
         }
@@ -200,43 +198,56 @@ impl Workspace {
     }
 
     /// Drops the editor buffer; the file is re-read from disk (or removed if it's gone).
-    pub fn close_document(&mut self, path: &Path) {
+    /// A file that can't be read keeps the content of the buffer, and the error is returned.
+    pub fn close_document(&mut self, path: &Path) -> io::Result<()> {
         let full = resolve_path(path);
         let mut paths = self.aliases(&full);
         paths.insert(0, full);
 
+        let mut closed = Ok(());
         for path in paths {
             self.overlays.remove(&path);
             self.documents.remove(&path);
-            self.reload(&path);
+            closed = closed.and(self.reload(&path).map(|_| ()));
         }
+        closed
     }
 
-    /// Re-lowers a loaded file from its overlay or from disk (after a file-watcher event). A file
-    /// that no longer exists is removed. The file moves to the end of the load order, which is
-    /// what decides between duplicate sections, so ids from before the call are stale.
-    pub fn reload(&mut self, path: &Path) -> Option<FileId> {
+    /// Re-lowers a loaded file from its overlay or from disk (after a file-watcher event).
+    /// `None` means the file isn't loaded: it never was, or it no longer exists and is removed.
+    /// Any other read error leaves the last good content in place.
+    /// The file moves to the end of the load order, which is what decides between duplicate
+    /// sections, so ids from before the call are stale.
+    pub fn reload(&mut self, path: &Path) -> io::Result<Option<FileId>> {
         let full = resolve_path(path);
-        let id = self.file_ids.get(&full).copied()?;
-        let namespace_root = self.namespace_roots.get(&full)?.clone();
+        let Some(id) = self.file_id(&full) else {
+            return Ok(None);
+        };
+
+        let source = match self.read_text(&full) {
+            Ok(source) => source,
+            Err(error) if is_gone(&error) => {
+                self.forget_file(id, &full);
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+        };
+
+        let namespace_root = self.namespace_roots[&full].clone();
         let package_root = self.package_roots.get(&full).cloned();
         let namespace = self.fixed_namespaces.get(&full).cloned();
-
         self.remove_file(id, &full);
-        match self.load(&full, &namespace_root, package_root.as_deref(), namespace) {
-            Ok(id) => {
-                // A missing include only costs references; the file itself is fine.
-                let _ = self.follow_includes(id, &namespace_root, package_root.as_deref());
-                Some(id)
-            }
-            Err(_) => {
-                self.namespace_roots.remove(&full);
-                self.package_roots.remove(&full);
-                self.fixed_namespaces.remove(&full);
-                self.targets.remove(&full);
-                None
-            }
-        }
+        let id = self.insert(
+            &full,
+            source,
+            &namespace_root,
+            package_root.as_deref(),
+            namespace,
+        );
+
+        // A missing include only costs references; the file itself is fine.
+        let _ = self.follow_includes(id, &namespace_root, package_root.as_deref());
+        Ok(Some(id))
     }
 
     /// Other loaded paths of the same file on disk (symlinks: a library linked into `Core/` while
@@ -260,6 +271,15 @@ impl Workspace {
             .borrow_mut()
             .insert(path.to_path_buf(), real.clone());
         real
+    }
+
+    /// Removes a file along with everything a reload would need.
+    fn forget_file(&mut self, id: FileId, path: &Path) {
+        self.remove_file(id, path);
+        self.namespace_roots.remove(path);
+        self.package_roots.remove(path);
+        self.fixed_namespaces.remove(path);
+        self.targets.remove(path);
     }
 
     fn remove_file(&mut self, id: FileId, path: &Path) {
@@ -414,7 +434,19 @@ impl Workspace {
             return Ok(id);
         }
 
-        let (text, encoding) = self.read_text(path)?;
+        let source = self.read_text(path)?;
+        Ok(self.insert(path, source, namespace_root, package_root, fixed_namespace))
+    }
+
+    /// Lowers the text of a file that isn't loaded and puts it at the end of the load order.
+    fn insert(
+        &mut self,
+        path: &Path,
+        (text, encoding): (String, Encoding),
+        namespace_root: &Path,
+        package_root: Option<&Path>,
+        fixed_namespace: Option<String>,
+    ) -> FileId {
         let open = self.overlay_for(path).is_some();
         let lookup = self.lookup;
         let options = |document| LowerOptions {
@@ -449,7 +481,7 @@ impl Workspace {
         if let Some(namespace) = fixed_namespace {
             self.fixed_namespaces.insert(path.to_path_buf(), namespace);
         }
-        Ok(id)
+        id
     }
 
     /// The parsed text of an open file. Its trees outlive the edit, so the next edit only parses
@@ -533,6 +565,18 @@ impl Workspace {
         }
         targets
     }
+}
+
+/// Whether a read failed because the path names no file,
+/// rather than because the file is locked, unreadable or on a flaky drive.
+fn is_gone(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::NotFound
+            | io::ErrorKind::NotADirectory
+            | io::ErrorKind::IsADirectory
+            | io::ErrorKind::InvalidFilename
+    )
 }
 
 /// The `exclude_recursive` globs of d3dx.ini's `[Include]` sections.

@@ -132,14 +132,36 @@ impl<'a> Server<'a> {
         let path = uri_to_path(uri);
 
         let resynced = guarded(|| {
-            self.workspace.close_document(&path);
+            self.close_buffer(&path);
             self.update(uri);
         });
         if resynced.is_none() {
             eprintln!("xxmi-lsp: {uri} panics again; leaving it unloaded");
-            let _ = guarded(|| self.workspace.close_document(&path));
+            let _ = guarded(|| self.close_buffer(&path));
             self.send(publish(uri, &[]));
         }
+    }
+
+    fn close_buffer(&mut self, path: &Path) {
+        if let Err(error) = self.workspace.close_document(path) {
+            self.log_kept(path, &error);
+        }
+    }
+
+    /// The reloaded file, or `None` when it isn't loaded or is gone from disk.
+    fn reload(&mut self, path: &Path) -> Option<FileId> {
+        self.workspace.reload(path).unwrap_or_else(|error| {
+            self.log_kept(path, &error);
+            self.workspace.file_id(&resolve_path(path))
+        })
+    }
+
+    fn log_kept(&self, path: &Path, error: &std::io::Error) {
+        let message = format!(
+            "xxmi-lsp: could not read {}, keeping its last content: {error}",
+            path.display()
+        );
+        self.log(WARNING, message);
     }
 
     fn fallback_root(&self, path: &Path) -> PathBuf {
@@ -215,7 +237,7 @@ impl<'a> Server<'a> {
         self.last_change.remove(uri);
         self.send(publish(uri, &[]));
 
-        self.workspace.close_document(&uri_to_path(uri));
+        self.close_buffer(&uri_to_path(uri));
         self.publish(false);
     }
 
@@ -232,7 +254,7 @@ impl<'a> Server<'a> {
             }
 
             let path = uri_to_path(&uri);
-            if self.workspace.reload(&path).is_some() {
+            if self.reload(&path).is_some() {
                 continue;
             }
             if created {
@@ -252,7 +274,7 @@ impl<'a> Server<'a> {
     fn drop_deleted_folder(&mut self, folder: &Path) -> bool {
         let files = self.workspace.paths_under(folder);
         for file in &files {
-            self.workspace.reload(file);
+            self.reload(file);
         }
         !files.is_empty()
     }
