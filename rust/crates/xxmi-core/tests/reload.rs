@@ -130,3 +130,21 @@ fn a_file_whose_folder_became_a_file_is_removed() {
 
     assert!(reloaded.unwrap().is_none());
 }
+
+#[test]
+fn a_file_is_reloaded_only_when_its_text_changed() {
+    let mut fixture = Fixture::new("same");
+    let library = fixture.library.clone();
+    let other = fixture.dir.join("other.ini");
+    fs::write(&other, "").unwrap();
+    fixture.workspace.add_target(&other, &fixture.dir).unwrap();
+
+    // A reload would move the file to the end of the load order.
+    let unchanged = fixture.workspace.reload_changed(&library).unwrap();
+    assert_eq!(unchanged, Some(0));
+
+    fs::write(&library, format!("{LIBRARY}[CommandListMore]\n")).unwrap();
+    let changed = fixture.workspace.reload_changed(&library).unwrap();
+    assert_eq!(changed, Some(1));
+    assert_eq!(fixture.sections(), 2);
+}

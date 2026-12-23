@@ -20,6 +20,7 @@ impl Server<'_> {
     pub fn files_changed(&mut self, events: Vec<FileEvent>) {
         let mut events = merged(events);
         events.retain(|event| !self.is_unrelated(&uri_to_path(&event.uri)));
+        self.drop_covered_folders(&mut events);
         if events.is_empty() {
             return;
         }
@@ -65,6 +66,28 @@ impl Server<'_> {
     /// A workspace folder too broad to index also reports what goes on everywhere else in it.
     fn is_unrelated(&self, path: &Path) -> bool {
         self.roots.is_only_in_broad(path) && !self.workspace.is_near_loaded(path)
+    }
+
+    /// Drops the created folders inside another created one, whose scan covers them.
+    /// Not across workspace folders: each file is loaded from the nearest one.
+    fn drop_covered_folders(&self, events: &mut Vec<FileEvent>) {
+        let created: HashSet<PathBuf> = events
+            .iter()
+            .filter(|event| event.created && !is_watched_file(&event.uri))
+            .map(|event| uri_to_path(&event.uri))
+            .filter(|path| path.is_dir())
+            .collect();
+
+        events.retain(|event| {
+            let path = uri_to_path(&event.uri);
+            let mut outer = path.ancestors().skip(1);
+            let is_covered = created.contains(&path)
+                && outer.any(|folder| {
+                    created.contains(folder)
+                        && self.roots.nearest(folder) == self.roots.nearest(&path)
+                });
+            !is_covered
+        });
     }
 
     /// Re-reads the indexed files under a folder, which drops those that are gone.

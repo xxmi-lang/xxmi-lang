@@ -271,6 +271,20 @@ impl Workspace {
         Ok(Some(id))
     }
 
+    /// `reload`, unless the text is still the same:
+    /// a file-watcher event alone is no reason to compute every scope anew.
+    pub fn reload_changed(&mut self, path: &Path) -> io::Result<Option<FileId>> {
+        let full = resolve_path(path);
+        if let Some(id) = self.file_id(&full) {
+            let loaded = &self.files[id];
+            let is_same = |(text, encoding)| text == loaded.text && encoding == loaded.encoding;
+            if self.read_text(&full).is_ok_and(is_same) {
+                return Ok(Some(id));
+            }
+        }
+        self.reload(&full)
+    }
+
     /// Stops treating `path` as a file to lint, and unloads every file that nothing needs any more:
     /// one stays while it's a target, a d3dx.ini, or included by a file that stays.
     pub fn release(&mut self, path: &Path) {

@@ -152,9 +152,9 @@ impl<'a> Server<'a> {
         }
     }
 
-    /// The reloaded file, or `None` when it isn't loaded or is gone from disk.
+    /// The file with its current text, or `None` when it isn't loaded or is gone from disk.
     fn reload(&mut self, path: &Path) -> Option<FileId> {
-        self.workspace.reload(path).unwrap_or_else(|error| {
+        self.workspace.reload_changed(path).unwrap_or_else(|error| {
             self.log_kept(path, &error);
             self.workspace.file_id(&resolve_path(path))
         })

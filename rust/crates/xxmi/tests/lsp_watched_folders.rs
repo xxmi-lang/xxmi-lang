@@ -108,6 +108,38 @@ fn a_folder_replaced_within_one_batch_is_read_again() {
 }
 
 #[test]
+fn nested_folders_created_in_one_batch_are_all_indexed() {
+    let dir = TempDir::new("nested");
+    let user = dir.write("mods/user/mod.ini", CALL);
+    let mut client = client(&dir.0.join("mods"), &user);
+
+    dir.write("mods/lib/deep/er/lib.ini", LIBRARY);
+    let folders = ["mods/lib/deep/er", "mods/lib/deep", "mods/lib"].map(|name| dir.0.join(name));
+    client.watched(&[
+        (&folders[0], CREATED),
+        (&folders[1], CREATED),
+        (&folders[2], CREATED),
+    ]);
+    assert!(is_defined(&mut client, &user));
+}
+
+/// The outer folder is in no workspace folder, so scanning it loads nothing.
+#[test]
+fn a_workspace_folder_created_with_the_one_around_it_is_indexed() {
+    let dir = TempDir::new("around");
+    let user = dir.write("user/mod.ini", CALL);
+    let mods = dir.0.join("pack/mods");
+    let mut client = Client::start();
+    client.initialize(&[&dir.0.join("user"), &mods]);
+    client.open(&user);
+    assert!(!is_defined(&mut client, &user));
+
+    dir.write("pack/mods/lib.ini", LIBRARY);
+    client.watched(&[(&dir.0.join("pack"), CREATED), (&mods, CREATED)]);
+    assert!(is_defined(&mut client, &user));
+}
+
+#[test]
 fn a_file_that_came_back_as_changed_is_indexed_again() {
     let dir = TempDir::new("changed");
     let user = dir.write("mods/user/mod.ini", CALL);
