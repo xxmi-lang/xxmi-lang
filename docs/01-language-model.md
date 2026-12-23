@@ -229,7 +229,7 @@ As built (`rust/crates/xxmi-core/src/profile/`):
 - **Why `gimi` has its own dialect:** many Genshin players can't use the XXMI DLL because of its anti-cheat, so they run the GIMI DLL (XXMI-Libs-Package v0.1.0 is vanilla GIMI code). The latest GIMI-Package still works with it, and some players do run the XXMI DLL.
 - **A package** is the folder with `d3dx.ini` nearest above a file, i.e. one MI install. Each package is checked against its own profile's library only. Symbols never resolve across packages in one run, but mods in the same package see each other.
 - **Files in no package** ("loose": a mod folder opened on its own) pick a profile one by one, so mods for two games can sit side by side, each with its own library.
-- **Which files see each other's names:** one rule (`Workspace::visible_from`) for diagnostics, references and rename. It is mutual: if one file sees another, the other sees it too.
+- **Which files see each other's names:** one rule (`Workspace::visible_from`) for diagnostics, references and rename. It is mutual: if one file sees another, the other sees it too. The exception is a library symbol: no file declares it, so its references are searched for in every file.
   - The files of one package see each other, and no file outside it.
   - Loose files for the same game see each other. Two profiles are one game when they are for the same MI: a `zzmi` and a `zzmi-satan1c` mod share names, but each is checked against its own library.
   - An undecided loose file (see below) and all other loose files see each other.
