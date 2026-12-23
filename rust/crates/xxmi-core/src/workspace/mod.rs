@@ -72,8 +72,6 @@ pub struct Workspace {
     /// `canonicalize` results: symlinked libraries share an editor buffer with their target.
     real_paths: RefCell<HashMap<PathBuf, PathBuf>>,
     scopes: OnceCell<Scopes>,
-    /// One per scope.
-    usage: OnceCell<Vec<Usage>>,
 }
 
 impl Workspace {
@@ -107,7 +105,6 @@ impl Workspace {
             documents: HashMap::new(),
             real_paths: RefCell::new(HashMap::new()),
             scopes: OnceCell::new(),
-            usage: OnceCell::new(),
         }
     }
 
@@ -130,7 +127,6 @@ impl Workspace {
 
     fn invalidate(&mut self) {
         self.scopes = OnceCell::new();
-        self.usage = OnceCell::new();
     }
 
     pub fn lookup(&self) -> &'static Lookup {
@@ -374,7 +370,8 @@ impl Workspace {
 
     /// The symbols of the package `file` belongs to, plus the library snapshot of its profile
     /// unless a loaded file provides that library. Other packages' files are not in it.
-    /// The files that sit in no package share symbols when they have the same profile.
+    /// The files that sit in no package share symbols when they have the same profile,
+    /// and with those no profile was found for.
     pub fn symbols_for(&self, file: &IniFile) -> &SymbolTable {
         &self.scope_of(file).symbols
     }
@@ -390,6 +387,11 @@ impl Workspace {
         self.scope_of(file).profile
     }
 
+    /// Whether the files sit in no package and are for two games: neither sees the other's names.
+    pub fn are_for_different_games(&self, a: FileId, b: FileId) -> bool {
+        self.scopes().are_for_different_games(a, b)
+    }
+
     /// Whether `file` got the generic profile because no MI could be detected.
     pub fn profile_is_fallback(&self, file: &IniFile) -> bool {
         self.scopes().is_fallback(self.file_id(&file.path))
@@ -397,13 +399,10 @@ impl Workspace {
 
     /// What the references in `file`'s scope resolve to.
     pub fn usage_for(&self, file: &IniFile) -> &Usage {
-        let usage = self.usage.get_or_init(|| {
-            trace::span("usage", || {
-                let scopes = self.scopes().all().iter();
-                scopes.map(|scope| usage::compute(self, scope)).collect()
-            })
-        });
-        &usage[self.scopes().index_of(self.file_id(&file.path))]
+        let scope = self.scope_of(file);
+        scope
+            .usage
+            .get_or_init(|| trace::span("usage", || usage::compute(self, scope)))
     }
 
     /// Adds a file to lint. Its namespace comes from its path relative to the package root (or to

@@ -1,7 +1,9 @@
 //! One symbol scope per package: a mod never resolves against the files of another package,
 //! and each package is checked against the library of its own profile.
 //! Files that sit in no package share a scope with the others of the same profile.
+//! When these are for several games, the files no game was found for are common to all of them.
 
+use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -11,6 +13,7 @@ use crate::profile::{Evidence, Profile, detect, generic};
 use super::package::is_core_file;
 use super::snapshot::SymbolSnapshot;
 use super::symbols::SymbolTable;
+use super::usage::Usage;
 use super::{FileId, Workspace, loose};
 
 /// The scope of the loose files no game was found for. It exists even when it has no files.
@@ -19,7 +22,11 @@ const UNDETECTED: usize = 0;
 pub struct Scope {
     pub profile: &'static Profile,
     pub symbols: SymbolTable,
-    pub files: Vec<FileId>,
+    /// The files whose declarations are in `symbols`, in load order.
+    /// Visibility is mutual: these are also the files that can refer to the scope's own.
+    pub visible: Vec<FileId>,
+    /// Computed on demand: only the scopes of linted files need it.
+    pub usage: OnceCell<Usage>,
 }
 
 #[derive(Clone, Copy)]
@@ -52,6 +59,8 @@ impl ProfileChoice {
 
 pub struct Scopes {
     all: Vec<Scope>,
+    /// How many of `all`, from the start, hold files in no package.
+    loose: usize,
     /// Where each file's scope is in `all`.
     by_file: Vec<usize>,
     by_package: HashMap<PathBuf, usize>,
@@ -77,9 +86,16 @@ impl Scopes {
         file.is_some_and(|id| self.by_fallback.contains(&id))
     }
 
-    fn add(&mut self, scope: Scope) -> usize {
+    /// Whether both files are in no package, and each is for a game the other isn't for.
+    pub fn are_for_different_games(&self, a: FileId, b: FileId) -> bool {
+        let (a, b) = (self.index_of(Some(a)), self.index_of(Some(b)));
+        let has_game = |index| index != UNDETECTED && index < self.loose;
+        a != b && has_game(a) && has_game(b)
+    }
+
+    fn add(&mut self, files: &[FileId], scope: Scope) -> usize {
         let index = self.all.len();
-        for &id in &scope.files {
+        for &id in files {
             self.by_file[id] = index;
         }
         self.all.push(scope);
@@ -106,6 +122,7 @@ pub(super) fn build(workspace: &Workspace) -> Scopes {
 
     let mut scopes = Scopes {
         all: Vec::new(),
+        loose: 0,
         by_file: vec![UNDETECTED; workspace.files.len()],
         by_package: HashMap::new(),
         by_fallback: HashSet::new(),
@@ -129,16 +146,32 @@ fn add_loose(scopes: &mut Scopes, workspace: &Workspace, ids: &[FileId]) {
         }
     }
 
-    for (profile, files) in groups {
-        scopes.add(scope(workspace, None, profile, files));
+    scopes.loose = groups.len();
+    let neutral = groups[UNDETECTED].1.clone();
+    for (index, (profile, files)) in groups.into_iter().enumerate() {
+        let visible = if index != UNDETECTED {
+            in_load_order(&files, &neutral)
+        } else if files.is_empty() {
+            Vec::new()
+        } else {
+            ids.to_vec()
+        };
+        scopes.add(&files, scope(workspace, None, profile, visible));
     }
+}
+
+fn in_load_order(some: &[FileId], others: &[FileId]) -> Vec<FileId> {
+    let mut ids = [some, others].concat();
+    ids.sort_unstable();
+    ids
 }
 
 fn add_package(scopes: &mut Scopes, workspace: &Workspace, root: &Path, files: Vec<FileId>) {
     let choice = package_profile(workspace, root, &files);
     scopes.note_fallback(choice, &files);
 
-    let index = scopes.add(scope(workspace, Some(root), choice.profile, files));
+    let scope = scope(workspace, Some(root), choice.profile, files.clone());
+    let index = scopes.add(&files, scope);
     scopes.by_package.insert(root.to_path_buf(), index);
 }
 
@@ -146,16 +179,16 @@ fn scope(
     workspace: &Workspace,
     root: Option<&Path>,
     profile: &'static Profile,
-    files: Vec<FileId>,
+    visible: Vec<FileId>,
 ) -> Scope {
     let mut symbols = SymbolTable::new(workspace.lookup);
-    for &id in &files {
+    for &id in &visible {
         symbols.add_file(id, &workspace.files[id]);
     }
 
     if let Some(snapshot) = workspace
         .library_of(profile)
-        .filter(|snapshot| !has_local_library(workspace, root, &files, snapshot))
+        .filter(|snapshot| !has_local_library(workspace, root, &visible, snapshot))
     {
         symbols.add_snapshot(snapshot);
     }
@@ -163,7 +196,8 @@ fn scope(
     Scope {
         profile,
         symbols,
-        files,
+        visible,
+        usage: OnceCell::new(),
     }
 }
 

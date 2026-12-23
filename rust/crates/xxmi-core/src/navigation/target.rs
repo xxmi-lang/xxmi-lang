@@ -260,10 +260,18 @@ pub fn matching_references<'a>(
     workspace: &'a Workspace,
     symbol: &'a Symbol,
 ) -> impl Iterator<Item = (FileId, &'a Reference)> {
+    let declared_in = match symbol.origin() {
+        Origin::File { file, .. } => Some(*file),
+        Origin::Snapshot { .. } => None,
+    };
+
     workspace
         .files()
         .iter()
         .enumerate()
+        .filter(move |(id, _)| {
+            declared_in.is_none_or(|declared| !workspace.are_for_different_games(*id, declared))
+        })
         .flat_map(move |(id, file)| file.references.iter().map(move |r| (id, r)))
         .filter(move |(id, reference)| {
             (reference.kind == SymbolKind::Variable) == symbol.is_variable()

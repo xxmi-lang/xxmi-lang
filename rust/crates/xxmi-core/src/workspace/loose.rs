@@ -1,6 +1,7 @@
 //! The profile of each file that sits in no package: the nearest evidence decides.
 //! A file's own references come first, then those under its folder,
 //! then those under each folder above. So mods of several games can share a workspace.
+//! A file that is still undecided takes the game of all the others, if they agree on one.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -30,6 +31,7 @@ pub(super) fn choose(workspace: &Workspace, ids: &[FileId]) -> Vec<ProfileChoice
         })
         .collect();
 
+    share_the_only_game(&evidence, &mut choices);
     switch_to_forks(workspace, ids, &mut choices);
     choices
 }
@@ -113,6 +115,33 @@ fn levels<'a>(workspace: &'a Workspace, file: &'a IniFile) -> impl Iterator<Item
         Err(_) => 0,
     };
     folder.ancestors().take(between + 1).chain([last])
+}
+
+/// A setting speaks for its file whatever the file references.
+fn share_the_only_game(evidence: &Evidence, choices: &mut [ProfileChoice]) {
+    let games = evidence.files.iter().zip(choices.iter());
+    let found = games.fold(Owner::Unknown, |found, (&own, choice)| {
+        found.merge(if choice.detected {
+            own
+        } else {
+            game_of(choice.profile)
+        })
+    });
+    let Owner::One(game) = found else {
+        return;
+    };
+
+    for choice in choices.iter_mut().filter(|choice| choice.by_fallback()) {
+        *choice = ProfileChoice::detected(game);
+    }
+}
+
+fn game_of(profile: &'static Profile) -> Owner {
+    if std::ptr::eq(profile, generic()) {
+        Owner::Unknown
+    } else {
+        Owner::One(profile)
+    }
 }
 
 /// A fork's export used in one file speaks for every file detected as its base importer.

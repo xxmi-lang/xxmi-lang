@@ -147,6 +147,7 @@ fn invalid_name_message(is_variable: bool) -> &'static str {
     }
 }
 
+/// Whether `file` already sees a symbol under the new name.
 fn conflicts(
     workspace: &Workspace,
     file: &IniFile,
@@ -227,7 +228,14 @@ pub fn rename(
     }
 
     if let Some(new_name) = new_name {
-        validate(workspace, file, &symbol, &placeholder, new_name)?;
+        // A file for one game can refer to a declaration that files for other games see too.
+        validate(
+            workspace,
+            &[file, declaring],
+            &symbol,
+            &placeholder,
+            new_name,
+        )?;
     }
     Ok(RenameOutcome {
         range: placeholder_range,
@@ -238,7 +246,7 @@ pub fn rename(
 
 fn validate(
     workspace: &Workspace,
-    file: &IniFile,
+    seen_from: &[&IniFile],
     symbol: &Symbol,
     placeholder: &str,
     new_name: &str,
@@ -252,7 +260,8 @@ fn validate(
     if !valid {
         return Err(invalid_name_message(is_variable).to_string());
     }
-    if conflicts(workspace, file, symbol, placeholder, new_name) {
+    let mut files = seen_from.iter();
+    if files.any(|file| conflicts(workspace, file, symbol, placeholder, new_name)) {
         return Err(format!(
             "`{new_name}` is already declared in that namespace."
         ));

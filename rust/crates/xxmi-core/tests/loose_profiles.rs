@@ -129,8 +129,58 @@ fn files_of_one_game_share_symbols_across_folders() {
 fn the_search_stops_at_the_folder_a_file_was_loaded_from() {
     let mut loose = Loose::new("/v/mods", &[("/v/mods/plain.ini", SHARED)]);
     loose.open("/v/other/a.ini", SLOT_FIX, "/v/other");
+    loose.open("/elsewhere/b.ini", WWMI, "/elsewhere");
 
     assert_eq!(loose.profile("/v/mods/plain.ini"), "xxmi");
+}
+
+#[test]
+fn a_file_without_evidence_joins_the_only_game() {
+    let mut loose = Loose::new("/v/mods", &[("/v/mods/a.ini", SLOT_FIX)]);
+    loose.open("/v/shared/lib.ini", SHARED, "/v/shared");
+
+    assert_eq!(loose.profile("/v/shared/lib.ini"), "zzmi");
+    assert!(loose.defines("/v/mods/a.ini", SHARED_LIST));
+    assert!(loose.defines("/v/shared/lib.ini", SLOT_FIX_LIST));
+}
+
+#[test]
+fn a_file_for_several_games_keeps_the_others_undecided() {
+    let both = format!("{SLOT_FIX}{WWMI}");
+    let mut loose = Loose::new("/v/a", &[("/v/a/a.ini", SLOT_FIX)]);
+    loose.open("/v/b/both.ini", &both, "/v/b");
+    loose.open("/v/shared/lib.ini", SHARED, "/v/shared");
+
+    assert_eq!(loose.profile("/v/shared/lib.ini"), "xxmi");
+    assert!(loose.defines("/v/a/a.ini", SHARED_LIST));
+}
+
+/// A mod in its own namespace, with a `Draw` list that others can run.
+fn char_mod(namespace: &str, body: &str) -> String {
+    format!("namespace = {namespace}\n{body}[CommandListDraw]\n")
+}
+
+#[test]
+fn an_undecided_file_and_every_game_see_each_other() {
+    let loose = Loose::new(
+        "/v",
+        &[
+            ("/v/CharA/a.ini", &char_mod("CharA", SLOT_FIX)),
+            ("/v/CharB/b.ini", &char_mod("CharB", WWMI)),
+            ("/v/Shared/lib.ini", SHARED),
+        ],
+    );
+    let (a, b) = ("CommandList\\CharA\\Draw", "CommandList\\CharB\\Draw");
+
+    assert_eq!(loose.profile("/v/Shared/lib.ini"), "xxmi");
+    assert!(loose.defines("/v/CharA/a.ini", SHARED_LIST));
+    assert!(loose.defines("/v/CharB/b.ini", SHARED_LIST));
+    assert!(loose.defines("/v/Shared/lib.ini", a));
+    assert!(loose.defines("/v/Shared/lib.ini", b));
+
+    assert!(!loose.defines("/v/CharA/a.ini", b));
+    assert!(!loose.defines("/v/CharB/b.ini", a));
+    assert!(!loose.defines("/v/Shared/lib.ini", SLOT_FIX_LIST));
 }
 
 #[test]
@@ -153,6 +203,24 @@ fn files_linted_together_find_each_others_references() {
 
     let result = lint_texts(&files, &LintOptions::bundled(), &ConfigLoader::disabled()).unwrap();
     assert_eq!(result.summary.error + result.summary.warning, 0);
+}
+
+#[test]
+fn calls_between_two_games_and_an_undecided_file_are_clean() {
+    let call_shared = "run = CommandList\\Shared\\List\n";
+    let call_both = "run = CommandList\\CharA\\Draw\nrun = CommandList\\CharB\\Draw\n";
+    let a = char_mod("CharA", &format!("{SLOT_FIX}{call_shared}"));
+    let b = char_mod("CharB", &format!("{WWMI}{call_shared}"));
+    let files = [
+        ("/v/CharA/a.ini", a),
+        ("/v/CharB/b.ini", b),
+        ("/v/Shared/lib.ini", format!("{SHARED}{call_both}")),
+    ];
+    let files = files.map(|(path, text)| (PathBuf::from(path), text));
+
+    let result = lint_texts(&files, &LintOptions::bundled(), &ConfigLoader::disabled()).unwrap();
+    let found: Vec<_> = result.files.iter().flat_map(|f| &f.diagnostics).collect();
+    assert!(found.is_empty(), "{found:?}");
 }
 
 /// A folder on disk, removed when the test ends.
