@@ -3,6 +3,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use xxmi_core::paths::{is_below, relative_path};
+
 pub struct Roots {
     folders: Vec<PathBuf>,
     /// Never scanned: a whole drive or home directory takes ages and is mostly not mods.
@@ -45,7 +47,13 @@ impl Roots {
 /// The file system root (also of a Windows drive or share), the home directory or one above it.
 /// An external drive mounted in a folder is not broad: it may hold nothing but mods.
 fn is_broad(root: &Path, home: Option<&Path>) -> bool {
-    root.parent().is_none() || home.is_some_and(|home| home.starts_with(root))
+    root.parent().is_none() || home.is_some_and(|home| is_same_or_below(home, root))
+}
+
+/// Not `Path::starts_with`, which takes `\\?\C:\` and `C:\` for different drives on Windows:
+/// `real_path` adds that prefix only to paths it can resolve.
+fn is_same_or_below(path: &Path, folder: &Path) -> bool {
+    relative_path(folder, path).is_empty() || is_below(path, folder)
 }
 
 /// A path that can't be resolved is compared as it is.
@@ -80,6 +88,39 @@ mod tests {
 
         assert_eq!(roots.broad(), &all[..2]);
         assert_eq!(roots.folders(), &all[2..]);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn home_is_recognised_however_windows_spells_it() {
+        let broad = [
+            r"C:\",
+            r"\\?\C:\",
+            r"D:\",
+            r"C:\Users",
+            r"c:\Users",
+            r"\\?\C:\Users",
+            r"C:\Users/me",
+            r"c:\users\ME",
+            r"\\?\C:\Users\me",
+        ];
+        let narrow = [
+            r"D:\Users",
+            r"C:\Users\me2",
+            r"\\?\C:\Users\m",
+            r"C:\Users\me\mods",
+            r"c:\Users/me/mods",
+        ];
+
+        for home in [r"C:\Users\me", r"c:\Users/me", r"\\?\C:\Users\me"] {
+            let is_broad = |root: &str| is_broad(Path::new(root), Some(Path::new(home)));
+            for root in broad {
+                assert!(is_broad(root), "{root} with home {home}");
+            }
+            for root in narrow {
+                assert!(!is_broad(root), "{root} with home {home}");
+            }
+        }
     }
 
     #[test]
