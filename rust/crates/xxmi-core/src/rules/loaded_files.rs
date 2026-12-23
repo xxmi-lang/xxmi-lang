@@ -9,19 +9,17 @@ use crate::workspace::load_order::{compare_load_order, relative_to_root};
 
 /// Files the DLL never loads (`exclude_recursive`, e.g. DISABLED folders) can only clash with
 /// themselves: a disabled copy of a library isn't a duplicate of the enabled one.
-/// One lint run can span several packages; the DLL only ever loads one.
+/// One lint run can span several packages and games; the DLL only ever loads one.
 pub fn loaded_files<'a>(context: &RuleContext<'a>) -> Vec<(FileId, &'a IniFile)> {
     let workspace = context.workspace;
     let excluded = workspace.is_excluded(&context.file.path, None);
 
     workspace
-        .files()
+        .visible_from(context.file_id)
         .iter()
-        .enumerate()
+        .map(|&id| (id, &workspace.files()[id]))
         .filter(|&(id, other)| {
-            let skipped =
-                id != context.file_id && (excluded || workspace.is_excluded(&other.path, None));
-            !skipped && workspace.package_root(other) == context.package_root
+            id == context.file_id || !(excluded || workspace.is_excluded(&other.path, None))
         })
         .collect()
 }

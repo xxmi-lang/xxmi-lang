@@ -191,7 +191,9 @@ fn resource_stride(context: &RuleContext, name: &str) -> Option<u32> {
 
 fn is_copied_into(context: &RuleContext, qualified_name: &str) -> bool {
     let symbols = context.symbols();
-    context.workspace.files().iter().any(|file| {
+    let mut visible = context.workspace.visible_from(context.file_id).iter();
+    visible.any(|&id| {
+        let file = &context.workspace.files()[id];
         file.sections
             .iter()
             .filter(|section| {

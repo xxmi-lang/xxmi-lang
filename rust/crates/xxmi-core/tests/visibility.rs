@@ -1,11 +1,11 @@
-//! Which files see each other's names, the same for references and rename:
+//! Which files see each other's names, the same for diagnostics, references and rename:
 //! the files of one package, and loose files unless they are for different games.
 
 use std::fs;
 use std::path::PathBuf;
 
 use xxmi_core::diagnostic::Position;
-use xxmi_core::lint::{ConfigLoader, LintOptions};
+use xxmi_core::lint::{ConfigLoader, LintOptions, lint_file};
 use xxmi_core::navigation::rename;
 use xxmi_core::paths::{relative_path, resolve_path};
 use xxmi_core::workspace::Workspace;
@@ -13,6 +13,8 @@ use xxmi_core::workspace::Workspace;
 const D3DX: &str = "[Include]\ninclude_recursive = Mods\n";
 const FOO: &str = "[Present]\nrun = CommandListFoo\n[CommandListFoo]\n";
 
+const ZZMI: &str = "[Present]\nrun = CommandList\\ZZMI\\SetTextures\n";
+const WWMI: &str = "[Present]\nrun = CommandList\\WWMIv1\\Initialize\n";
 /// Files on disk, loaded in the given order; the folder is removed when the test ends.
 struct Mods {
     dir: PathBuf,
@@ -44,6 +46,22 @@ impl Mods {
 
     fn id(&self, path: &str) -> usize {
         self.workspace.file_id(&self.dir.join(path)).unwrap()
+    }
+
+    /// How often the rule reports something in the file.
+    fn count(&self, path: &str, rule: &str) -> usize {
+        let options = LintOptions {
+            rules: Some(vec![rule.to_string()]),
+            ..LintOptions::bundled()
+        };
+        lint_file(
+            self.id(path),
+            &self.workspace,
+            &options,
+            &ConfigLoader::default(),
+        )
+        .unwrap()
+        .len()
     }
 
     /// Renames what `text` ends on in the file.
@@ -133,4 +151,58 @@ fn a_rename_never_crosses_between_a_package_and_a_loose_mod() {
         let found = mods.rename(path, "[CommandListFoo", "Bar");
         assert_eq!(found, edited([(path, 2)]));
     }
+}
+
+#[test]
+fn duplicates_only_count_among_files_that_see_each_other() {
+    let section = "[ResourcePos]\nfilename = a.buf\n";
+    let (zzmi, wwmi) = (shared(&[ZZMI, section]), shared(&[WWMI, section]));
+    let mods = Mods::new("dup-games", &[("A/mod.ini", &zzmi), ("B/mod.ini", &wwmi)]);
+    assert_eq!(mods.count("A/mod.ini", "XM107"), 0);
+    assert_eq!(mods.count("B/mod.ini", "XM107"), 0);
+
+    let mods = Mods::new("dup-game", &[("A/mod.ini", &zzmi), ("B/mod.ini", &zzmi)]);
+    assert_eq!(mods.count("B/mod.ini", "XM107"), 1);
+
+    let neutral = shared(&[section]);
+    let files = [
+        ("A/mod.ini", zzmi.as_str()),
+        ("B/mod.ini", &wwmi),
+        ("C/mod.ini", &neutral),
+    ];
+    let mods = Mods::new("dup-neutral", &files);
+    assert_eq!(mods.count("B/mod.ini", "XM107"), 0);
+    assert_eq!(mods.count("C/mod.ini", "XM107"), 1);
+}
+
+#[test]
+fn a_locked_global_only_binds_files_that_see_it() {
+    let locked = shared(&[ZZMI, "[Constants]\nglobal locked $x = 1\n"]);
+    let again = "[Constants]\nglobal $x = 2\n";
+    let (zzmi, wwmi) = (shared(&[ZZMI, again]), shared(&[WWMI, again]));
+
+    let mods = Mods::new(
+        "lock-games",
+        &[("A/mod.ini", &locked), ("B/mod.ini", &wwmi)],
+    );
+    assert_eq!(mods.count("B/mod.ini", "XM211"), 0);
+
+    let mods = Mods::new("lock-game", &[("A/mod.ini", &locked), ("B/mod.ini", &zzmi)]);
+    assert_eq!(mods.count("B/mod.ini", "XM211"), 1);
+}
+
+#[test]
+fn a_copy_only_hides_a_stride_from_files_that_see_it() {
+    let mesh = "[TextureOverrideBody]\nhash = 12345678\noverride_vertex_count = 10\n\
+                override_byte_stride = 40\nvb0 = ResourcePos\n\
+                [ResourcePos]\ntype = Buffer\nstride = 32\nfilename = a.buf\n";
+    let copy = "ResourcePos = copy ResourceOther\n[ResourceOther]\n";
+    let mesh = shared(&[ZZMI, mesh]);
+    let (zzmi, wwmi) = (shared(&[ZZMI, copy]), shared(&[WWMI, copy]));
+
+    let mods = Mods::new("copy-games", &[("A/mod.ini", &mesh), ("B/mod.ini", &wwmi)]);
+    assert_eq!(mods.count("A/mod.ini", "XM306"), 1);
+
+    let mods = Mods::new("copy-game", &[("A/mod.ini", &mesh), ("B/mod.ini", &zzmi)]);
+    assert_eq!(mods.count("A/mod.ini", "XM306"), 0);
 }
