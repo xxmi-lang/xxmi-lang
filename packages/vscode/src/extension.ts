@@ -5,13 +5,16 @@
 import { chmodSync } from 'node:fs';
 import * as vscode from 'vscode';
 import {
+  FileChangeType,
   LanguageClient,
   TransportKind,
+  type FileEvent,
   type LanguageClientOptions,
   type ServerOptions,
 } from 'vscode-languageclient/node';
 import { externalServer } from './external-server.ts';
 import { bundledBinaryPath } from './platform.ts';
+import { isWorthReporting } from './watched-paths.ts';
 
 const HIGHLIGHTING_EXTENSION = 'AGMG.migoto-ini';
 const HIGHLIGHTING_URL = 'https://github.com/lupomikti/migoto-vscode';
@@ -49,6 +52,17 @@ function ensureExecutable(path: string): void {
   }
 }
 
+async function forwardFileEvent(
+  event: FileEvent,
+  next: (event: FileEvent) => Promise<void>,
+): Promise<void> {
+  const uri = vscode.Uri.parse(event.uri);
+  const isNoise =
+    event.type === FileChangeType.Created &&
+    !isWorthReporting(vscode.workspace.asRelativePath(uri, false));
+  if (!isNoise) await next(event);
+}
+
 async function start(context: vscode.ExtensionContext): Promise<void> {
   const clientOptions: LanguageClientOptions = {
     documentSelector: [{ scheme: 'file', language: 'migoto' }],
@@ -56,10 +70,12 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
       configurationSection: 'xxmi',
       fileEvents: [
         vscode.workspace.createFileSystemWatcher('**/*.{ini,toml}'),
-        // A deleted folder is one event for the folder, not for the files in it.
-        vscode.workspace.createFileSystemWatcher('**/*', true, true, false),
+        // A folder that is deleted, moved or renamed is one event for the folder,
+        // not for the files in it.
+        vscode.workspace.createFileSystemWatcher('**/*', false, true, false),
       ],
     },
+    middleware: { workspace: { didChangeWatchedFile: forwardFileEvent } },
   };
   const server = serverOptions(context);
   if (!server) return;

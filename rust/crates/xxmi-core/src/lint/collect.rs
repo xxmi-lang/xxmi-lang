@@ -18,21 +18,36 @@ pub fn collect_ini_files(path: &Path) -> io::Result<Vec<PathBuf>> {
     Ok(out)
 }
 
+/// The files of `collect_ini_files(root)` that are `path` or lie below it.
+/// Like the walk from `root`, this doesn't enter a symlinked folder.
+pub fn collect_below(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut out = Vec::new();
+    if fs::symlink_metadata(path)?.is_dir() {
+        if is_walked(root, path) {
+            walk(path, &mut out)?;
+        }
+    } else if is_collected(root, path) && fs::metadata(path)?.is_file() {
+        out.push(path.to_path_buf());
+    }
+    Ok(out)
+}
+
 /// Whether `collect_ini_files(root)` returns `path`:
 /// a `.ini` file under the resolved `root` with no skipped name on the way.
 pub fn is_collected(root: &Path, path: &Path) -> bool {
-    let Ok(relative) = path.strip_prefix(root) else {
-        return false;
-    };
-    let names: Vec<_> = relative
-        .components()
-        .map(|c| c.as_os_str().to_string_lossy())
-        .collect();
+    let named_ini = path
+        .file_name()
+        .is_some_and(|name| is_ini(&name.to_string_lossy()));
+    named_ini && path != root && is_walked(root, path)
+}
 
-    let Some(file) = names.last() else {
-        return false;
-    };
-    is_ini(file) && !names.iter().any(|name| is_skipped(name))
+/// Whether `path` is `root`, or below it with no skipped name on the way.
+fn is_walked(root: &Path, path: &Path) -> bool {
+    path.strip_prefix(root).is_ok_and(|relative| {
+        !relative
+            .components()
+            .any(|c| is_skipped(&c.as_os_str().to_string_lossy()))
+    })
 }
 
 fn is_skipped(name: &str) -> bool {
@@ -86,5 +101,9 @@ mod tests {
         assert!(!collected("/mods/a/.hidden.ini"));
         assert!(!collected("/other/b.ini"));
         assert!(!collected("/mods"));
+        assert!(!is_collected(
+            Path::new("/pack.ini"),
+            Path::new("/pack.ini")
+        ));
     }
 }

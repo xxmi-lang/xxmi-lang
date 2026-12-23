@@ -157,6 +157,10 @@ impl Workspace {
         self.targets.contains(&file.path)
     }
 
+    pub fn target_count(&self) -> usize {
+        self.targets.len()
+    }
+
     /// Whether the file can still be loaded: an editor buffer or a file on disk.
     /// An index entry goes stale when its folder is deleted,
     /// which the client may not report file by file.
@@ -430,6 +434,29 @@ impl Workspace {
         self.excludes
             .insert(root.to_path_buf(), exclude_globs(&self.files[id]));
         self.follow_includes(id, root, Some(root))
+    }
+
+    /// Loads what the loaded packages and files include but had to do without:
+    /// files that were deleted, moved away or unreadable, and are on disk now.
+    /// Returns the files whose includes still can't be read.
+    pub fn load_returned(&mut self) -> Vec<(PathBuf, io::Error)> {
+        let mut failed = Vec::new();
+        for root in std::mem::take(&mut self.loaded_packages) {
+            if let Err(error) = self.load_package(&root) {
+                failed.push((root, error));
+            }
+        }
+
+        // Files loaded on the way go to the end, with their own includes already followed.
+        for id in 0..self.files.len() {
+            let path = self.files[id].path.clone();
+            let namespace_root = self.namespace_roots[&path].clone();
+            let package_root = self.package_roots.get(&path).cloned();
+            if let Err(error) = self.follow_includes(id, &namespace_root, package_root.as_deref()) {
+                failed.push((path, error));
+            }
+        }
+        failed
     }
 
     /// Whether the DLL skips `path` while walking `include_recursive` folders: a folder or file

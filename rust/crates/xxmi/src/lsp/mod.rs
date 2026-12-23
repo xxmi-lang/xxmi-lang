@@ -24,7 +24,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use guard::guarded;
-use server::Server;
+use server::{FileEvent, Server};
 use uri::uri_to_path;
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -210,7 +210,10 @@ fn handle_notification(server: &mut Server, notification: Notification) -> Resul
             let changed = params
                 .changes
                 .into_iter()
-                .map(|e| (e.uri.0, e.kind == FileChangeType::Created))
+                .map(|e| FileEvent {
+                    uri: e.uri.0,
+                    created: e.kind == FileChangeType::Created,
+                })
                 .collect();
             server.files_changed(changed);
         }
