@@ -77,13 +77,16 @@ distance is at most `(1 - confidence) * 64`, so 0.75 permits a distance of 16. B
 valueType = "enum"
 note = """
 One name of the DLL's `PrimitiveTopologies` table except `UNDEFINED`, \
-with or without the `D3D11_PRIMITIVE_TOPOLOGY_` prefix (IniHandler.cpp:ParseTopology)."""
+with or without the `D3D11_PRIMITIVE_TOPOLOGY_` prefix. \
+The type is set manually: the DLL looks the name up in its own loop \
+(IniHandler.cpp:ParseTopology), which the extractor reads as a plain string."""
 
 [sections.CustomShader.keys.sampler]
 valueType = "enum"
 note = """
-`null`, `point_filter`, `linear_filter` or `anisotropic_filter` \
-(IniHandler.cpp:ParseSamplerState)."""
+`null`, `point_filter`, `linear_filter` or `anisotropic_filter`. \
+The type is set manually: the DLL compares the value with each name in turn \
+(IniHandler.cpp:ParseSamplerState), which the extractor reads as a plain string."""
 
 [sections.TextureOverride.keys.hash]
 doc = """
