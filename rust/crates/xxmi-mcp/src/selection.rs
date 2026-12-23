@@ -13,7 +13,8 @@ pub struct SelectionLimits {
     pub prereleases: usize,
 }
 
-/// Whether tags (and so the GitHub releases lookup) matter for `role`; the baseline is head-only.
+/// Whether tags (and so the GitHub releases lookup) matter for `role`;
+/// the baseline and the DLL fork are head-only.
 pub fn tracks_tags(role: RepoRole) -> bool {
     matches!(role, RepoRole::Dll | RepoRole::Package | RepoRole::Tools)
 }
