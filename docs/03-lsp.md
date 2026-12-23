@@ -17,7 +17,7 @@ A stdio language server written in Rust (`rust/crates/xxmi`). It is a single-fil
 | `textDocument/documentSymbol`           | Outline: sections grouped by kind                                                                                                                                                                                                                                    |
 | `textDocument/codeAction`               | Quick fixes from `02-diagnostics.md`                                                                                                                                                                                                                                 |
 
-**Phase 2:**
+**Phase 2 (planned: the server neither advertises nor implements these yet):**
 
 - `textDocument/semanticTokens/full` (+ delta): namespaces, resolved vs unresolved references, library symbols, locked globals. Token types map onto lupomikti's TextMate scopes so themes agree (see `08-editor-integration.md`).
 - `workspace/symbol`: fuzzy search across the mod and the package.
