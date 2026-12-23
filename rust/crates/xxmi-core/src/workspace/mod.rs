@@ -382,10 +382,8 @@ impl Workspace {
         &scopes.all()[scopes.index_of(self.file_id(&file.path))]
     }
 
-    /// The symbols of the package `file` belongs to, plus the library snapshot of its profile
-    /// unless a loaded file provides that library. Other packages' files are not in it.
-    /// The files that sit in no package share symbols when they have the same profile,
-    /// and with those no profile was found for.
+    /// The symbols of the files `file` sees (see `visible_from`),
+    /// plus the library snapshot of its profile unless a loaded file provides that library.
     pub fn symbols_for(&self, file: &IniFile) -> &SymbolTable {
         &self.scope_of(file).symbols
     }
@@ -401,9 +399,11 @@ impl Workspace {
         self.scope_of(file).profile
     }
 
-    /// Whether the files sit in no package and are for two games: neither sees the other's names.
-    pub fn are_for_different_games(&self, a: FileId, b: FileId) -> bool {
-        self.scopes().are_for_different_games(a, b)
+    /// The files whose names `file` sees, itself included, in load order.
+    /// This is the one rule for that, and it is mutual: these files also see the names of `file`.
+    pub fn visible_from(&self, file: FileId) -> &[FileId] {
+        let scopes = self.scopes();
+        &scopes.all()[scopes.index_of(Some(file))].visible
     }
 
     /// Whether `file` got the generic profile because no MI could be detected.

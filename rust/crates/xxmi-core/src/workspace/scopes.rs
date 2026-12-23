@@ -59,8 +59,6 @@ impl ProfileChoice {
 
 pub struct Scopes {
     all: Vec<Scope>,
-    /// How many of `all`, from the start, hold files in no package.
-    loose: usize,
     /// Where each file's scope is in `all`.
     by_file: Vec<usize>,
     by_package: HashMap<PathBuf, usize>,
@@ -84,13 +82,6 @@ impl Scopes {
 
     pub fn is_fallback(&self, file: Option<FileId>) -> bool {
         file.is_some_and(|id| self.by_fallback.contains(&id))
-    }
-
-    /// Whether both files are in no package, and each is for a game the other isn't for.
-    pub fn are_for_different_games(&self, a: FileId, b: FileId) -> bool {
-        let (a, b) = (self.index_of(Some(a)), self.index_of(Some(b)));
-        let has_game = |index| index != UNDETECTED && index < self.loose;
-        a != b && has_game(a) && has_game(b)
     }
 
     fn add(&mut self, files: &[FileId], scope: Scope) -> usize {
@@ -122,7 +113,6 @@ pub(super) fn build(workspace: &Workspace) -> Scopes {
 
     let mut scopes = Scopes {
         all: Vec::new(),
-        loose: 0,
         by_file: vec![UNDETECTED; workspace.files.len()],
         by_package: HashMap::new(),
         by_fallback: HashSet::new(),
@@ -146,7 +136,6 @@ fn add_loose(scopes: &mut Scopes, workspace: &Workspace, ids: &[FileId]) {
         }
     }
 
-    scopes.loose = groups.len();
     let neutral = groups[UNDETECTED].1.clone();
     for (index, (profile, files)) in groups.into_iter().enumerate() {
         let visible = if index != UNDETECTED {
