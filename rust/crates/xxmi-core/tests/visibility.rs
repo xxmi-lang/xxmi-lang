@@ -15,6 +15,11 @@ const FOO: &str = "[Present]\nrun = CommandListFoo\n[CommandListFoo]\n";
 
 const ZZMI: &str = "[Present]\nrun = CommandList\\ZZMI\\SetTextures\n";
 const WWMI: &str = "[Present]\nrun = CommandList\\WWMIv1\\Initialize\n";
+const CALL_SHARED: &str = "run = CommandList\\Shared\\Foo\n";
+
+const FORK_CONFIG: &str = "profile = \"zzmi-satan1c\"\n";
+const FORK_ONLY_LIST: &str = "CommandList\\ZZMI\\ApplyShapekeys";
+
 /// Files on disk, loaded in the given order; the folder is removed when the test ends.
 struct Mods {
     dir: PathBuf,
@@ -46,6 +51,17 @@ impl Mods {
 
     fn id(&self, path: &str) -> usize {
         self.workspace.file_id(&self.dir.join(path)).unwrap()
+    }
+
+    fn profile(&self, path: &str) -> &'static str {
+        let file = &self.workspace.files()[self.id(path)];
+        self.workspace.profile_for(file).id
+    }
+
+    fn defines(&self, path: &str, list: &str) -> bool {
+        let file = &self.workspace.files()[self.id(path)];
+        let symbols = self.workspace.symbols_for(file);
+        !symbols.sections_named(list).is_empty()
     }
 
     /// How often the rule reports something in the file.
@@ -205,4 +221,49 @@ fn a_copy_only_hides_a_stride_from_files_that_see_it() {
 
     let mods = Mods::new("copy-game", &[("A/mod.ini", &mesh), ("B/mod.ini", &zzmi)]);
     assert_eq!(mods.count("A/mod.ini", "XM306"), 0);
+}
+
+#[test]
+fn a_fork_and_its_base_importer_share_names_but_not_libraries() {
+    let caller = format!("{ZZMI}{CALL_SHARED}");
+    let library = shared(&[ZZMI, "[CommandListFoo]\n"]);
+    let mods = Mods::new(
+        "fork",
+        &[
+            ("A/xxmi.toml", FORK_CONFIG),
+            ("A/mod.ini", &caller),
+            ("B/mod.ini", &library),
+            ("C/mod.ini", WWMI),
+        ],
+    );
+
+    assert_eq!(mods.count("A/mod.ini", "XM206"), 0);
+    assert_eq!(mods.count("B/mod.ini", "XM205"), 0);
+    assert_eq!(
+        mods.rename("A/mod.ini", "Shared\\Foo", "Bar"),
+        edited([("A/mod.ini", 1), ("B/mod.ini", 1)])
+    );
+    assert!(!mods.defines("C/mod.ini", "CommandList\\Shared\\Foo"));
+
+    assert_eq!(mods.profile("A/mod.ini"), "zzmi-satan1c");
+    assert_eq!(mods.profile("B/mod.ini"), "zzmi");
+    assert!(mods.defines("A/mod.ini", FORK_ONLY_LIST));
+    assert!(!mods.defines("B/mod.ini", FORK_ONLY_LIST));
+}
+
+#[test]
+fn a_file_without_evidence_joins_a_game_with_two_profiles() {
+    let plain = "[Constants]\n";
+    let fork = [("A/xxmi.toml", FORK_CONFIG), ("A/mod.ini", plain)];
+    let base = [
+        ("B/xxmi.toml", "profile = \"zzmi\"\n"),
+        ("B/mod.ini", plain),
+    ];
+    let undecided = [("P/mod.ini", plain)];
+
+    let mods = Mods::new("join-fork", &[&fork[..], &undecided].concat());
+    assert_eq!(mods.profile("P/mod.ini"), "zzmi-satan1c");
+
+    let mods = Mods::new("join-base", &[&fork[..], &base, &undecided].concat());
+    assert_eq!(mods.profile("P/mod.ini"), "zzmi");
 }

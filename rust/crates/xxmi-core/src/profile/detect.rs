@@ -52,7 +52,8 @@ impl Owner {
     pub fn covers(self, other: Self) -> bool {
         match (self, other) {
             (Self::Several, _) | (_, Self::Unknown) => true,
-            (Self::One(a), Self::One(b)) => a.id == b.id,
+            // A base importer also stands for its forks: they are one game.
+            (Self::One(a), Self::One(b)) => a.id == b.id || a.id == b.mi_id(),
             _ => false,
         }
     }

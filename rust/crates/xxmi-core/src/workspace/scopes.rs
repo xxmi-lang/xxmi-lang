@@ -1,7 +1,8 @@
-//! One symbol scope per package: a mod never resolves against the files of another package,
-//! and each package is checked against the library of its own profile.
-//! Files that sit in no package share a scope with the others of the same profile.
-//! When these are for several games, the files no game was found for are common to all of them.
+//! Which files see each other's names, and the library each file is checked against.
+//! A package has one scope: its files see each other and no file outside it.
+//! Files that sit in no package have one scope per profile, since each profile has its own library.
+//! They see the files for the same game, whatever the profile, and those no game was found for;
+//! the latter see every file in no package.
 
 use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet};
@@ -18,6 +19,9 @@ use super::{FileId, Workspace, loose};
 
 /// The scope of the loose files no game was found for. It exists even when it has no files.
 const UNDETECTED: usize = 0;
+
+/// The files in no package that have the same profile.
+type LooseGroup = (&'static Profile, Vec<FileId>);
 
 pub struct Scope {
     pub profile: &'static Profile,
@@ -126,7 +130,7 @@ pub(super) fn build(workspace: &Workspace) -> Scopes {
 
 fn add_loose(scopes: &mut Scopes, workspace: &Workspace, ids: &[FileId]) {
     let undetected = workspace.profile_override.unwrap_or_else(generic);
-    let mut groups = vec![(undetected, Vec::new())];
+    let mut groups: Vec<LooseGroup> = vec![(undetected, Vec::new())];
 
     for (&id, choice) in ids.iter().zip(loose::choose(workspace, ids)) {
         scopes.note_fallback(choice, &[id]);
@@ -136,23 +140,30 @@ fn add_loose(scopes: &mut Scopes, workspace: &Workspace, ids: &[FileId]) {
         }
     }
 
-    let neutral = groups[UNDETECTED].1.clone();
-    for (index, (profile, files)) in groups.into_iter().enumerate() {
-        let visible = if index != UNDETECTED {
-            in_load_order(&files, &neutral)
-        } else if files.is_empty() {
-            Vec::new()
-        } else {
-            ids.to_vec()
-        };
-        scopes.add(&files, scope(workspace, None, profile, visible));
+    for (index, (profile, files)) in groups.iter().enumerate() {
+        let visible = visible_to(&groups, index);
+        scopes.add(files, scope(workspace, None, profile, visible));
     }
 }
 
-fn in_load_order(some: &[FileId], others: &[FileId]) -> Vec<FileId> {
-    let mut ids = [some, others].concat();
-    ids.sort_unstable();
-    ids
+/// The files that the ones of `groups[index]` see, in load order.
+fn visible_to(groups: &[LooseGroup], index: usize) -> Vec<FileId> {
+    let (profile, files) = &groups[index];
+    if files.is_empty() {
+        return Vec::new();
+    }
+
+    let mut visible: Vec<FileId> = groups
+        .iter()
+        .enumerate()
+        .filter(|(other, (p, _))| {
+            index == UNDETECTED || *other == UNDETECTED || p.mi_id() == profile.mi_id()
+        })
+        .flat_map(|(_, (_, files))| files)
+        .copied()
+        .collect();
+    visible.sort_unstable();
+    visible
 }
 
 fn add_package(scopes: &mut Scopes, workspace: &Workspace, root: &Path, files: Vec<FileId>) {
