@@ -74,12 +74,18 @@ static CustomResource* ParseResourceSection(const wchar_t* section_name, const w
 	}
 	custom_resource->override_color_space = GetIniEnumClass(section_name, L"color_space", CustomColorSpace::DEFAULT, NULL, CustomColorSpaceNames);
 	custom_resource->override_width = GetIniInt(section_name, L"width", -1, NULL);
+	if (GetIniStringAndLog(section_name, L"bind_flags", 0, setting, MAX_PATH)) {
+		custom_resource->override_bind_flags = parse_enum_option_string<const wchar_t*, CustomResourceBindFlags, wchar_t*>
+			(CustomResourceBindFlagNames, setting, NULL);
+	}
 }
 
 static void ParseResourceInitialData(CustomResource *custom_resource, const wchar_t *section)
 {
 	if (!GetIniStringAndLog(section, L"data", 0, setting, MAX_PATH))
 		return;
+	// Only the first token may be a format, so the key itself is not one.
+	format = ParseFormatString(token.c_str(), false);
 }
 
 static CustomResourcePool* ParseResourcePoolSection(const wchar_t* section_name)
@@ -91,12 +97,15 @@ static CustomResourcePool* ParseResourcePoolSection(const wchar_t* section_name)
 
 #define TEXTURE_OVERRIDE_FUZZY_MATCHES \
 	L"match_type", \
-	L"match_format"
+	L"match_cpu_access_flags", \
+	L"match_format", \
+	L"match_depth"
 
 wchar_t *TextureOverrideIniKeys[] = {
 	L"hash",
 	L"match_priority",
 	L"override_byte_stride",
+	L"iteration",
 	TEXTURE_OVERRIDE_FUZZY_MATCHES,
 	NULL
 };
@@ -115,16 +124,26 @@ static void parse_texture_override_common(const wchar_t *id, TextureOverride *ov
 {
 	override->priority = GetIniInt(id, L"match_priority", 0, &found);
 	override->override_byte_stride = GetIniInt(id, L"override_byte_stride", -1, NULL);
+	if (GetIniString(id, L"Iteration", 0, setting, MAX_PATH)) {
+		int id[3] = { 0, 0, 0 };
+		swscanf_s(setting, L"%d,%d,%d", id + 0, id + 1, id + 2);
+	}
 	// Not whitelisted, so parsed as a command, not a key:
 	GetIniInt(id, L"not_whitelisted", 0, NULL);
 }
 
 static void parse_texture_override_fuzzy_match(const wchar_t *section)
 {
-	fuzzy->Type = GetIniEnumClass(section, L"match_type", D3D11_RESOURCE_DIMENSION_UNKNOWN, NULL, ResourceDimensionNames);
+	fuzzy->Type = GetIniEnum(section, L"match_type", D3D11_RESOURCE_DIMENSION_UNKNOWN, &found, L"D3D11_RESOURCE_DIMENSION_", ResourceDimensions, ARRAYSIZE(ResourceDimensions), 1);
+	if (GetIniStringAndLog(section, L"match_cpu_access_flags", 0, setting, MAX_PATH)) {
+		if (parse_masked_flags_field(setting, &fuzzy->CPUAccessFlags.val, &fuzzy->CPUAccessFlags.mask, ResourceCPUAccessFlagNames))
+			fuzzy->CPUAccessFlags.op = FuzzyMatchOp::EQUAL;
+	}
 	if (GetIniStringAndLog(section, L"match_format", 0, setting, MAX_PATH)) {
 		fuzzy->Format.val = ParseFormatString(setting, true);
 	}
+	if (GetIniStringAndLog(section, L"match_depth", 0, setting, MAX_PATH))
+		parse_fuzzy_numeric_match_expression(setting, &fuzzy->Depth);
 }
 
 static void RegisterPresetKeyBindings()
@@ -132,6 +151,10 @@ static void RegisterPresetKeyBindings()
 	keys = GetIniStringMultipleKeys(id, L"Key");
 	back = GetIniStringMultipleKeys(id, L"Back");
 	type = GetIniEnumClass(id, L"type", KeyOverrideType::ACTIVATE, NULL, KeyOverrideTypeNames);
+	for (wstring key : back)
+		RegisterKeyBinding(L"Back", key.c_str(), cycle_back, 0, delay, release_delay);
+	for (wstring key : keys)
+		RegisterKeyBinding(L"Key", key.c_str(), preset, 0, delay, release_delay);
 }
 
 static void ParseCommandList(const wchar_t *id, CommandList *pre_command_list, CommandList *post_command_list)
@@ -147,8 +170,11 @@ static void ParseCommandList(const wchar_t *id, CommandList *pre_command_list, C
 
 void LoadConfigFile()
 {
-	G->log_level = GetIniEnumClass(L"Logging", L"log_level", LogVerbosity::INFO, NULL, LogVerbosityNames);
+	if (GetPrivateProfileString(L"Logging", L"log_level", L"", log_level, MAX_PATH, iniFile))
+		gLogVerbosity = lookup_enum_val(LogVerbosityNames, static_cast<const wchar_t*>(log_level), LogVerbosity::INVALID);
 	gLogDebug = GetIniBool(L"Logging", L"debug", false, NULL);
+	if (GetIniStringAndLog(L"Rendering", L"fix_ZRepair_DepthTextureHash", 0, setting, MAX_PATH))
+		swscanf_s(setting, L"%08lx", &hash);
 }
 
 static void InsertBuiltInIniSections()

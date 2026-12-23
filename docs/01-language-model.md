@@ -33,7 +33,7 @@ Line numbers are from `master` as of 2026-09-29 and will move. The extractor mus
 `xxmi-spec-extractor` reads `DirectX11/*.{cpp,h}` plus the root `util.h`. It strips comments (string-aware, so `L"//"` survives), then finds tables and functions by name:
 
 - **Section tables and key lists:** `{L"Name", bool}` arrays; `wchar_t *XIniKeys[]` whitelists, expanding same-file `#define` macros such as `TEXTURE_OVERRIDE_FUZZY_MATCHES`.
-- **Keys and their types:** `GetIni*(section, L"key", …)` call sites, typed by the getter (`GetIniInt` → `int`, `GetIniEnumClass(…, XNames)` → `enum:XNames`, a string passed straight to `ParseFormatString` → `enum:DXGIFormats`). Calls with a literal section name (`GetIniBool(L"Logging", …)`, `RegisterIniKeyBinding(L"Hunting", …)`) are collected from every file. Calls with a variable section are attributed through `SECTION_KEY_SOURCES` in `rust/crates/xxmi-spec-extractor/src/sections.rs`, the one hand-kept map from section to parser function. For command-list sections, only whitelisted keys count as keys; everything else is a command.
+- **Keys and their types:** `GetIni*(section, L"key", …)` call sites, typed by the getter (`GetIniInt` → `int`, `GetIniEnumClass(…, XNames)` → `enum:XNames`, a string by the parser it is handed to, see [Value types](#value-types)). Calls with a literal section name (`GetIniBool(L"Logging", …)`, `RegisterIniKeyBinding(L"Hunting", …)`) are collected from every file. Calls with a variable section are attributed through `SECTION_KEY_SOURCES` in `rust/crates/xxmi-spec-extractor/src/sections.rs`, the one hand-kept map from section to parser function. For command-list sections, only whitelisted keys count as keys; everything else is a command.
 - **Commands:** literal comparisons on the key, value or line (`!wcscmp(key, L"…")` is exact, `wcsncmp` / `.compare(0, n, …)` is a prefix match) in the dispatch functions, plus `ParseDrawCommandArgs(…, indirect, nargs, …)` for draw argument counts.
 - **Operators:** `operator_tokens[]`, plus precedence from the order of the `transform_operators_recursive(&tree, <group>, …, right_assoc, unary)` calls, and `DEFINE_OPERATOR(name, "pattern", …)` for each group member. Identifier patterns in `unary_operators` are the math functions.
 - **Enums:** every `EnumName_t<…> XNames[]` table, plus `DXGIFormats[]` from `util.h`.
@@ -43,6 +43,24 @@ A missing anchor makes extraction exit 3 and name what's missing, instead of sil
 `gimi: false` marks what the GIMI DLL lacks. Most Genshin players can't use the XXMI DLL (anti-cheat) and run the GIMI DLL, which is XXMI-Libs-Package at tag `v0.1.0` (vanilla GIMI DLL code). With `GIMI_DLL_SRC` set, the extractor runs the same lenient extraction over that checkout and flags every entry it lacks; the field is omitted when the entry is present, and absent entirely when no GIMI source is given. Entries only the `v0.1.0` tree has (removed since, such as the 3D Vision keys) are not added to the spec; the extractor lists them on stderr. Overlay-only (`manual`) entries are never stamped, so they count as present in the GIMI DLL. The extractor does not model the `resource_copy`, `filter` and `pool` command forms as commands, so they carry no flag. Core exposes the flag as `Meta::gimi` (default `true`).
 
 Known limits: keys the DLL builds at runtime (`blend[0]`…`mask[7]`, via `swprintf`) have `valueType: "unknown"`; overlays may supply a type. XXMI no longer reads any `[Stereo]` or `[ConvergenceMap]` keys (vanilla did), so those sections have none.
+
+### Value types
+
+A key's `valueType` is the DLL getter's type (`int`, `float`, `bool`, `hash`, `hex`, `bool-or-int`, `enum`, `key-binding`, `string`). A getter that returns a string says nothing about its content, so the extractor looks up the parser that takes the string next, in `VALUE_PARSERS` (`rust/crates/xxmi-spec-extractor/src/value_types.rs`):
+
+| Parser | `valueType` | Value |
+|---|---|---|
+| `ParseFormatString` | `enum:DXGIFormats` | A DXGI format name or number |
+| `parse_fuzzy_numeric_match_expression` | `int-expr` | An optional comparison operator, then a number or a resource field with an optional multiplier and divisor: `>= 4`, `res_width / 2` |
+| `parse_masked_flags_field` | `flags:<Table>` | Names with optional `+`/`-` signs (`+write -read`), or a hex value with an optional mask (`0x20 / 0x28`) |
+| `parse_enum_option_string` | `flags:<Table>` | Space-separated names |
+| `swscanf_s` | `int-list` for `%d,%d,…`, `hex` for `%08lx` | Comma-separated integers, or one hex number |
+| `lookup_enum_val` | `enum` | One name. The table is not given, because the caller decides what an unknown name means |
+| `RegisterKeyBinding` | `key-binding` | A key combination |
+
+`enum:<Table>` is one name of a table in `enums.json`, and XM105 reports any other value. `flags:<Table>` lists names of such a table and is never checked, since signs and masks are valid too; it is plain `flags` when the parser isn't given a `*Names` table. A string with no known parser stays `string`: paths, names, and values with a format of their own (`data`, `stencil_front`).
+
+Known limit: the grammar accepts neither a signed flag (`+write`) nor an unquoted integer list (`1,2,3`) as a setting value yet, so XM001 still reports those lines. The fix belongs in the fork.
 
 ### Output
 

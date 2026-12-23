@@ -9,7 +9,7 @@ use crate::workspace::{FileId, Workspace};
 
 use super::markdown::{badge, doc_comment, docs, origin_text, source};
 use super::target::{Symbol, Target, contains, target_at};
-use super::text::{enum_table, is_word};
+use super::text::{is_word, value_table};
 
 pub struct Hover {
     /// Markdown.
@@ -374,10 +374,11 @@ fn word_hover(
 
         let key_name = line.command.as_deref().unwrap_or("");
         let key = lookup.key(spec, key_name);
-        if let Some(table) = key.and_then(|k| enum_table(&k.value_type)) {
+        if let Some((kind, table)) = key.and_then(|k| value_table(&k.value_type)) {
             let name = key.map_or("", |k| k.name.as_str());
+            let amount = if kind == "flags" { "any" } else { "one" };
             return Some(Hover {
-                contents: format!("Value of `{name}`: one of `enum:{table}`"),
+                contents: format!("Value of `{name}`: {amount} of `{kind}:{table}`"),
                 range,
             });
         }

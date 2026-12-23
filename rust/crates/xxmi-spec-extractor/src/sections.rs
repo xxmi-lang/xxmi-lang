@@ -8,7 +8,8 @@ use crate::cpp::{
 };
 use crate::dll::Extraction;
 use crate::model::{SpecBuiltinSection, SpecDynamicKeys, SpecKey, SpecSection};
-use crate::text::{prefix_units, trim};
+use crate::text::trim;
+use crate::value_types::{is_names_table, parsed_type};
 
 const INI: &str = "IniHandler.cpp";
 
@@ -124,6 +125,7 @@ const fn getter(name: &'static str, value_type: &'static str) -> Getter {
 }
 
 /// Functions that read ini values, and the value type each implies.
+/// A `string` is refined by the parser it is handed to (`parsed_type`).
 const GETTERS: &[Getter] = &[
     getter("GetIniInt", "int"),
     getter("GetIniFloat", "float"),
@@ -151,28 +153,6 @@ struct KeyRead {
     /// The section argument as written: a literal (`L"Logging"`) or a variable.
     section: String,
     key: SpecKey,
-}
-
-fn is_names_table(arg: &str) -> bool {
-    arg.strip_suffix("Names")
-        .is_some_and(|stem| !stem.is_empty() && stem.bytes().all(crate::text::is_word_byte))
-}
-
-/// How far after a getter call a `ParseFormatString` still belongs to its value.
-const WINDOW_UNITS: usize = 400;
-
-/// A string handed straight to ParseFormatString is a DXGI format name (util.h DXGIFormats).
-fn feeds_format_parser(code: &str, call_index: usize) -> bool {
-    static NEXT_READ: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"(?-u:\b)GetIni(?-u:\w)*(?-u:\s)*\(").unwrap());
-    static FORMAT: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"(?-u:\b)ParseFormatString(?-u:\s)*\(").unwrap());
-    let after = prefix_units(&code[call_index..], WINDOW_UNITS);
-    let window = match NEXT_READ.find(&after[1..]) {
-        Some(next) => &after[..next.start() + 1],
-        None => after,
-    };
-    FORMAT.is_match(window)
 }
 
 fn key_type(getter: &Getter, args: &[&str]) -> String {
@@ -211,8 +191,10 @@ fn key_reads(code: &str, file: &str, symbol: &str) -> Vec<KeyRead> {
                 continue;
             };
             let mut value_type = key_type(getter, &call.args);
-            if value_type == "string" && feeds_format_parser(code, call.index) {
-                value_type = "enum:DXGIFormats".to_string();
+            if value_type == "string"
+                && let Some(parsed) = parsed_type(code, &call, &key)
+            {
+                value_type = parsed;
             }
             let mut spec = new_key(&key, value_type, format!("{file}:{symbol}"));
             if getter.repeatable {

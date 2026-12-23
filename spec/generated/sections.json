@@ -64,7 +64,7 @@
         },
         {
           "name": "iteration",
-          "valueType": "string",
+          "valueType": "int-list",
           "source": "IniHandler.cpp:parse_texture_override_common",
           "xxmi": false
         },
@@ -106,37 +106,37 @@
         },
         {
           "name": "match_bind_flags",
-          "valueType": "string",
+          "valueType": "flags:CustomResourceBindFlagNames",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_cpu_access_flags",
-          "valueType": "string",
+          "valueType": "flags:ResourceCPUAccessFlagNames",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_misc_flags",
-          "valueType": "string",
+          "valueType": "flags:ResourceMiscFlagNames",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_byte_width",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_stride",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_mips",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
@@ -148,73 +148,73 @@
         },
         {
           "name": "match_width",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_height",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_depth",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_array",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_msaa",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_msaa_quality",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_first_vertex",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_common",
           "xxmi": false
         },
         {
           "name": "match_first_index",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_common",
           "xxmi": false
         },
         {
           "name": "match_first_instance",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_common",
           "xxmi": false
         },
         {
           "name": "match_vertex_count",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_common",
           "xxmi": false
         },
         {
           "name": "match_index_count",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_common",
           "xxmi": false
         },
         {
           "name": "match_instance_count",
-          "valueType": "string",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_common",
           "xxmi": false
         }
@@ -370,7 +370,7 @@
         },
         {
           "name": "flags",
-          "valueType": "string",
+          "valueType": "flags:D3DCompileFlagNames",
           "source": "IniHandler.cpp:ParseCustomShaderSections",
           "xxmi": false
         },
@@ -1023,14 +1023,14 @@
         },
         {
           "name": "bind_flags",
-          "valueType": "string",
+          "valueType": "flags:CustomResourceBindFlagNames",
           "source": "IniHandler.cpp:ParseResourceSection",
           "xxmi": true,
           "gimi": false
         },
         {
           "name": "misc_flags",
-          "valueType": "string",
+          "valueType": "flags:ResourceMiscFlagNames",
           "source": "IniHandler.cpp:ParseResourceSection",
           "xxmi": true,
           "gimi": false
@@ -1155,13 +1155,13 @@
         },
         {
           "name": "bind_flags",
-          "valueType": "string",
+          "valueType": "flags:CustomResourceBindFlagNames",
           "source": "IniHandler.cpp:ParseResourceSection",
           "xxmi": false
         },
         {
           "name": "misc_flags",
-          "valueType": "string",
+          "valueType": "flags:ResourceMiscFlagNames",
           "source": "IniHandler.cpp:ParseResourceSection",
           "xxmi": false
         },
@@ -1226,14 +1226,14 @@
       "keys": [
         {
           "name": "Key",
-          "valueType": "string",
+          "valueType": "key-binding",
           "source": "IniHandler.cpp:RegisterPresetKeyBindings",
           "xxmi": false,
           "repeatable": true
         },
         {
           "name": "Back",
-          "valueType": "string",
+          "valueType": "key-binding",
           "source": "IniHandler.cpp:RegisterPresetKeyBindings",
           "xxmi": false,
           "repeatable": true
@@ -1519,7 +1519,7 @@
         },
         {
           "name": "marking_actions",
-          "valueType": "string",
+          "valueType": "flags:MarkingActionNames",
           "source": "Hunting.cpp:literal",
           "xxmi": false
         },
@@ -1725,7 +1725,7 @@
         },
         {
           "name": "analyse_options",
-          "valueType": "string",
+          "valueType": "flags:FrameAnalysisOptionNames",
           "source": "Hunting.cpp:literal",
           "xxmi": false
         },
@@ -1784,7 +1784,7 @@
       "keys": [
         {
           "name": "log_level",
-          "valueType": "string",
+          "valueType": "enum",
           "source": "IniHandler.cpp:literal",
           "xxmi": true,
           "gimi": false
@@ -1896,7 +1896,7 @@
         },
         {
           "name": "hook",
-          "valueType": "string",
+          "valueType": "flags:EnableHooksNames",
           "source": "IniHandler.cpp:literal",
           "xxmi": false
         },
@@ -2046,7 +2046,7 @@
         },
         {
           "name": "filter_refresh_rate",
-          "valueType": "string",
+          "valueType": "int-list",
           "source": "IniHandler.cpp:literal",
           "xxmi": false
         },
@@ -2168,7 +2168,7 @@
         },
         {
           "name": "cache_resource_data",
-          "valueType": "string",
+          "valueType": "flags:DataCacheBindFlagNames",
           "source": "IniHandler.cpp:literal",
           "xxmi": true,
           "gimi": false
@@ -2322,7 +2322,7 @@
         },
         {
           "name": "fix_ZRepair_DepthTextureHash",
-          "valueType": "string",
+          "valueType": "hex",
           "source": "IniHandler.cpp:literal",
           "xxmi": false
         },

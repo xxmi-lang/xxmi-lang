@@ -26,14 +26,32 @@
           "xxmi": true
         },
         {
+          "name": "iteration",
+          "valueType": "int-list",
+          "source": "IniHandler.cpp:parse_texture_override_common",
+          "xxmi": false
+        },
+        {
           "name": "match_type",
-          "valueType": "enum:ResourceDimensionNames",
+          "valueType": "enum",
+          "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
+          "xxmi": false
+        },
+        {
+          "name": "match_cpu_access_flags",
+          "valueType": "flags:ResourceCPUAccessFlagNames",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         },
         {
           "name": "match_format",
           "valueType": "enum:DXGIFormats",
+          "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
+          "xxmi": false
+        },
+        {
+          "name": "match_depth",
+          "valueType": "int-expr",
           "source": "IniHandler.cpp:parse_texture_override_fuzzy_match",
           "xxmi": false
         }
@@ -123,6 +141,12 @@
           "xxmi": true
         },
         {
+          "name": "bind_flags",
+          "valueType": "flags:CustomResourceBindFlagNames",
+          "source": "IniHandler.cpp:ParseResourceSection",
+          "xxmi": true
+        },
+        {
           "name": "data",
           "valueType": "string",
           "source": "IniHandler.cpp:ParseResourceInitialData",
@@ -178,6 +202,12 @@
           "xxmi": false
         },
         {
+          "name": "bind_flags",
+          "valueType": "flags:CustomResourceBindFlagNames",
+          "source": "IniHandler.cpp:ParseResourceSection",
+          "xxmi": false
+        },
+        {
           "name": "data",
           "valueType": "string",
           "source": "IniHandler.cpp:ParseResourceInitialData",
@@ -203,14 +233,14 @@
       "keys": [
         {
           "name": "Key",
-          "valueType": "string",
+          "valueType": "key-binding",
           "source": "IniHandler.cpp:RegisterPresetKeyBindings",
           "xxmi": false,
           "repeatable": true
         },
         {
           "name": "Back",
-          "valueType": "string",
+          "valueType": "key-binding",
           "source": "IniHandler.cpp:RegisterPresetKeyBindings",
           "xxmi": false,
           "repeatable": true
@@ -296,7 +326,7 @@
       "keys": [
         {
           "name": "log_level",
-          "valueType": "enum:LogVerbosityNames",
+          "valueType": "enum",
           "source": "IniHandler.cpp:literal",
           "xxmi": true
         },
@@ -366,6 +396,12 @@
           "name": "storage_directory",
           "valueType": "string",
           "source": "D3DCompiler/d3dcWrapper.cpp:literal",
+          "xxmi": false
+        },
+        {
+          "name": "fix_ZRepair_DepthTextureHash",
+          "valueType": "hex",
+          "source": "IniHandler.cpp:literal",
           "xxmi": false
         }
       ],

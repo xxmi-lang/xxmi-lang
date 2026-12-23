@@ -69,7 +69,8 @@ pub struct SpecSection {
 #[serde(rename_all = "camelCase")]
 pub struct SpecKey {
     pub name: String,
-    /// `enum:<EnumTableName>` for enum-valued keys, else a plain type name.
+    /// `enum:<EnumTableName>` for one name of a table, `flags:<EnumTableName>` for a list of them,
+    /// else a plain type name (docs/01-language-model.md lists them).
     pub value_type: String,
     /// The DLL reads every occurrence of the key.
     #[serde(default)]

@@ -252,8 +252,11 @@ fn extracts_keys_from_whitelists_getters_comparisons_and_literal_sections() {
             "hash:hash",
             "match_priority:int",
             "override_byte_stride:int",
-            "match_type:enum:ResourceDimensionNames",
+            "iteration:int-list",
+            "match_type:enum",
+            "match_cpu_access_flags:flags:ResourceCPUAccessFlagNames",
             "match_format:enum:DXGIFormats",
+            "match_depth:int-expr",
         ]
     );
 
@@ -266,6 +269,7 @@ fn extracts_keys_from_whitelists_getters_comparisons_and_literal_sections() {
             "format:enum:DXGIFormats",
             "color_space:enum:CustomColorSpaceNames",
             "width:int",
+            "bind_flags:flags:CustomResourceBindFlagNames",
             "data:string",
         ]
     );
@@ -279,10 +283,7 @@ fn extracts_keys_from_whitelists_getters_comparisons_and_literal_sections() {
         ]
     );
 
-    assert_eq!(
-        keys(&spec, "Logging"),
-        ["log_level:enum:LogVerbosityNames", "debug:bool"]
-    );
+    assert_eq!(keys(&spec, "Logging"), ["log_level:enum", "debug:bool"]);
 
     assert_eq!(
         keys(&spec, "Loader"),
@@ -295,7 +296,16 @@ fn extracts_keys_from_whitelists_getters_comparisons_and_literal_sections() {
         ]
     );
 
-    assert_eq!(keys(&spec, "Rendering"), ["storage_directory:string"]);
+    assert_eq!(
+        keys(&spec, "Rendering"),
+        [
+            "storage_directory:string",
+            "fix_ZRepair_DepthTextureHash:hex",
+        ]
+    );
+
+    let bindings = &keys(&spec, "Key")[..2];
+    assert_eq!(bindings, ["Key:key-binding", "Back:key-binding"]);
 }
 
 #[test]
@@ -572,6 +582,38 @@ fn real_dll_covers_every_section_prefix_and_operator_token_with_a_source() {
             "{token}"
         );
     }
+}
+
+#[test]
+fn real_dll_types_name_extracted_tables() {
+    let Some(spec) = real_spec() else { return };
+    let missing: Vec<&str> = spec
+        .body
+        .sections
+        .iter()
+        .flat_map(|s| &s.keys)
+        .filter_map(|k| k.value_type.rsplit_once(':').map(|(_, table)| table))
+        .filter(|table| !spec.body.enums.iter().any(|e| e.name == *table))
+        .collect();
+    assert!(missing.is_empty(), "{missing:?}");
+}
+
+#[test]
+fn real_dll_types_strings_by_their_parser() {
+    let Some(spec) = real_spec() else { return };
+    let texture_override = keys(&spec, "TextureOverride");
+    for key in [
+        "match_priority:int",
+        "match_depth:int-expr",
+        "match_mips:int-expr",
+        "match_cpu_access_flags:flags:ResourceCPUAccessFlagNames",
+        "iteration:int-list",
+    ] {
+        assert!(texture_override.iter().any(|k| k == key), "{key}");
+    }
+
+    assert!(keys(&spec, "Logging").contains(&"log_level:enum".to_string()));
+    assert!(keys(&spec, "Resource").contains(&"data:string".to_string()));
 }
 
 #[test]

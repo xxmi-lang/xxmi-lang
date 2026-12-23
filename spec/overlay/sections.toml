@@ -73,6 +73,18 @@ Match threshold from 0.0 to 1.0 (clamped; default 0.75). A slot matches when its
 distance is at most `(1 - confidence) * 64`, so 0.75 permits a distance of 16. Before DLL \
 1.3.2 this key was read in `[Resource]` sections."""
 
+[sections.CustomShader.keys.topology]
+valueType = "enum"
+note = """
+One name of the DLL's `PrimitiveTopologies` table except `UNDEFINED`, \
+with or without the `D3D11_PRIMITIVE_TOPOLOGY_` prefix (IniHandler.cpp:ParseTopology)."""
+
+[sections.CustomShader.keys.sampler]
+valueType = "enum"
+note = """
+`null`, `point_filter`, `linear_filter` or `anisotropic_filter` \
+(IniHandler.cpp:ParseSamplerState)."""
+
 [sections.TextureOverride.keys.hash]
 doc = """
 Hash of the resource this section matches, in hex (as shown by frame analysis and the \
