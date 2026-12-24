@@ -70,7 +70,7 @@ Messages quote the DLL's own warning text where one exists, so users can match l
 
 All of XM001, XM002, XM101–XM109 and XM201–XM208 are in `rust/crates/xxmi-core/src/rules/`, each with `fixtures/rules/<id>/{bad,good}` and an `expected.json`. Where the DLL source settled a question, the rule follows it:
 
-- **XM001:** leaves the lines that XM003, XM005, XM006, XM103, XM110 and XM111 name more precisely to those rules, so a line is never reported twice.
+- **XM001:** leaves the lines that XM003, XM005, XM006, XM103, XM110 and XM111 name more precisely to those rules, so a line is never reported twice. It also reports flags with no space between them in `…flags` settings (`+write-read`): they parse, but the DLL reads them as one invalid flag.
 - **XM003:** the DLL's `ParseIniPreamble` reads only `namespace` and `condition` (any case) before the first section and warns "Entry outside of section" for every other line, bare lines included. Flow keywords go to XM111.
 - **XM005 / XM006:** `ParseIniSectionLine` takes the name up to the first `]`, or the rest of the line when there is none, and ignores whatever follows. A `;` after the `]` is therefore harmless and not reported; other text is (warning), since it can hide a second header such as `[A][B]`.
 - **XM101:** the DLL warns "Unknown section type" and never reads the section (`ParseIniSectionLine`, `IniHandler.cpp`). The fix compares each known prefix with the name's leading characters, as the hint does.
@@ -133,7 +133,7 @@ One heading per implemented rule. The headings are the `docUrl` anchors that `xx
 
 ### XM001
 
-Default severity: error. Parse error (tree-sitter ERROR/MISSING node). Quick fix: no.
+Default severity: error. Parse error (tree-sitter ERROR/MISSING node), or flags with no space between them. Quick fix: no.
 
 ### XM002
 

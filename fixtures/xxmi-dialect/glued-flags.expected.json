@@ -1,0 +1,86 @@
+[
+  {
+    "id": "XM001",
+    "message": "Invalid flag `write-read`: the DLL separates flags only at spaces",
+    "range": {
+      "start": {
+        "line": 3,
+        "character": 25
+      },
+      "end": {
+        "line": 3,
+        "character": 35
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Invalid flag `write+read`: the DLL separates flags only at spaces",
+    "range": {
+      "start": {
+        "line": 6,
+        "character": 25
+      },
+      "end": {
+        "line": 6,
+        "character": 35
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Invalid flag `+write-read`: the DLL separates flags only at spaces",
+    "range": {
+      "start": {
+        "line": 9,
+        "character": 25
+      },
+      "end": {
+        "line": 9,
+        "character": 36
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Invalid flag `-readwrite`: the DLL separates flags only at spaces",
+    "range": {
+      "start": {
+        "line": 12,
+        "character": 25
+      },
+      "end": {
+        "line": 12,
+        "character": 35
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Invalid flag `+readonly`: the DLL separates flags only at spaces",
+    "range": {
+      "start": {
+        "line": 15,
+        "character": 25
+      },
+      "end": {
+        "line": 15,
+        "character": 34
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Invalid flag `+tiled-guarded`: the DLL separates flags only at spaces",
+    "range": {
+      "start": {
+        "line": 18,
+        "character": 26
+      },
+      "end": {
+        "line": 18,
+        "character": 40
+      }
+    }
+  }
+]
