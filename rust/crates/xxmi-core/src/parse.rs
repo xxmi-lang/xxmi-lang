@@ -3,6 +3,7 @@
 use tree_sitter::{Node, Parser, Tree};
 
 use crate::scan::Span;
+use crate::tree_walk::walk;
 
 /// First non-blank line of a snippet is quoted up to this many UTF-16 code units.
 const SNIPPET_LENGTH: usize = 60;
@@ -28,16 +29,23 @@ pub struct SyntaxIssue {
 pub fn collect_syntax_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
     let mut issues = Vec::new();
     let root = tree.root_node();
-    if root.has_error() {
-        visit(root, source, &mut issues);
-    }
+    walk(root, |node, ancestors| {
+        if !node.has_error() && !node.is_missing() {
+            return false;
+        }
+
+        let found = issue_at(node, ancestors.last(), source);
+        let goes_on = found.is_none();
+        issues.extend(found);
+        goes_on
+    });
     issues
 }
 
-fn visit(node: Node, source: &str, issues: &mut Vec<SyntaxIssue>) {
+/// The issue that the node itself is, if it is one.
+fn issue_at(node: Node, parent: Option<&Node>, source: &str) -> Option<SyntaxIssue> {
     if node.is_missing() {
-        issues.push(issue(node, format!("Missing {}", describe_missing(node))));
-        return;
+        return Some(issue(node, format!("Missing {}", describe_missing(node))));
     }
     if node.is_error() {
         let text = node.utf8_text(source.as_bytes()).unwrap_or_default();
@@ -47,23 +55,14 @@ fn visit(node: Node, source: &str, issues: &mut Vec<SyntaxIssue>) {
         );
         // The grammar's error token takes the line break, but the next line is not part of the error.
         found.span.end = found.span.start + text.trim_end_matches(['\r', '\n']).len();
-        issues.push(found);
-        return;
-    }
-
-    let mut cursor = node.walk();
-    for child in node.children(&mut cursor) {
-        if child.has_error() || child.is_missing() {
-            visit(child, source, issues);
-        }
+        return Some(found);
     }
 
     // The tree hides the missing token of an operand that isn't there (`$a = ()`).
     // Between the parentheses of a call it can be right (`ResourceA->size()`): XM108 checks that.
-    let is_argument = node.parent().is_some_and(|p| p.kind() == "arguments");
-    if node.child_count() == 0 && !is_argument {
-        issues.push(issue(node, "Missing value".to_string()));
-    }
+    let is_argument = parent.is_some_and(|p| p.kind() == "arguments");
+    let is_hidden = node.child_count() == 0 && !is_argument;
+    is_hidden.then(|| issue(node, "Missing value".to_string()))
 }
 
 fn issue(node: Node, message: String) -> SyntaxIssue {

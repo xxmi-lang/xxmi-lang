@@ -1,6 +1,7 @@
 //! The typed model of an ini file and the lowering that builds it.
 
 mod collect;
+mod hidden_lines;
 mod lower;
 pub mod mesh;
 mod types;

@@ -457,8 +457,8 @@ fn check_golden_dir(name: &str) -> usize {
     checked
 }
 
-/// fixtures/arguments: every line is followed by a `;~ severity id: message` for each error
-/// and warning on it, so a line without one has to be clean.
+/// fixtures/arguments: below each line stands a `;~ severity id: message` for every finding on it,
+/// apart from infos, so a line without one has to be clean.
 #[test]
 fn argument_fixtures_match_their_annotations() {
     let dir = fixtures().join("arguments");

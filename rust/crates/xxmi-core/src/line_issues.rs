@@ -9,6 +9,31 @@ use tree_sitter::{Node, Parser, Tree};
 
 use crate::parse::{SyntaxIssue, collect_syntax_issues, new_parser, quote_snippet};
 use crate::scan::Span;
+use crate::tree_walk::walk;
+
+/// What the lines of a chunk say on their own.
+pub struct LineReading {
+    /// The issues of the lines that can't be read, in document order.
+    pub issues: Vec<SyntaxIssue>,
+    /// The lines that can be read, but that an error near them hides in the chunk's tree.
+    pub hidden: Vec<HiddenLine>,
+}
+
+/// A line without an issue, with a tree of its own.
+pub struct HiddenLine {
+    /// The row and offset in the chunk of the line's code.
+    pub row: usize,
+    pub start: usize,
+    pub parsed: ParsedCode,
+}
+
+/// Code that is parsed with other text around it.
+pub struct ParsedCode {
+    pub text: String,
+    /// Where the code is in `text`.
+    pub code: Span,
+    pub tree: Tree,
+}
 
 /// A line's row and code in a chunk, without blanks around the code.
 struct CodeLine<'a> {
@@ -17,11 +42,15 @@ struct CodeLine<'a> {
     code: &'a str,
 }
 
-/// The issues of the lines that can't be read on their own, in document order.
-pub fn line_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
+/// Reads the lines of a chunk one by one if its tree has an error or can run two of them together.
+pub fn read_lines(tree: &Tree, source: &str) -> LineReading {
     let tree_issues = collect_syntax_issues(tree, source);
-    if tree_issues.is_empty() {
-        return tree_issues;
+    let mut hidden = Vec::new();
+    if tree_issues.is_empty() && !has_empty_value(source) {
+        return LineReading {
+            issues: tree_issues,
+            hidden,
+        };
     }
 
     let read_whole = whole_statements(tree, source);
@@ -38,15 +67,25 @@ pub fn line_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
 
         let (open, close) = block_around(line.code);
         let before = format!("{header}{open}");
-        let own = issues_between(&mut parser, &before, line.code, close);
+        let parsed = parse_between(&mut parser, &before, line.code, close);
+        let own = parsed.issues();
         let is_faulty = !own.is_empty();
 
         if line.code.starts_with('[') {
             // No line can be read below a header that the grammar doesn't know.
             if is_faulty {
-                return tree_issues;
+                return LineReading {
+                    issues: tree_issues,
+                    hidden: Vec::new(),
+                };
             }
             header = format!("{}\n", line.code);
+        } else if !is_faulty {
+            hidden.push(HiddenLine {
+                row: line.row,
+                start: line.start,
+                parsed,
+            });
         }
 
         if is_faulty {
@@ -57,7 +96,15 @@ pub fn line_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
         }
         follows_faulty = is_faulty;
     }
-    found
+    LineReading {
+        issues: found,
+        hidden,
+    }
+}
+
+/// Whether a line ends at its `=`: the grammar can take the next line for the value.
+fn has_empty_value(source: &str) -> bool {
+    code_lines(source).any(|line| line.code.ends_with('='))
 }
 
 /// Whether the grammar reads the line `code` below the header of its section.
@@ -73,34 +120,50 @@ pub fn issues_between(
     code: &str,
     after: &str,
 ) -> Vec<SyntaxIssue> {
+    parse_between(parser, before, code, after).issues()
+}
+
+fn parse_between(parser: &mut Parser, before: &str, code: &str, after: &str) -> ParsedCode {
     let text = format!("{before}{code}{after}");
     let tree = parser
         .parse(&text, None)
         .expect("the parser has a language and no timeout");
 
-    let (start, end) = (before.len(), before.len() + code.len());
-    let mut issues = collect_syntax_issues(&tree, &text);
-    issues.retain(|issue| issue.span.end > start || issue.span.start >= start);
+    let code = Span {
+        start: before.len(),
+        end: before.len() + code.len(),
+    };
+    ParsedCode { text, code, tree }
+}
 
-    if issues
-        .iter()
-        .any(|issue| issue.span.start < start || issue.span.end > end)
-    {
-        return vec![SyntaxIssue {
-            span: Span {
-                start: 0,
-                end: code.len(),
-            },
-            row: 0,
-            message: format!("Syntax error: unexpected {}", quote_snippet(code)),
-        }];
-    }
+impl ParsedCode {
+    /// The issues of the code; offsets are local to it.
+    fn issues(&self) -> Vec<SyntaxIssue> {
+        let Span { start, end } = self.code;
+        let mut issues = collect_syntax_issues(&self.tree, &self.text);
+        issues.retain(|issue| issue.span.end > start || issue.span.start >= start);
 
-    for issue in &mut issues {
-        issue.span.start -= start;
-        issue.span.end -= start;
+        if issues
+            .iter()
+            .any(|issue| issue.span.start < start || issue.span.end > end)
+        {
+            let code = self.code.slice(&self.text);
+            return vec![SyntaxIssue {
+                span: Span {
+                    start: 0,
+                    end: code.len(),
+                },
+                row: 0,
+                message: format!("Syntax error: unexpected {}", quote_snippet(code)),
+            }];
+        }
+
+        for issue in &mut issues {
+            issue.span.start -= start;
+            issue.span.end -= start;
+        }
+        issues
     }
-    issues
 }
 
 impl CodeLine<'_> {
@@ -135,37 +198,31 @@ fn whole_statements(tree: &Tree, source: &str) -> HashSet<(usize, usize)> {
     }
 
     let mut found = HashSet::new();
-    visit_statements(root, &mut found);
+    walk(root, |node, _| {
+        let is_one_line = node.start_position().row == node.end_position().row;
+        if !is_one_line {
+            let condition = node.child_by_field_name("condition");
+            found.extend(condition.and_then(|condition| condition_line(node, condition)));
+        } else if is_statement(node.kind()) && !node.has_error() {
+            found.insert((node.start_byte(), node.end_byte()));
+        }
+        !is_one_line
+    });
     found
 }
 
-fn has_stray_header(node: Node, source: &str) -> bool {
-    if node.kind().ends_with("_section") {
-        let before = source[..node.start_byte()].rsplit('\n').next();
-        return before.is_some_and(|before| !before.trim().is_empty());
-    }
-
-    let mut cursor = node.walk();
-    node.children(&mut cursor)
-        .any(|child| has_stray_header(child, source))
-}
-
-fn visit_statements(node: Node, found: &mut HashSet<(usize, usize)>) {
-    let is_one_line = node.start_position().row == node.end_position().row;
-    if is_one_line {
-        if is_statement(node.kind()) && !node.has_error() {
-            found.insert((node.start_byte(), node.end_byte()));
+fn has_stray_header(root: Node, source: &str) -> bool {
+    let mut is_found = false;
+    walk(root, |node, _| {
+        if node.kind().ends_with("_section") {
+            let before = source[..node.start_byte()].rsplit('\n').next();
+            is_found |= before.is_some_and(|before| !before.trim().is_empty());
+            return false;
         }
-        return;
-    }
-
-    if let Some(condition) = node.child_by_field_name("condition") {
-        found.extend(condition_line(node, condition));
-    }
-    let mut cursor = node.walk();
-    for child in node.children(&mut cursor) {
-        visit_statements(child, found);
-    }
+        // The grammar finds a section below other text only next to an error.
+        !is_found && node.has_error()
+    });
+    is_found
 }
 
 /// The `if` or `elif` line that starts a branch, without the block below it.
@@ -237,7 +294,8 @@ mod tests {
 
     fn found(source: &str) -> Vec<(usize, String)> {
         let tree = new_parser().parse(source, None).expect("parses");
-        line_issues(&tree, source)
+        read_lines(&tree, source)
+            .issues
             .into_iter()
             .map(|issue| (issue.row, issue.span.slice(source).to_string()))
             .collect()

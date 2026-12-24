@@ -1,7 +1,6 @@
 //! An empty `()` in an expression.
 //!
-//! `transform_operators_visit` read past the end of an expression without tokens
-//! until XXMI commit c4e3a449.
+//! Until XXMI commit c4e3a449, `transform_operators_visit` read past the end of an empty expression.
 
 /// The versions that crash on an empty expression.
 pub(super) const CRASHING_VERSIONS: &str = "3DMigoto and XXMI before 1.1.0";
@@ -15,7 +14,8 @@ pub(super) fn is_the_issue(code: &str, mut is_valid: impl FnMut(&str) -> bool) -
     filled(code).is_some_and(|filled| is_valid(&filled))
 }
 
-/// `code` with a `0` in each empty group; `None` if it has no such group.
+/// `code` with a `0` in each empty group; `None` if it has no such group,
+/// or if a group follows another without an operator, which no value can mend.
 /// The parentheses of a call such as `ResourceA->size()` are no group.
 fn filled(code: &str) -> Option<String> {
     let mut found = String::new();
@@ -27,6 +27,9 @@ fn filled(code: &str) -> Option<String> {
         let inside = &group[1..];
         let is_call = before.ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_');
         let is_empty = inside.trim_start_matches([' ', '\t']).starts_with(')');
+        if before.trim_end_matches([' ', '\t']).ends_with(')') {
+            return None;
+        }
 
         found.push_str(before);
         found.push('(');
@@ -50,5 +53,6 @@ mod tests {
         assert_eq!(filled("1 + ( )"), Some("1 + (0 )".to_string()));
         assert_eq!(filled("(()) + sin(1)"), Some("((0)) + sin(1)".to_string()));
         assert_eq!(filled("ResourceA->size()"), None);
+        assert_eq!(filled("() ()"), None);
     }
 }
