@@ -15,43 +15,99 @@
   },
   {
     "id": "XM001",
-    "message": "Syntax error: unexpected `,`",
+    "message": "Syntax error: unexpected `iteration = 1,,2`",
     "range": {
       "start": {
         "line": 6,
-        "character": 13
+        "character": 0
       },
       "end": {
         "line": 6,
+        "character": 16
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `iteration = 1,2,,3`",
+    "range": {
+      "start": {
+        "line": 10,
+        "character": 0
+      },
+      "end": {
+        "line": 10,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `iteration = ,1`",
+    "range": {
+      "start": {
+        "line": 14,
+        "character": 0
+      },
+      "end": {
+        "line": 14,
         "character": 14
       }
     }
   },
   {
     "id": "XM001",
-    "message": "Missing numeric_constant",
+    "message": "Syntax error: unexpected `iteration = 1 ,2`",
     "range": {
       "start": {
-        "line": 10,
-        "character": 16
+        "line": 18,
+        "character": 0
       },
       "end": {
-        "line": 10,
+        "line": 18,
         "character": 16
       }
     }
   },
   {
     "id": "XM001",
-    "message": "Missing numeric_constant",
+    "message": "Syntax error: unexpected `iteration = 1,2.5`",
     "range": {
       "start": {
-        "line": 14,
-        "character": 12
+        "line": 22,
+        "character": 0
       },
       "end": {
-        "line": 14,
-        "character": 12
+        "line": 22,
+        "character": 17
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `iteration = 1,0x10`",
+    "range": {
+      "start": {
+        "line": 26,
+        "character": 0
+      },
+      "end": {
+        "line": 26,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `match_priority = 1,2`",
+    "range": {
+      "start": {
+        "line": 30,
+        "character": 0
+      },
+      "end": {
+        "line": 30,
+        "character": 20
       }
     }
   }

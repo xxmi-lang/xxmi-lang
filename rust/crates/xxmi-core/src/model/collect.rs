@@ -3,7 +3,7 @@
 use tree_sitter::Node;
 
 use crate::document::Chunk;
-use crate::parse::{SyntaxIssue, collect_flag_issues, collect_syntax_issues};
+use crate::parse::{SyntaxIssue, collect_syntax_issues};
 use crate::scan::Span;
 
 use super::types::{Access, Reference, Scope, SymbolKind, Usage, UsageKind, VariableDeclaration};
@@ -76,9 +76,6 @@ impl Walker<'_> {
         }
         self.record_statement(node);
         self.record_usage(node);
-        self.analysis
-            .issues
-            .extend(collect_flag_issues(node, self.source));
 
         if DECLARATIONS.contains(&node.kind()) {
             self.visit_declaration(node);

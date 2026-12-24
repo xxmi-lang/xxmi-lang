@@ -411,16 +411,17 @@ fn xxmi_1_3_1_fixtures_match_the_golden_output() {
 /// fixtures/xxmi-dialect: hex and binary literals (and the forms that stay errors),
 /// multi-term pool indexes, `dump` options on either side of the target,
 /// match expressions, flags (signed, glued and spaced), masks and comma lists as key values,
-/// and one-character namespaces, so a parser that lacks them fails here.
+/// file names without a usual extension, and one-character namespaces,
+/// so a parser that lacks them fails here.
 #[test]
 fn xxmi_dialect_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-dialect"),
-        13,
+        15,
         "binary-literals, hex-literals, index-expressions, numeric-literals-rejected, \
          dump-options, dump-unknown-option, option-values, setting-lists, \
          setting-lists-rejected, one-character-namespace, glued-flags, \
-         signed-flags-rejected and spaced-flags"
+         signed-flags-rejected, spaced-flags, file-names and file-names-rejected"
     );
 }
 

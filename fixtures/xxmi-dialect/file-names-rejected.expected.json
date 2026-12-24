@@ -1,0 +1,100 @@
+[
+  {
+    "id": "XM205",
+    "message": "[ResourceQuestion] is never referenced",
+    "range": {
+      "start": {
+        "line": 1,
+        "character": 1
+      },
+      "end": {
+        "line": 1,
+        "character": 17
+      }
+    }
+  },
+  {
+    "id": "XM208",
+    "message": "File not found: body?shared",
+    "range": {
+      "start": {
+        "line": 2,
+        "character": 11
+      },
+      "end": {
+        "line": 2,
+        "character": 22
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `?`",
+    "range": {
+      "start": {
+        "line": 2,
+        "character": 15
+      },
+      "end": {
+        "line": 2,
+        "character": 16
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[ResourcePipe] is never referenced",
+    "range": {
+      "start": {
+        "line": 4,
+        "character": 1
+      },
+      "end": {
+        "line": 4,
+        "character": 13
+      }
+    }
+  },
+  {
+    "id": "XM208",
+    "message": "File not found: body|shared",
+    "range": {
+      "start": {
+        "line": 5,
+        "character": 11
+      },
+      "end": {
+        "line": 5,
+        "character": 22
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `|`",
+    "range": {
+      "start": {
+        "line": 5,
+        "character": 15
+      },
+      "end": {
+        "line": 5,
+        "character": 16
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `body-shared`",
+    "range": {
+      "start": {
+        "line": 9,
+        "character": 17
+      },
+      "end": {
+        "line": 9,
+        "character": 28
+      }
+    }
+  }
+]
