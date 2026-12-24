@@ -3,7 +3,9 @@
 //! The parser's error at a line can run on over the lines after it, or show up only on the next one.
 //! The DLL reads each line on its own, so a chunk with an error is parsed again line by line.
 
-use tree_sitter::{Parser, Tree};
+use std::collections::HashSet;
+
+use tree_sitter::{Node, Parser, Tree};
 
 use crate::parse::{SyntaxIssue, collect_syntax_issues, new_parser, quote_snippet};
 use crate::scan::Span;
@@ -22,12 +24,18 @@ pub fn line_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
         return tree_issues;
     }
 
+    let read_whole = whole_statements(tree, source);
     let mut parser = new_parser();
     let mut header = String::new();
     let mut found = Vec::new();
     let mut follows_faulty = false;
 
     for line in code_lines(source) {
+        if read_whole.contains(&line.span()) {
+            follows_faulty = false;
+            continue;
+        }
+
         let (open, close) = block_around(line.code);
         let before = format!("{header}{open}");
         let own = issues_between(&mut parser, &before, line.code, close);
@@ -90,6 +98,10 @@ pub fn issues_between(
 }
 
 impl CodeLine<'_> {
+    fn span(&self) -> (usize, usize) {
+        (self.start, self.start + self.code.len())
+    }
+
     /// Moves issues that are local to the code to their place in the chunk.
     fn place(&self, issues: Vec<SyntaxIssue>) -> Vec<SyntaxIssue> {
         issues
@@ -104,6 +116,66 @@ impl CodeLine<'_> {
             })
             .collect()
     }
+}
+
+/// Where the tree has a statement, or a line of an `if` block, that is on one line and has no error.
+/// A line that is all of it needs no parse of its own.
+fn whole_statements(tree: &Tree, source: &str) -> HashSet<(usize, usize)> {
+    let root = tree.root_node();
+    // The tree can find a header in the middle of a faulty line,
+    // and then it reads the lines below as a section that isn't there.
+    if has_stray_header(root, source) {
+        return HashSet::new();
+    }
+
+    let mut found = HashSet::new();
+    visit_statements(root, &mut found);
+    found
+}
+
+fn has_stray_header(node: Node, source: &str) -> bool {
+    if node.kind().ends_with("_section") {
+        let before = source[..node.start_byte()].rsplit('\n').next();
+        return before.is_some_and(|before| !before.trim().is_empty());
+    }
+
+    let mut cursor = node.walk();
+    node.children(&mut cursor)
+        .any(|child| has_stray_header(child, source))
+}
+
+fn visit_statements(node: Node, found: &mut HashSet<(usize, usize)>) {
+    let is_one_line = node.start_position().row == node.end_position().row;
+    if is_one_line {
+        if is_statement(node.kind()) && !node.has_error() {
+            found.insert((node.start_byte(), node.end_byte()));
+        }
+        return;
+    }
+
+    if let Some(condition) = node.child_by_field_name("condition") {
+        found.extend(condition_line(node, condition));
+    }
+    let mut cursor = node.walk();
+    for child in node.children(&mut cursor) {
+        visit_statements(child, found);
+    }
+}
+
+/// The `if` or `elif` line that starts a branch, without the block below it.
+fn condition_line(branch: Node, condition: Node) -> Option<(usize, usize)> {
+    let is_one_line = branch.start_position().row == condition.end_position().row;
+    let mut cursor = branch.walk();
+    let mut parts = branch
+        .children(&mut cursor)
+        .take_while(|part| part.start_byte() <= condition.start_byte());
+
+    let is_whole = is_one_line && parts.all(|part| !part.has_error());
+    is_whole.then(|| (branch.start_byte(), condition.end_byte()))
+}
+
+fn is_statement(kind: &str) -> bool {
+    kind.ends_with("_statement") || kind.ends_with("_instruction") || kind == "endif"
 }
 
 /// The chunk's lines without the blank ones and comments.
@@ -179,6 +251,15 @@ mod tests {
             found("[CommandListA]\nif $a\n$a = 2 +\nelse\n$a = (1\n"),
             [(2, "$a = 2 +".to_string()), (4, "$a = (1".to_string())]
         );
+    }
+
+    #[test]
+    fn a_header_after_other_text_starts_no_section() {
+        let faulty: Vec<usize> = found("x [CommandListA]\nstore = $a, ResourceA, 0\n$a = 1\n")
+            .iter()
+            .map(|(row, _)| *row)
+            .collect();
+        assert_eq!(faulty, [0, 1, 2]);
     }
 
     #[test]
