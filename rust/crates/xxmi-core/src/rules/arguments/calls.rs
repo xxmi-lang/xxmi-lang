@@ -74,7 +74,7 @@ fn first_beyond_limit<'a, 'b>(calls: &'b [Call<'a>]) -> Option<&'b Call<'a>> {
 
 fn too_deep(call: &Call) -> Finding {
     let message = format!(
-        "More than {MAX_NESTED_CALLS} calls are nested here: the arguments of the calls on this line aren't checked"
+        "More than {MAX_NESTED_CALLS} calls are nested here: the functions, members and pool indexes on this line aren't checked"
     );
     Finding {
         severity: Some(Severity::Warning),
