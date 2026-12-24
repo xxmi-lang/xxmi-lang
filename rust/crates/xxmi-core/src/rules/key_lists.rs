@@ -58,12 +58,12 @@ pub(super) fn rejected_lists<'a>(
     }
 
     let text = context.text;
-    let is_cycle = section.kind == Some(SymbolKind::Key) && is_cycle(section, text);
+    let is_cycle = is_cycle_key(section, text);
     section
         .lines
         .iter()
         .filter(|line| is_listable(line))
-        .filter(|line| !is_comma_name(context, section, line))
+        .filter(|line| is_cycle || !is_comma_name(context, line))
         .filter_map(|line| {
             let list = list_span(line, text)?;
             let (span, message) = if is_cycle {
@@ -90,15 +90,19 @@ pub(super) fn comma_names<'a>(
     context: &RuleContext,
     section: &'a SectionModel,
 ) -> Vec<&'a LineModel> {
+    if !is_key(section) || is_cycle_key(section, context.text) {
+        return Vec::new();
+    }
+
     let lines = section.lines.iter();
-    lines
-        .filter(|line| is_comma_name(context, section, line))
-        .collect()
+    lines.filter(|line| is_comma_name(context, line)).collect()
 }
 
 /// `ParseRunExplicitCommandList` looks up the whole value; only a cycle splits it first.
-fn is_comma_name(context: &RuleContext, section: &SectionModel, line: &LineModel) -> bool {
-    let Some(name) = unsplit_run(section, line, context.text) else {
+/// The section has to be a key that is no cycle:
+/// to find that out reads every line, so the callers do it once.
+fn is_comma_name(context: &RuleContext, line: &LineModel) -> bool {
+    let Some(name) = comma_run(line, context.text) else {
         return false;
     };
     let is_section = |kind| {
@@ -120,30 +124,32 @@ pub(super) fn is_name_part(context: &RuleContext, reference: &Reference) -> bool
         return false;
     }
 
-    section.lines.iter().any(|line| {
-        unsplit_run(section, line, context.text).is_some_and(|name| {
-            name.start <= reference.span.start && reference.span.end <= name.end
-        })
-    })
+    let start = reference.span.start;
+    let after = section
+        .lines
+        .partition_point(|line| line.scanned.content.start <= start);
+    let Some(line) = section.lines[..after].last() else {
+        return false;
+    };
+    comma_run(line, context.text)
+        .is_some_and(|name| name.start <= start && reference.span.end <= name.end)
+        && !is_cycle_key(section, context.text)
 }
 
-/// The value of a `run` with a comma that the DLL doesn't split at.
-fn unsplit_run(section: &SectionModel, line: &LineModel, text: &str) -> Option<Span> {
-    if !is_key(section) || !has_command(line, &["run"]) {
+/// The value of a `run` with a comma in it.
+fn comma_run(line: &LineModel, text: &str) -> Option<Span> {
+    if !has_command(line, &["run"]) {
         return None;
     }
 
     let name = list_span(line, text)?;
     list_comma(name, text)?;
-    let is_split = section.kind == Some(SymbolKind::Key) && is_cycle(section, text);
-    (!is_split).then_some(name)
+    Some(name)
 }
 
 /// Whether the DLL reads this line's value as a list of enum names, not as one name.
 pub(super) fn is_enum_list(section: &SectionModel, line: &LineModel, text: &str) -> bool {
-    section.kind == Some(SymbolKind::Key)
-        && has_command(line, &ENUM_LISTS)
-        && is_cycle(section, text)
+    has_command(line, &ENUM_LISTS) && is_cycle_key(section, text)
 }
 
 /// The list's items as `KeyOverrideCycleParam::next` splits them; it skips spaces, not tabs.
@@ -162,7 +168,11 @@ pub(super) fn items(value: Span, text: &str) -> impl Iterator<Item = Span> {
 }
 
 /// The DLL drops a key with no value and keeps the first of the others.
-fn is_cycle(section: &SectionModel, text: &str) -> bool {
+fn is_cycle_key(section: &SectionModel, text: &str) -> bool {
+    if section.kind != Some(SymbolKind::Key) {
+        return false;
+    }
+
     section
         .lines
         .iter()
