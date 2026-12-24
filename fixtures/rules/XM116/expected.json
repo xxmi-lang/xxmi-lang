@@ -1,0 +1,350 @@
+[
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_bind_flags flag \"+write\": it belongs to match_cpu_access_flags.",
+    "range": {
+      "start": {
+        "line": 1,
+        "character": 19
+      },
+      "end": {
+        "line": 1,
+        "character": 25
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_cpu_access_flags flag \"+shared\": it belongs to match_misc_flags.",
+    "range": {
+      "start": {
+        "line": 2,
+        "character": 25
+      },
+      "end": {
+        "line": 2,
+        "character": 32
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_misc_flags flag \"write\": it belongs to match_cpu_access_flags.",
+    "range": {
+      "start": {
+        "line": 3,
+        "character": 19
+      },
+      "end": {
+        "line": 3,
+        "character": 24
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_bind_flags flag \"-rendertarget\". Did you mean `render_target`?",
+    "range": {
+      "start": {
+        "line": 6,
+        "character": 19
+      },
+      "end": {
+        "line": 6,
+        "character": 32
+      }
+    },
+    "fix": {
+      "title": "Change to `-render_target`",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 6,
+              "character": 19
+            },
+            "end": {
+              "line": 6,
+              "character": 32
+            }
+          },
+          "newText": "-render_target"
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_cpu_access_flags flag \"readwrite\".",
+    "range": {
+      "start": {
+        "line": 7,
+        "character": 25
+      },
+      "end": {
+        "line": 7,
+        "character": 34
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_misc_flags value \"32\": a number must be written as `0x20`, or as `0x20 / 0x28` with a mask.",
+    "range": {
+      "start": {
+        "line": 8,
+        "character": 19
+      },
+      "end": {
+        "line": 8,
+        "character": 21
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Flag \"Write\" is given twice: the DLL rejects a repeated flag.",
+    "range": {
+      "start": {
+        "line": 11,
+        "character": 32
+      },
+      "end": {
+        "line": 11,
+        "character": 38
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Flags must be separated by a space: the DLL reads \"vertex_buffer+index_buffer\" as one flag.",
+    "range": {
+      "start": {
+        "line": 14,
+        "character": 19
+      },
+      "end": {
+        "line": 14,
+        "character": 45
+      }
+    },
+    "fix": {
+      "title": "Change to `vertex_buffer +index_buffer`",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 14,
+              "character": 19
+            },
+            "end": {
+              "line": 14,
+              "character": 45
+            }
+          },
+          "newText": "vertex_buffer +index_buffer"
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Flags must be separated by a space: the DLL reads \"write-read\" as one flag.",
+    "range": {
+      "start": {
+        "line": 15,
+        "character": 25
+      },
+      "end": {
+        "line": 15,
+        "character": 35
+      }
+    },
+    "fix": {
+      "title": "Change to `write -read`",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 15,
+              "character": 25
+            },
+            "end": {
+              "line": 15,
+              "character": 35
+            }
+          },
+          "newText": "write -read"
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Flags must be separated by a space: the DLL reads \"+tiled-guarded\" as one flag.",
+    "range": {
+      "start": {
+        "line": 16,
+        "character": 26
+      },
+      "end": {
+        "line": 16,
+        "character": 40
+      }
+    },
+    "fix": {
+      "title": "Change to `+tiled -guarded`",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 16,
+              "character": 26
+            },
+            "end": {
+              "line": 16,
+              "character": 40
+            }
+          },
+          "newText": "+tiled -guarded"
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Flags must be separated by one space: the DLL rejects a tab or a second space.",
+    "range": {
+      "start": {
+        "line": 19,
+        "character": 32
+      },
+      "end": {
+        "line": 19,
+        "character": 34
+      }
+    },
+    "fix": {
+      "title": "Replace with one space",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 32
+            },
+            "end": {
+              "line": 19,
+              "character": 34
+            }
+          },
+          "newText": " "
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Flags must be separated by one space: the DLL rejects a tab or a second space.",
+    "range": {
+      "start": {
+        "line": 20,
+        "character": 31
+      },
+      "end": {
+        "line": 20,
+        "character": 32
+      }
+    },
+    "fix": {
+      "title": "Replace with one space",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 20,
+              "character": 31
+            },
+            "end": {
+              "line": 20,
+              "character": 32
+            }
+          },
+          "newText": " "
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "`+` must be written directly before its flag, with no space.",
+    "range": {
+      "start": {
+        "line": 21,
+        "character": 19
+      },
+      "end": {
+        "line": 21,
+        "character": 20
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_bind_flags value \"0X20\": a number must be written as `0x20`, or as `0x20 / 0x28` with a mask.",
+    "range": {
+      "start": {
+        "line": 24,
+        "character": 19
+      },
+      "end": {
+        "line": 24,
+        "character": 23
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM116",
+    "severity": "error",
+    "message": "Invalid match_misc_flags value \"0x20 /\": a number must be written as `0x20`, or as `0x20 / 0x28` with a mask.",
+    "range": {
+      "start": {
+        "line": 25,
+        "character": 19
+      },
+      "end": {
+        "line": 25,
+        "character": 25
+      }
+    }
+  }
+]

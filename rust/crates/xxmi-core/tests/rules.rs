@@ -152,6 +152,7 @@ rule_tests! {
     xm101 => "XM101", xm102 => "XM102", xm103 => "XM103", xm104 => "XM104", xm105 => "XM105",
     xm106 => "XM106", xm107 => "XM107", xm108 => "XM108", xm109 => "XM109",
     xm110 => "XM110", xm111 => "XM111", xm112 => "XM112", xm113 => "XM113", xm114 => "XM114", xm115 => "XM115",
+    xm116 => "XM116", xm117 => "XM117",
     xm201 => "XM201", xm202 => "XM202", xm203 => "XM203", xm204 => "XM204", xm205 => "XM205",
     xm206 => "XM206", xm207 => "XM207", xm208 => "XM208", xm209 => "XM209", xm210 => "XM210",
     xm211 => "XM211", xm212 => "XM212", xm305 => "XM305", xm306 => "XM306", xm307 => "XM307",
@@ -417,11 +418,12 @@ fn xxmi_1_3_1_fixtures_match_the_golden_output() {
 fn xxmi_dialect_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-dialect"),
-        15,
+        16,
         "binary-literals, hex-literals, index-expressions, numeric-literals-rejected, \
          dump-options, dump-unknown-option, option-values, setting-lists, \
          setting-lists-rejected, one-character-namespace, glued-flags, \
-         signed-flags-rejected, spaced-flags, file-names and file-names-rejected"
+         signed-flags-rejected, spaced-flags, setting-values-rejected, file-names \
+         and file-names-rejected"
     );
 }
 

@@ -1,7 +1,7 @@
 [
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `write`",
+    "id": "XM116",
+    "message": "Flags must be separated by a space: the DLL reads \"write-read\" as one flag.",
     "range": {
       "start": {
         "line": 3,
@@ -9,13 +9,13 @@
       },
       "end": {
         "line": 3,
-        "character": 30
+        "character": 35
       }
     }
   },
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `write`",
+    "id": "XM116",
+    "message": "Flags must be separated by a space: the DLL reads \"write+read\" as one flag.",
     "range": {
       "start": {
         "line": 6,
@@ -23,13 +23,13 @@
       },
       "end": {
         "line": 6,
-        "character": 30
+        "character": 35
       }
     }
   },
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `+write`",
+    "id": "XM116",
+    "message": "Flags must be separated by a space: the DLL reads \"+write-read\" as one flag.",
     "range": {
       "start": {
         "line": 9,
@@ -37,17 +37,17 @@
       },
       "end": {
         "line": 9,
-        "character": 31
+        "character": 36
       }
     }
   },
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `write`",
+    "id": "XM116",
+    "message": "Invalid match_cpu_access_flags flag \"-readwrite\".",
     "range": {
       "start": {
         "line": 12,
-        "character": 30
+        "character": 25
       },
       "end": {
         "line": 12,
@@ -56,12 +56,12 @@
     }
   },
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `only`",
+    "id": "XM116",
+    "message": "Invalid match_cpu_access_flags flag \"+readonly\".",
     "range": {
       "start": {
         "line": 15,
-        "character": 30
+        "character": 25
       },
       "end": {
         "line": 15,
@@ -70,16 +70,16 @@
     }
   },
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `shared +tiled`",
+    "id": "XM116",
+    "message": "Flags must be separated by a space: the DLL reads \"+tiled-guarded\" as one flag.",
     "range": {
       "start": {
         "line": 18,
-        "character": 19
+        "character": 26
       },
       "end": {
         "line": 18,
-        "character": 32
+        "character": 40
       }
     }
   }

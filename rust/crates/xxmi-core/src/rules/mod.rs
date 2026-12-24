@@ -17,12 +17,14 @@ mod global_redeclared;
 mod hash_format;
 mod header;
 mod inline_comment;
+mod integer_list;
 mod kept_globals;
 mod keywords;
 mod loaded_files;
 mod local_redeclared;
 mod locked_assigned;
 mod locked_redeclared;
+mod match_flags;
 mod missing_file;
 mod missing_include;
 mod no_hash;
@@ -229,7 +231,7 @@ impl Rule {
     }
 }
 
-pub const RULES: [Rule; 36] = [
+pub const RULES: [Rule; 38] = [
     rule(
         "XM001",
         Severity::Error,
@@ -362,6 +364,19 @@ pub const RULES: [Rule; 36] = [
         inline_comment::check,
     )
     .with_fix(),
+    rule(
+        "XM116",
+        Severity::Error,
+        "Flag the DLL rejects in `match_bind_flags`, `match_cpu_access_flags` or `match_misc_flags`",
+        match_flags::check,
+    )
+    .with_fix(),
+    rule(
+        "XM117",
+        Severity::Warning,
+        "Integer list the DLL reads only in part, or not at all (error or warning per finding)",
+        integer_list::check,
+    ),
     rule(
         "XM201",
         Severity::Error,

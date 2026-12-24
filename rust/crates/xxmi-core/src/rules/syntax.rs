@@ -2,7 +2,7 @@
 //! expression line is XM109, anywhere else XM001.
 
 use super::keywords::{is_expression_line, is_misplaced_flow};
-use super::{Finding, RuleContext, bare_line, header, outside_section};
+use super::{Finding, RuleContext, bare_line, header, integer_list, match_flags, outside_section};
 use crate::encoding::Encoding;
 use crate::model::{Issue, LineModel, SectionModel};
 use crate::scan::Span;
@@ -32,7 +32,7 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(&'a Issue, Option<&'a LineModel>
     preamble.chain(sections).collect()
 }
 
-/// Whether XM005, XM006, XM103, XM110 or XM111 reports the line the issue starts on.
+/// Whether XM005, XM006, XM103, XM110, XM111, XM116 or XM117 reports the line the issue starts on.
 fn is_claimed(
     context: &RuleContext,
     section: &SectionModel,
@@ -47,6 +47,8 @@ fn is_claimed(
     has_empty_value(Some(line))
         || bare_line::is_malformed(section, line, context.text)
         || is_misplaced_flow(Some(section), line, context.text)
+        || !match_flags::line_findings(context, section, line).is_empty()
+        || integer_list::line_finding(context, section, line).is_some()
 }
 
 fn line_of<'a>(lines: &'a [LineModel], issue: &Issue) -> Option<&'a LineModel> {
