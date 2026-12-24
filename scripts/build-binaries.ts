@@ -26,7 +26,8 @@ const USAGE = `Usage: pnpm build:binaries [--target <list>] [--out dir]
   --target <os>-<arch>   one release target: dist/bin/xxmi-<os>-<arch>[.exe]
   (no --target)          every release target. Needs a cross toolchain for each (rustup target add);
                          CI builds one runner per target. macOS is not in this list: build it with
-                         --target host on a Mac, or name it with --target macos-<arch>.
+                         --target host on a Mac, or name it with --target macos-<arch>
+                         (pnpm release:macos does that for a release).
 
 Targets: ${Object.keys(TARGETS).join(', ')}
 `;

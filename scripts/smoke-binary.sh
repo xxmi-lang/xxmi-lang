@@ -12,6 +12,8 @@ bin="dist/bin/xxmi-$target$exe"
 "$bin" lint fixtures/rules/XM201/good.ini
 
 # The language server is chosen by the program's file name, so test it under that name too.
+# The copy goes away afterwards: it would leave the tree dirty, and macOS kills a binary overwritten in place.
+trap 'rm -rf smoke' EXIT
 mkdir -p smoke
 cp "$bin" "smoke/xxmi-lsp$exe"
 node rust/bench/lsp-smoke.mjs "smoke/xxmi-lsp$exe"

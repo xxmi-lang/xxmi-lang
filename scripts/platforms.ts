@@ -19,12 +19,13 @@ export const BUILD_TARGETS: readonly ReleaseTarget[] = [
   { os: 'macos', arch: 'arm64', triple: 'aarch64-apple-darwin' },
 ];
 
-/**
- * The targets a release ships. macOS is not shipped for now (docs/11-compatibility.md).
- * To ship it again, drop the filter and restore the binaries-macos job in release.yml.
- */
+/** The targets release.yml builds. release-macos.ts adds MACOS_TARGETS once the release is published. */
 export const RELEASE_TARGETS: readonly ReleaseTarget[] = BUILD_TARGETS.filter(
   (t) => t.os !== 'macos',
+);
+
+export const MACOS_TARGETS: readonly ReleaseTarget[] = BUILD_TARGETS.filter(
+  (t) => t.os === 'macos',
 );
 
 export const OS_BY_NODE_PLATFORM: Record<string, Os> = {

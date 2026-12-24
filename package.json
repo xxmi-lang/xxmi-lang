@@ -20,7 +20,8 @@
     "grammar:update": "node scripts/update-grammar.ts",
     "spec:extract": "cargo run --release -q --manifest-path rust/Cargo.toml -p xxmi-spec-extractor --",
     "xxmi": "cargo run --release -q --manifest-path rust/Cargo.toml -p xxmi --",
-    "build:binaries": "node scripts/build-binaries.ts"
+    "build:binaries": "node scripts/build-binaries.ts",
+    "release:macos": "node scripts/release-macos.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
