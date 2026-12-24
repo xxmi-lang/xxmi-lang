@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use super::list::{ArgumentList, BlankEffect, Place};
 use super::options::Options;
-use super::{Line, names, whole};
+use super::{Line, has_prefix, members, names, whole};
 use crate::diagnostic::Severity;
 use crate::rules::Finding;
 use crate::scan::Span;
@@ -85,9 +85,26 @@ fn too_deep(call: &Call) -> Finding {
 /// What a member takes when a line sets it (`vb0->elementformat(…) = R32_FLOAT`).
 pub fn assigned_member(line: &mut Line, key: Span) -> Vec<Finding> {
     let text = line.text();
-    let Some(call) = calls(key, text).into_iter().find(|call| call.is_member) else {
+    // A member inside an index is read, not set.
+    let Some(arrow) = members::outer_arrow(key.slice(text)) else {
         return Vec::new();
     };
+    let member = Span {
+        start: key.start + arrow,
+        ..key
+    };
+    let Some(call) = calls(member, text).into_iter().find(|call| call.is_member) else {
+        return Vec::new();
+    };
+
+    if has_prefix(line.name.trim_start_matches('@'), "filter") {
+        return vec![names::assigned_filter_member(
+            &line.name,
+            call.name,
+            call.name_span(),
+        )];
+    }
+
     let arguments = members(line, call.name).find_map(|member| member.value.as_ref());
     let Some(arguments) = arguments else {
         let unknown = names::unknown_member(line.context, call.name, call.name_span());

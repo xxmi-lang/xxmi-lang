@@ -19,7 +19,7 @@ pub fn split(target: &str) -> Option<(&str, &str)> {
 }
 
 /// The first `->` outside brackets, unless a bracket before it closes nothing.
-fn outer_arrow(target: &str) -> Option<usize> {
+pub fn outer_arrow(target: &str) -> Option<usize> {
     let mut depth = 0i32;
 
     for (at, c) in target.char_indices() {

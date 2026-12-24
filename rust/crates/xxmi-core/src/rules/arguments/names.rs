@@ -33,6 +33,13 @@ pub fn unknown_member(context: &RuleContext, name: &str, span: Span) -> Option<F
     unknown_name(name, span, "member", &member_names(context))
 }
 
+/// The member of a filter that the line sets as `target`:
+/// `parse_resource_filter_copy_operation` only takes the filter itself there.
+pub fn assigned_filter_member(target: &str, name: &str, span: Span) -> Finding {
+    unknown_name(name, span, "filter member", &FILTER_MEMBERS)
+        .unwrap_or_else(|| Finding::new(span, format!("`{target}` can only be read, not set")))
+}
+
 fn member_names(context: &RuleContext) -> Vec<&'static str> {
     let members = context.lookup.spec().resource_members.iter();
     members.map(|m| m.name.as_str()).collect()
