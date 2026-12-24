@@ -11,8 +11,8 @@ dotnet add package XxmiLang                    # net10.0; trim and Native AOT co
 dotnet add package XxmiLang.Native.win-x64      # the xxmi binary; add one per platform you ship
 ```
 
-Runtime packages: `XxmiLang.Native.` + `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`,
-`osx-x64`, `osx-arm64`. Without one, set `XxmiOptions.ExecutablePath` or the `XXMI_PATH`
+Runtime packages: `XxmiLang.Native.` + `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`. No macOS package is published for now:
+on a Mac, use `xxmi` from the macOS zip of the [GitHub release](https://github.com/xxmi-lang/xxmi-lang/releases). Without a package, set `XxmiOptions.ExecutablePath` or the `XXMI_PATH`
 environment variable, or put `xxmi` on `PATH`.
 
 ## Lint

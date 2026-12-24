@@ -76,7 +76,7 @@ namespace XxmiLang
                     if (fileExists(candidate)) return Path.GetFullPath(candidate);
                 }
                 tried.Add($"{label}: {value} (not found)");
-                throw NotFound(tried, explicitFailure: true);
+                throw NotFound(tried, explicitFailure: true, rid: rid);
             }
 
             if (!string.IsNullOrWhiteSpace(explicitPath)) return Explicit("XxmiOptions.ExecutablePath", explicitPath!);
@@ -121,19 +121,26 @@ namespace XxmiLang
                 if (fileExists(candidate)) return candidate;
             }
             tried.Add($"PATH: no {exeName} in {searched} folder{(searched == 1 ? string.Empty : "s")}");
-            throw NotFound(tried, explicitFailure: false);
+            throw NotFound(tried, explicitFailure: false, rid: rid);
         }
 
-        private static XxmiBinaryNotFoundException NotFound(List<string> tried, bool explicitFailure)
+        private static XxmiBinaryNotFoundException NotFound(List<string> tried, bool explicitFailure, string? rid)
         {
             var message = explicitFailure
                 ? "The xxmi executable you pointed to doesn't exist: " + tried.Last()
                 : "Could not find the xxmi executable. Tried, in order:" + Environment.NewLine
                   + string.Join(Environment.NewLine, tried.Select(t => "  - " + t)) + Environment.NewLine
-                  + "Install a runtime package (for example XxmiLang.Native." + (CurrentRuntimeIdentifier() ?? "<rid>")
-                  + "), set XxmiOptions.ExecutablePath, or set " + EnvironmentVariable + ".";
+                  + "Install a runtime package (for example XxmiLang.Native." + (rid ?? "<rid>")
+                  + "), set XxmiOptions.ExecutablePath, or set " + EnvironmentVariable + "."
+                  + MacOsNote(rid);
             return new XxmiBinaryNotFoundException(message, tried);
         }
+
+        /// <summary>No macOS runtime package is published for now, so a Mac is told where else to get xxmi.</summary>
+        private static string MacOsNote(string? rid) =>
+            rid is not null && rid.StartsWith("osx-", StringComparison.Ordinal)
+                ? " No macOS package is published for now: take xxmi from the macOS zip of the GitHub release, or build it with pnpm build:binaries --target host (docs/10-dotnet.md), and set XXMI_PATH to it."
+                : string.Empty;
 
         private static bool IsWindows() => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 

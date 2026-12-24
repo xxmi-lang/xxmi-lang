@@ -5,6 +5,7 @@
  *
  *   node scripts/bundle-release.ts --version 0.1.1 [--bin dist/bin] [--vsix path] [--out dist/release]
  *   node scripts/bundle-release.ts --version 0.1.1 --host      # only this machine, from dist/bin/xxmi[.exe]
+ *   node scripts/bundle-release.ts --version 0.1.1 --target macos-x64,macos-arm64      # only these targets
  *
  * Reads the loose `xxmi-<os>-<arch>[.exe]` files that `pnpm build:binaries --target <os>-<arch>` writes,
  * one per target (release.yml downloads them into dist/bin).
@@ -14,7 +15,6 @@
  * before zipping and `zip -X` keeps the Unix mode, so they stay executable after `unzip`.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import {
   chmodSync,
   copyFileSync,
@@ -22,13 +22,13 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { formatChecksums, sha256 } from './checksums.ts';
 import {
   MANIFEST_PATH,
   loadManifest,
@@ -36,8 +36,10 @@ import {
   versionedManifest,
 } from './editors-manifest.ts';
 import {
+  BUILD_TARGETS,
   OS_BY_NODE_PLATFORM,
   RELEASE_TARGETS,
+  type ReleaseTarget,
   exeSuffix,
   releaseBinaryName,
   targetName,
@@ -51,6 +53,7 @@ const { values } = parseArgs({
     vsix: { type: 'string' },
     out: { type: 'string' },
     host: { type: 'boolean' },
+    target: { type: 'string' },
   },
 });
 if (!values.version) throw new Error('--version is required');
@@ -76,6 +79,17 @@ editors/ holds editor config; editors/manifest.json lists where each file goes
 
 Licensed GPL-3.0-or-later, see LICENSE.
 `;
+
+/** The targets to bundle: the release's, or the ones named with --target. */
+function selectedTargets(): readonly ReleaseTarget[] {
+  if (values.target === undefined) return RELEASE_TARGETS;
+
+  return values.target.split(',').map((name) => {
+    const target = BUILD_TARGETS.find((t) => targetName(t) === name);
+    if (!target) throw new Error(`unknown target ${name}`);
+    return target;
+  });
+}
 
 mkdirSync(out, { recursive: true });
 const files: string[] = [];
@@ -141,7 +155,7 @@ try {
     const exe = exeSuffix(os);
     bundle(`${os}-${process.arch}`, join(binDir, `xxmi${exe}`), exe);
   } else {
-    for (const t of RELEASE_TARGETS) {
+    for (const t of selectedTargets()) {
       bundle(targetName(t), join(binDir, releaseBinaryName(t)), exeSuffix(t.os));
     }
   }
@@ -150,11 +164,8 @@ try {
     copyFileSync(resolve(values.vsix), dest);
     files.push(dest);
   }
-  const sums = files.map((f) => {
-    const hash = createHash('sha256').update(readFileSync(f)).digest('hex');
-    return `${hash}  ${f.slice(out.length + 1)}\n`;
-  });
-  writeFileSync(join(out, 'SHA256SUMS'), sums.join(''));
+  const sums = new Map(files.map((f) => [f.slice(out.length + 1), sha256(f)]));
+  writeFileSync(join(out, 'SHA256SUMS'), formatChecksums(sums));
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

@@ -9,7 +9,8 @@ export interface ReleaseTarget {
   triple: string;
 }
 
-export const RELEASE_TARGETS: readonly ReleaseTarget[] = [
+/** Every target build:binaries can build, macOS included. */
+export const BUILD_TARGETS: readonly ReleaseTarget[] = [
   { os: 'windows', arch: 'x64', triple: 'x86_64-pc-windows-msvc' },
   { os: 'windows', arch: 'arm64', triple: 'aarch64-pc-windows-msvc' },
   { os: 'linux', arch: 'x64', triple: 'x86_64-unknown-linux-musl' },
@@ -17,6 +18,15 @@ export const RELEASE_TARGETS: readonly ReleaseTarget[] = [
   { os: 'macos', arch: 'x64', triple: 'x86_64-apple-darwin' },
   { os: 'macos', arch: 'arm64', triple: 'aarch64-apple-darwin' },
 ];
+
+/** The targets release.yml builds. release-macos.ts adds MACOS_TARGETS once the release is published. */
+export const RELEASE_TARGETS: readonly ReleaseTarget[] = BUILD_TARGETS.filter(
+  (t) => t.os !== 'macos',
+);
+
+export const MACOS_TARGETS: readonly ReleaseTarget[] = BUILD_TARGETS.filter(
+  (t) => t.os === 'macos',
+);
 
 export const OS_BY_NODE_PLATFORM: Record<string, Os> = {
   win32: 'windows',

@@ -32,7 +32,8 @@ In short, download from the [latest release](https://github.com/xxmi-lang/xxmi-l
 | `SHA256SUMS`                     | checksums of the files above                                                                                                                                   |
 
 Targets: `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64`,
-`macos-arm64`. The programs are self-contained (no Node needed). Unzip and put `xxmi` and
+`macos-arm64`. The macOS files are built on a maintainer's Mac and added shortly after each release
+(see [INSTALL.md](INSTALL.md#macos)). The programs are self-contained (no Node needed). Unzip and put `xxmi` and
 `xxmi-lsp` on your `PATH`; INSTALL.md has copy-paste commands for each system. The .NET
 library (`XxmiLang`) is on [nuget.org](https://www.nuget.org/packages/XxmiLang) (mirrored to GitHub Packages), see [docs/10-dotnet.md](docs/10-dotnet.md).
 
@@ -87,7 +88,7 @@ described in [docs/06-mcp-server.md](docs/06-mcp-server.md). [AGENTS.md](AGENTS.
 
 ```bash
 dotnet add package XxmiLang
-dotnet add package XxmiLang.Native.win-x64      # or linux-x64, osx-arm64, …: the platform(s) you ship
+dotnet add package XxmiLang.Native.win-x64      # or linux-x64, linux-arm64, …: the platform(s) you ship
 ```
 
 A typed C# client over the same binary: `XxmiLinter.LintAsync(paths)` and a long-lived

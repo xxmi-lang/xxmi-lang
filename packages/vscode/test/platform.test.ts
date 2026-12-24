@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUILD_TARGETS,
   OS_BY_NODE_PLATFORM,
-  RELEASE_TARGETS,
   releaseBinaryName,
   targetName,
 } from '../../../scripts/platforms.ts';
@@ -22,14 +22,14 @@ describe('bundledBinaryPath', () => {
   // The runtime code is bundled into the VSIX, so it keeps its own copy of the shared list.
   it('agrees with scripts/platforms.ts', () => {
     for (const [platform, os] of Object.entries(OS_BY_NODE_PLATFORM)) {
-      for (const t of RELEASE_TARGETS.filter((r) => r.os === os)) {
+      for (const t of BUILD_TARGETS.filter((r) => r.os === os)) {
         const path = bundledBinaryPath(platform, t.arch);
         expect(path).toBe(
           `bin/${targetName(t)}/${releaseBinaryName(t).replace(`-${targetName(t)}`, '')}`,
         );
       }
     }
-    expect(RELEASE_TARGETS).toHaveLength(6);
+    expect(BUILD_TARGETS).toHaveLength(6);
   });
 
   it('is undefined for unsupported platforms and architectures', () => {

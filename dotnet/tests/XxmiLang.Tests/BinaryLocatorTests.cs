@@ -128,6 +128,14 @@ public class BinaryLocatorTests
     }
 
     [Fact]
+    public void A_Mac_without_a_package_is_told_to_build_xxmi()
+    {
+        var error = Assert.Throws<XxmiBinaryNotFoundException>(() => Resolve(new HashSet<string>(), rid: "osx-arm64", path: "/a"));
+
+        Assert.Contains("pnpm build:binaries --target host", error.Message);
+    }
+
+    [Fact]
     public void The_current_runtime_id_is_one_of_the_shipped_ones()
     {
         var shipped = new[] { "win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64" };
