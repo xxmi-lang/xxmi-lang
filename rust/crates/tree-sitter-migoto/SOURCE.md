@@ -1,7 +1,7 @@
 # Vendored grammar sources
 
 - Repository: https://github.com/xxmi-lang/tree-sitter-migoto (fork of https://github.com/lupomikti/tree-sitter-migoto)
-- Branch `dll-setting-values`, commit `f3d665a`
+- Branch `dll-setting-values`, commit `9d4f91f`
 - Files: `src/parser.c`, `src/scanner.c` (external scanner) and `src/tree_sitter/*.h`, copied unmodified into `vendor/`
 - Generated with tree-sitter CLI as checked in upstream; regenerate there, then run `pnpm grammar:update`
 
