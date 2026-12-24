@@ -3,14 +3,16 @@ import type { Release } from './guards.ts';
 
 const GITHUB_REPO = 'xxmi-lang/xxmi-lang';
 
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 /** Runs `gh`; `problem` says what a failure means, and gh's own message follows it. */
 function gh(problem: string, args: string[]): string {
   try {
     return capture('gh', args);
   } catch (error) {
-    throw new Error(`${problem}\n${error instanceof Error ? error.message : String(error)}`, {
-      cause: error,
-    });
+    throw new Error(`${problem}\n${messageOf(error)}`, { cause: error });
   }
 }
 
@@ -33,12 +35,20 @@ export function tagCommit(tag: string): string {
   ]);
 }
 
-export function viewRelease(tag: string): Release {
+function viewFields(tag: string, fields: string): unknown {
   const json = gh(`cannot find a GitHub release for ${tag}; wait for release.yml to publish it`, [
     ...['release', 'view', tag, '--repo', GITHUB_REPO],
-    ...['--json', 'isDraft,body,assets'],
+    ...['--json', fields],
   ]);
-  return JSON.parse(json) as Release;
+  return JSON.parse(json);
+}
+
+export function viewRelease(tag: string): Release {
+  return viewFields(tag, 'isDraft,assets') as Release;
+}
+
+export function releaseBody(tag: string): string {
+  return (viewFields(tag, 'body') as { body: string }).body;
 }
 
 export function downloadAssets(tag: string, names: string[], dir: string): void {
@@ -54,14 +64,22 @@ export function editNotesCommand(tag: string, notesFile: string): string[] {
   return ['release', 'edit', tag, '--repo', GITHUB_REPO, '--notes-file', notesFile];
 }
 
-/** Runs the `gh` commands in order. A failure lists the ones still to run, so nothing is rebuilt. */
-export function publish(commands: string[][]): void {
+/**
+ * Runs the `gh` commands in order. A failure lists the ones still to run, so nothing is rebuilt.
+ * `refreshNotes` rewrites the notes file right before the edit:
+ * someone may have changed the release notes since it was written.
+ */
+export function publish(uploads: string[][], editNotes: string[], refreshNotes: () => void): void {
+  const commands = [...uploads, editNotes];
+
   for (const [index, command] of commands.entries()) {
     try {
+      if (command === editNotes) refreshNotes();
       run('gh', command);
     } catch (error) {
       throw new Error(
-        `the release is incomplete; finish it from ${REPO} with:\n${describe(commands.slice(index))}`,
+        `${messageOf(error)}\n` +
+          `the release is incomplete; finish it from ${REPO} with:\n${describe(commands.slice(index))}`,
         { cause: error },
       );
     }

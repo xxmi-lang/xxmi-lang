@@ -31,14 +31,13 @@ import {
   viewRelease,
 } from './release-macos/github.ts';
 import {
-  type Release,
   checkCanRunAll,
   checkCheckout,
   checkHost,
   checkRelease,
   checkVsix,
 } from './release-macos/guards.ts';
-import { replaceChecksumSection } from './release-macos/notes.ts';
+import { writeNotes } from './release-macos/notes.ts';
 import { REPO, capture, run } from './release-macos/shell.ts';
 import { canRun, smokeBinary, smokeZip } from './release-macos/smoke.ts';
 import { addMacBinaries } from './release-macos/vsix.ts';
@@ -50,15 +49,14 @@ const WORK = join(OUT, 'work');
 const UPLOAD = join(OUT, 'upload');
 
 /** Checks everything that can stop the release, before anything is built. */
-function checkedRelease(tag: string, vsixName: string): Release {
+function checkBeforeBuild(tag: string, vsixName: string): void {
   checkHost(process.platform);
   checkCanRunAll(MACOS_TARGETS.filter((target) => !canRun(target)));
   if (!existsSync(join(REPO, 'node_modules'))) throw new Error('run pnpm install first');
   checkAuthenticated();
 
   const commit = tagCommit(tag);
-  const release = viewRelease(tag);
-  checkRelease(tag, release, [vsixName, SUMS]);
+  checkRelease(tag, viewRelease(tag), [vsixName, SUMS]);
 
   checkCheckout(tag, {
     head: capture('git', ['rev-parse', 'HEAD']),
@@ -66,7 +64,6 @@ function checkedRelease(tag: string, vsixName: string): Release {
     changes: capture('git', ['status', '--porcelain']),
     version: capture('node', ['scripts/check-version.ts']),
   });
-  return release;
 }
 
 function emptyDirs(...dirs: string[]): void {
@@ -109,13 +106,9 @@ function mergeReleasedChecksums(): Checksums {
   return merged;
 }
 
-function writeNotes(body: string, checksums: Checksums): string {
+function checksumSection(checksums: Checksums): string {
   const files = [...checksums.keys()].sort();
-  const section = capture('.github/scripts/release_checksums.sh', [UPLOAD, ...files]);
-
-  const path = join(WORK, 'notes.md');
-  writeFileSync(path, replaceChecksumSection(body, section));
-  return path;
+  return capture('.github/scripts/release_checksums.sh', [UPLOAD, ...files]);
 }
 
 function zipPath(version: string, target: ReleaseTarget): string {
@@ -130,7 +123,7 @@ function smokeTest(version: string): void {
 }
 
 /** SHA256SUMS goes last, so it never lists a file that is not there yet. */
-function publishCommands(tag: string, version: string, vsixName: string, notes: string) {
+function uploadCommands(tag: string, version: string, vsixName: string): string[][] {
   return [
     uploadCommand(
       tag,
@@ -138,8 +131,27 @@ function publishCommands(tag: string, version: string, vsixName: string, notes: 
     ),
     uploadCommand(tag, [join(UPLOAD, vsixName)]),
     uploadCommand(tag, [join(UPLOAD, SUMS)]),
-    editNotesCommand(tag, notes),
   ];
+}
+
+function finish(tag: string, uploads: string[][], section: string, dryRun: boolean): void {
+  const notes = join(WORK, 'notes.md');
+  const editNotes = editNotesCommand(tag, notes);
+  const refreshNotes = () => {
+    writeNotes(tag, section, notes);
+  };
+
+  // Also written before the uploads: the commands printed after a failed one need the file.
+  refreshNotes();
+
+  if (dryRun) {
+    console.log(`\nDry run, nothing uploaded. The files are in ${UPLOAD}; a real run does:`);
+    console.log(describe([...uploads, editNotes]));
+    return;
+  }
+
+  publish(uploads, editNotes, refreshNotes);
+  console.log(`\n${tag} now has the macOS files`);
 }
 
 function main(): void {
@@ -151,8 +163,8 @@ function main(): void {
 
   const version = tag.slice(1);
   const vsixName = `xxmi-lang-${version}.vsix`;
-  const release = checkedRelease(tag, vsixName);
 
+  checkBeforeBuild(tag, vsixName);
   downloadVerified(tag, vsixName);
 
   // Only now: after a failed check, the commands an interrupted run printed still need its files.
@@ -161,16 +173,8 @@ function main(): void {
   bundle(version, vsixName);
   smokeTest(version);
 
-  const notes = writeNotes(release.body, mergeReleasedChecksums());
-  const commands = publishCommands(tag, version, vsixName, notes);
-
-  if (dryRun) {
-    console.log(`\nDry run, nothing uploaded. The files are in ${UPLOAD}; a real run does:`);
-    console.log(describe(commands));
-  } else {
-    publish(commands);
-    console.log(`\n${tag} now has the macOS files`);
-  }
+  const section = checksumSection(mergeReleasedChecksums());
+  finish(tag, uploadCommands(tag, version, vsixName), section, dryRun);
 }
 
 try {

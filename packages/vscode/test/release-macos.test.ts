@@ -72,7 +72,6 @@ describe('checkCanRunAll', () => {
 describe('checkRelease', () => {
   const release: Release = {
     isDraft: false,
-    body: '',
     assets: [{ name: 'SHA256SUMS' }],
   };
 
@@ -186,10 +185,16 @@ describe('replaceChecksumSection', () => {
   it('replaces a table with CRLF line ends, as the GitHub editor saves it', () => {
     const body = `Notes\n\n${old}`.replaceAll('\n', '\r\n');
 
-    expect(replaceChecksumSection(body, section)).toBe(`Notes\r\n\r\n${section}\n`);
+    expect(replaceChecksumSection(body, section)).toBe(`Notes\r\n\r\n${section}`);
+  });
+
+  it.each(['', '\n', '\r\n', '\n\n'])('keeps the end of the body, %j, as it is', (end) => {
+    expect(replaceChecksumSection(`Notes\n\n${old}${end}`, section)).toBe(
+      `Notes\n\n${section}${end}`,
+    );
   });
 
   it('appends the section when there is none', () => {
-    expect(replaceChecksumSection('Notes\n', section)).toBe(`Notes\n\n${section}\n`);
+    expect(replaceChecksumSection('Notes\n', section)).toBe(`Notes\n\n${section}`);
   });
 });

@@ -3,7 +3,6 @@ import { type ReleaseTarget, targetName } from '../platforms.ts';
 
 export interface Release {
   isDraft: boolean;
-  body: string;
   assets: { name: string }[];
 }
 
