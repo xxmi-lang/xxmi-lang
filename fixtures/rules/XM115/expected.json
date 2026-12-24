@@ -172,7 +172,7 @@
   {
     "path": "bad.ini",
     "id": "XM115",
-    "severity": "warning",
+    "severity": "error",
     "message": "`;` after code doesn't start a comment: the DLL rejects the line.",
     "range": {
       "start": {
@@ -206,7 +206,7 @@
   {
     "path": "bad.ini",
     "id": "XM115",
-    "severity": "warning",
+    "severity": "error",
     "message": "`;` after code doesn't start a comment: the DLL rejects the line.",
     "range": {
       "start": {
@@ -240,7 +240,7 @@
   {
     "path": "bad.ini",
     "id": "XM115",
-    "severity": "warning",
+    "severity": "error",
     "message": "`;` after code doesn't start a comment: the DLL rejects the line.",
     "range": {
       "start": {

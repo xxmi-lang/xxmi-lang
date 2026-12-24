@@ -1,7 +1,8 @@
 //! XM115: a `;` comment after code on the same line.
 
-use super::keywords::starts_with_keyword;
+use super::keywords::{flow_keyword, starts_with_keyword};
 use super::{Finding, FixSpec, RuleContext, line_ending, line_start_indent, missing_file};
+use crate::diagnostic::Severity;
 use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
 
@@ -24,8 +25,10 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
                 start,
                 end: line.scanned.content.end,
             };
+            // ParseCommandListFlowControl reads the comment with the line and rejects both.
+            let is_flow = flow_keyword(line, context.text).is_some();
             // ParseIniStream: "a semicolon appearing in the middle of a line is *NOT* a comment".
-            let message = if line.scanned.value.is_some() {
+            let message = if line.scanned.value.is_some() && !is_flow {
                 "`;` after a value doesn't start a comment: the DLL keeps it in the value."
             } else {
                 "`;` after code doesn't start a comment: the DLL rejects the line."
@@ -34,7 +37,7 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
                 span: comment,
                 message: message.to_string(),
                 fix: move_above(context.text, line.scanned.content, comment),
-                severity: None,
+                severity: is_flow.then_some(Severity::Error),
             });
         }
     }
