@@ -29,13 +29,14 @@ pub fn check_resources(context: &RuleContext) -> Vec<Finding> {
 fn check_kinds(context: &RuleContext, kinds: &[SymbolKind]) -> Vec<Finding> {
     let file = context.file;
     let symbols = context.symbols();
+    let whole_names = key_lists::whole_names(context);
 
     // A missing name is often used on many lines, and the search looks at every section.
     let mut suggestions = HashMap::new();
     let mut findings = Vec::new();
     for reference in file.references.iter().filter(|r| kinds.contains(&r.kind)) {
         if is_resolved(symbols, reference, file)
-            || key_lists::is_name_part(context, reference)
+            || key_lists::is_name_part(&whole_names, reference)
             || is_reported_prefix(context, reference)
         {
             continue;

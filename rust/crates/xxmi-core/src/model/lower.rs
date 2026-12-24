@@ -10,7 +10,7 @@ use crate::encoding::Encoding;
 use crate::lookup::Lookup;
 use crate::parse::SyntaxIssue;
 use crate::scan::{ScannedIni, ScannedLine, Span};
-use crate::spec::SectionKind;
+use crate::spec::{SectionKind, SpecSection};
 
 use super::collect::analyse_chunk;
 use super::types::{
@@ -102,8 +102,8 @@ pub fn analyse_while(
     let sections = document.scan().sections.iter().enumerate();
     let read = sections.filter(|(_, section)| {
         let name = section.name.slice(text);
-        let spec = lookup.section_kind(name);
-        !holds_text(spec.and_then(|s| lookup.symbol_kind(s)), name)
+        let (_, kind) = section_kinds(name, lookup);
+        !holds_text(kind, name)
     });
 
     let chunks = read.map(|(index, _)| document.section_chunk(index));
@@ -168,9 +168,8 @@ fn section_models(
         .iter()
         .map(|scanned| {
             let name = scanned.name.slice(text);
-            let spec = lookup.section_kind(name);
+            let (spec, kind) = section_kinds(name, lookup);
             let is_command_list = spec.is_some_and(|s| s.kind == SectionKind::CommandList);
-            let kind = spec.and_then(|s| lookup.symbol_kind(s));
             let lines = if holds_text(kind, name) {
                 Vec::new()
             } else {
@@ -192,6 +191,17 @@ fn section_models(
             }
         })
         .collect()
+}
+
+/// The spec entry and the symbol kind of a section.
+/// `analyse_while` has to skip the same sections as `lower_ini`:
+/// a chunk that only the latter reads is parsed where nothing can cancel it.
+fn section_kinds(
+    name: &str,
+    lookup: &Lookup,
+) -> (Option<&'static SpecSection>, Option<SymbolKind>) {
+    let spec = lookup.section_kind(name);
+    (spec, spec.and_then(|s| lookup.symbol_kind(s)))
 }
 
 /// Whether the lines are the text of a pattern, a replacement or declarations.

@@ -86,6 +86,7 @@ fn section_issues<'a>(context: &RuleContext, section: &'a SectionModel) -> Vec<L
 }
 
 /// Says what an empty `()` does, if the line has no other mistake.
+/// A cancelled parse counts as another mistake: what the rule finds is dropped then.
 fn name_empty_group(context: &RuleContext, section: &SectionModel, found: &mut LineIssues) {
     let Some(line) = found.line else {
         return;
