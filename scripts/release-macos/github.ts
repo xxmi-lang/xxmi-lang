@@ -1,4 +1,4 @@
-import { REPO, capture, run } from './shell.ts';
+import { capture, commandLine, run } from './shell.ts';
 import type { Release } from './guards.ts';
 
 const GITHUB_REPO = 'xxmi-lang/xxmi-lang';
@@ -65,27 +65,31 @@ export function editNotesCommand(tag: string, notesFile: string): string[] {
 }
 
 /**
- * Runs the `gh` commands in order. A failure lists the ones still to run, so nothing is rebuilt.
+ * Prints the `gh` commands, then runs them in order.
+ * They are printed first because an interrupted run prints nothing more:
+ * with them, the release can be finished without a rebuild.
  * `refreshNotes` rewrites the notes file right before the edit:
  * someone may have changed the release notes since it was written.
  */
 export function publish(uploads: string[][], editNotes: string[], refreshNotes: () => void): void {
   const commands = [...uploads, editNotes];
+  console.log('\nIf this stops before the end, run all of these commands, in order:');
+  console.log(`${describe(commands)}\n`);
 
-  for (const [index, command] of commands.entries()) {
-    try {
+  try {
+    for (const command of commands) {
       if (command === editNotes) refreshNotes();
       run('gh', command);
-    } catch (error) {
-      throw new Error(
-        `${messageOf(error)}\n` +
-          `the release is incomplete; finish it from ${REPO} with:\n${describe(commands.slice(index))}`,
-        { cause: error },
-      );
     }
+  } catch (error) {
+    throw new Error(
+      `${messageOf(error)}\n` +
+        'the release is incomplete; finish it with the gh commands printed before the upload',
+      { cause: error },
+    );
   }
 }
 
 export function describe(commands: string[][]): string {
-  return commands.map((command) => `  gh ${command.join(' ')}`).join('\n');
+  return commands.map((command) => `  ${commandLine('gh', command)}`).join('\n');
 }

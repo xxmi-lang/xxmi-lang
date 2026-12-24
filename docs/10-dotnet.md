@@ -184,21 +184,21 @@ GitHub's macOS runners stall, so the macOS binaries are built on a Mac and added
 
 ```bash
 git fetch --tags && git checkout vX.Y.Z && pnpm install
-pnpm release:macos --tag vX.Y.Z --dry-run    # optional: everything except the upload; files in dist/release-macos/upload
+pnpm release:macos --tag vX.Y.Z --dry-run    # optional: everything except the upload; files in dist/release-macos/<tag>/<run>/upload
 pnpm release:macos --tag vX.Y.Z
 ```
 
-It needs Rust (rustup), a `gh` that is logged in with write access to the repo, and on Apple silicon Rosetta (`softwareupdate --install-rosetta`), because it uploads no binary it hasn't run. It refuses to run unless the checkout is clean, is exactly the tag's commit and has the tag's version. It then:
+It needs an Apple silicon Mac with Rosetta (`softwareupdate --install-rosetta`), Rust (rustup), and a `gh` that is logged in with write access to the repo. It uploads no binary it hasn't run, so it refuses Intel Macs, which cannot run the `macos-arm64` one. It also refuses to run unless the checkout is clean, is exactly the tag's commit and has the tag's version. It then:
 
-1. builds `macos-x64` and `macos-arm64` with the pinned toolchain (rustup installs it and the two targets if they are missing) and runs the same smoke tests as `release.yml`; the x64 binary runs through Rosetta;
-2. downloads the release's `.vsix`, checks it against `SHA256SUMS` and adds the macOS binaries, leaving every other file in it as CI built it;
-3. uploads the two zips, the `.vsix` and then `SHA256SUMS`, and updates the checksum table in the release notes.
+1. downloads the release's `.vsix` and checks it against `SHA256SUMS`, so a damaged release stops it before the build;
+2. builds `macos-x64` and `macos-arm64` with the pinned toolchain (rustup installs it and the two targets if they are missing), adds them to the `.vsix`, leaving every other file in it as CI built it, and runs the same smoke tests as `release.yml`; the x64 binary runs through Rosetta;
+3. prints the `gh` commands it is about to run, then uploads the two zips, the `.vsix` and then `SHA256SUMS`, and updates the checksum table in the release notes.
 
-Running it again after a complete run is safe: it replaces the macOS files.
+Running it again after a complete run is safe: it replaces the macOS files. The folders of earlier runs are not removed; delete `dist/release-macos` once the release is complete.
 
 If it stops during the upload, don't just run it again. `gh release upload --clobber` deletes a file before it uploads the new one, so the `.vsix` or `SHA256SUMS` can be missing, or the two can disagree, and then the command refuses to run. Recover in one of two ways:
 
-- Run the remaining `gh` commands it printed. They use the files in `dist/release-macos`, so don't delete that folder. The last command publishes the release notes as they were during the run: if someone has edited them since, make the same edit in `dist/release-macos/work/notes.md` first.
+- Run all the `gh` commands it printed before the first upload, in order. They are printed even if you stop the run with Ctrl-C, and running one that already succeeded is safe. They use the files in that run's own folder, `dist/release-macos/<tag>/<run>`, which no other run changes, so don't delete it. The last command publishes the release notes as they were during the run: if someone has edited them since, make the same edit in that folder's `work/notes.md` first.
 - If those commands or files are gone, re-run the `publish` job of the tag's `release.yml` run, which puts back CI's `.vsix` and `SHA256SUMS`. Then run this command again.
 
 If the `publish` job of `release.yml` is re-run for a tag, run this command again too, because the job puts back the `.vsix` and `SHA256SUMS` without macOS.
