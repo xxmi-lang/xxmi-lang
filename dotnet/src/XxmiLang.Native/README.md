@@ -7,7 +7,7 @@ assembly.
 
 ```bash
 dotnet add package XxmiLang
-dotnet add package XxmiLang.Native.win-x64      # or win-arm64, linux-x64, linux-arm64, osx-x64, osx-arm64
+dotnet add package XxmiLang.Native.win-x64      # or win-arm64, linux-x64, linux-arm64
 ```
 
 Add one `XxmiLang.Native.<rid>` per platform your app runs on. Full guide:

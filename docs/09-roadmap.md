@@ -4,7 +4,7 @@ Milestones are ordered by value. Linter and LSP come first, because they help hu
 
 ## M0: Bootstrap and parser validation
 
-- Scaffold the monorepo per `00-overview.md` (pnpm workspaces, TS strict, vitest, eslint, prettier, GPL-3.0 LICENSE, CI on GitHub Actions for Windows, Linux and macOS; macOS legs are opt-in through "Run workflow").
+- Scaffold the monorepo per `00-overview.md` (pnpm workspaces, TS strict, vitest, eslint, prettier, GPL-3.0 LICENSE, CI on GitHub Actions for Windows and Linux).
 - `rust/crates/xxmi-core/src/parse.rs`: load `tree-sitter-migoto` and report ERROR/MISSING nodes.
 - `pnpm test:corpus`: parse every `.ini` under `corpus/` and under a configured ZZMI-Package checkout, then print the failure rate and the first error per file.
 - Fork `lupomikti/tree-sitter-migoto` per the fork policy in `01-language-model.md` §2, with the monthly upstream-merge job.
@@ -14,7 +14,7 @@ Milestones are ordered by value. Linter and LSP come first, because they help hu
 
 **Status (2026-09-30):** done. Repos: [`xxmi-lang/xxmi-lang`](https://github.com/xxmi-lang/xxmi-lang) and the grammar fork [`xxmi-lang/tree-sitter-migoto`](https://github.com/xxmi-lang/tree-sitter-migoto) (default branch `xxmi`).
 
-- ZZMI-Package @ `1ecd24d`: 19/19 files parse without ERROR or MISSING nodes (`pnpm test:corpus --strict`, also run in CI on all three OSes; weekly against ZZMI `main`).
+- ZZMI-Package @ `1ecd24d`: 19/19 files parse without ERROR or MISSING nodes (`pnpm test:corpus --strict`, also run in CI on Linux and Windows; weekly against ZZMI `main`).
 - Local corpus baseline (`corpus/.baseline.json`): 3/3 files clean (0.0% parse-failure rate), 1 not UTF-8. The corpus is still tiny; grow it with the CN mods requested for M4.
 - Grammar fork: `xxmi` branch on top of upstream v0.9.3, 4 fixes in `XXMI-CHANGES.md` (root causes in `01-language-model.md` §2). Vendored provenance is in `rust/crates/tree-sitter-migoto/SOURCE.md`.
 - Open: the org setting "Allow GitHub Actions to create and approve pull requests" is off, so the fork's `upstream-sync` job can push its branch but can't open the PR until an org owner enables it.
@@ -77,7 +77,7 @@ Milestones are ordered by value. Linter and LSP come first, because they help hu
 - **Claude Code:** with the plugin and `xxmi-lsp` on PATH, an agent that typed `run = CommandListLocl` was shown the XM201 diagnostic. See 07-agent-integration.md for the first-edit timing caveat.
 - **Plugin:** `claude plugin validate` passes for `./plugin` and the repo marketplace, and CI runs it.
 - **Performance targets:** all pass: 89 ms cold index, 44 ms per edit on 5,048 lines, 177 MB for the package plus 50 mods. Getting there meant working around a web-tree-sitter native-memory leak under Node with `--liftoff-only` (03-lsp.md).
-- **Binaries:** `pnpm build:binaries` builds every target, now including win-arm64. The grammar, spec and snapshot are embedded, and the protocol suite runs against the compiled binary in CI on all three OSes and against the release binaries in `release.yml`.
+- **Binaries:** `pnpm build:binaries` builds every target, now including win-arm64. The grammar, spec and snapshot are embedded, and the protocol suite runs against the compiled binary in CI on Linux and Windows, and against the release binaries in `release.yml`.
 - **Still to do:**
   - **Kate:** tested by hand on CachyOS (the config and guide are in `editors/kate/`).
   - **Publishing:** the Marketplace and Open VSX need publisher accounts.
@@ -140,7 +140,7 @@ Moved to the maintainer's C# app, together with M4 (see above). Old plan, for hi
 ## Delivered outside the milestones
 
 - **Rust port** (`rust/`): complete. `xxmi-core`, the `xxmi` CLI and LSP, `xxmi-mcp` and `xxmi-spec-extractor` are ported, the TypeScript implementation (core, CLI, LSP, MCP server, spec extractor) is removed, and the release binaries are built from Rust.
-- **.NET library** (`dotnet/`, `10-dotnet.md`): `XxmiLang.Core` (definitions, interfaces, source-generated JSON) and `XxmiLang` (implementation), both `net10.0` and Native AOT compatible, `XxmiLang.Native.<rid>` for the six binary targets, as a typed client over the `xxmi` binary (`XxmiLinter` over `xxmi lint --format json`, `XxmiLanguageService` over the new `xxmi lsp --stdio`). No language logic in C#. CI tests it on all three OSes; the release workflow pushes the packages to nuget.org through Trusted Publishing (GitHub OIDC) once the `NUGET_USER` repository variable exists; the `.nupkg` files are not on the GitHub release, which has one zip per platform (`xxmi`, `xxmi-lsp`) plus the `.vsix`. A `XxmiQuery` wrapper can now be added: `xxmi query` exists (M6).
+- **.NET library** (`dotnet/`, `10-dotnet.md`): `XxmiLang.Core` (definitions, interfaces, source-generated JSON) and `XxmiLang` (implementation), both `net10.0` and Native AOT compatible, `XxmiLang.Native.<rid>` for the four Linux and Windows targets, as a typed client over the `xxmi` binary (`XxmiLinter` over `xxmi lint --format json`, `XxmiLanguageService` over the new `xxmi lsp --stdio`). No language logic in C#. CI tests it on Linux and Windows; the release workflow pushes the packages to nuget.org through Trusted Publishing (GitHub OIDC) once the `NUGET_USER` repository variable exists; the `.nupkg` files are not on the GitHub release, which has one zip per platform (`xxmi`, `xxmi-lsp`) plus the `.vsix`. A `XxmiQuery` wrapper can now be added: `xxmi query` exists (M6).
 - **Game profiles** (`01-language-model.md` §5): `xxmi`, `gimi`, `srmi`, `wwmi`, `zzmi`, `himi` and `efmi`. A package's profile is detected, or set with `--mi-package` or `xxmi.miPackage`, and each profile with a library has its own snapshot. Under `gimi`, XM307 warns about syntax that needs the XXMI DLL; under `zzmi`, XM305 and XM306 check ZZMI's SlotFix slots and vertex-buffer strides.
 
 ## Open questions (resolve with maintainers as they come up)

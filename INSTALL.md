@@ -22,14 +22,14 @@ Each zip holds both programs (`xxmi-lsp` and `xxmi`, `.exe` on Windows), a `LICE
 `README.txt` and an `editors/` folder with editor config (see [Neovim](#neovim) and
 [Kate](#kate)). `<version>` below is the release number, e.g. `0.1.1`.
 
-| System                                      | Zip                                |
-| ------------------------------------------- | ---------------------------------- |
-| Linux, Intel/AMD (`uname -m` says `x86_64`) | `xxmi-<version>-linux-x64.zip`     |
-| Linux, ARM (`aarch64`)                      | `xxmi-<version>-linux-arm64.zip`   |
-| Windows, Intel/AMD                          | `xxmi-<version>-windows-x64.zip`   |
-| Windows on ARM (Snapdragon)                 | `xxmi-<version>-windows-arm64.zip` |
-| macOS, Apple Silicon (M1 or newer)          | `xxmi-<version>-macos-arm64.zip`   |
-| macOS, Intel                                | `xxmi-<version>-macos-x64.zip`     |
+| System                                      | Zip                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| Linux, Intel/AMD (`uname -m` says `x86_64`) | `xxmi-<version>-linux-x64.zip`                                            |
+| Linux, ARM (`aarch64`)                      | `xxmi-<version>-linux-arm64.zip`                                          |
+| Windows, Intel/AMD                          | `xxmi-<version>-windows-x64.zip`                                          |
+| Windows on ARM (Snapdragon)                 | `xxmi-<version>-windows-arm64.zip`                                        |
+| macOS, Apple Silicon                        | `xxmi-<version>-macos-arm64.zip`, [added shortly after a release](#macos) |
+| macOS, Intel                                | `xxmi-<version>-macos-x64.zip`, [added shortly after a release](#macos)   |
 
 The commands below download the right zip and put the two programs where editors look for
 them, under their plain names `xxmi-lsp` / `xxmi`. They look up the latest version themselves.
@@ -156,10 +156,35 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc   # once; zsh is the mac
 
 Open a new terminal and check with `xxmi-lsp --version`.
 
+The macOS files are built on a maintainer's Mac and added shortly after each release. If the
+download fails with a 404, they aren't there yet: try again later, take the previous release, or
+[build from source](#build-from-source-on-a-mac). The `.vsix` gets its macOS binaries at the same
+time, so if the VS Code extension says it has no bundled server, download the `.vsix` again.
+
 The binaries aren't notarized by Apple. Files downloaded with `curl` as above run as they are.
 If you downloaded them with a browser and macOS says it "can't be opened", either allow it in
 System Settings → Privacy & Security → "Open Anyway", or run
 `xattr -d com.apple.quarantine ~/.local/bin/xxmi-lsp ~/.local/bin/xxmi`.
+
+### Build from source on a Mac
+
+You need Xcode's command line tools, Rust (rustup), Node 22.18 or newer, and pnpm:
+
+```bash
+xcode-select --install                          # once; skip if already installed
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # once: Rust
+. "$HOME/.cargo/env"                            # makes cargo available in this terminal
+git clone https://github.com/xxmi-lang/xxmi-lang.git && cd xxmi-lang
+pnpm build:binaries --target host               # writes dist/bin/xxmi and dist/bin/xxmi-lsp
+mkdir -p ~/.local/bin && cp dist/bin/xxmi dist/bin/xxmi-lsp ~/.local/bin/
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc   # once; zsh is the macOS default
+```
+
+Open a new terminal and check with `xxmi-lsp --version`. macOS doesn't quarantine a binary you
+built yourself, so it runs as it is. Wherever the steps below unzip the release zip, use the
+`editors/` folder of your clone instead. The VS Code extension for a Mac is built with
+`pnpm install && pnpm --filter ./packages/vscode run package` in the clone; it bundles
+`dist/bin/xxmi` from the step above.
 
 ## Verify the download (optional)
 

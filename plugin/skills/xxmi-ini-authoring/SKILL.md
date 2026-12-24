@@ -16,6 +16,9 @@ Run `xxmi-lsp --version` and `xxmi --version` (or `xxmi lint --help`).
 - If `xxmi-lsp` is missing, the plugin can't push diagnostics after your edits. Tell the user
   to download `xxmi-lsp` and `xxmi` for their platform from
   https://github.com/xxmi-lang/xxmi-lang/releases and put them on PATH, then restart Claude Code.
+  The macOS zips are added shortly after each release. Until then, a Mac can use the previous release,
+  or build them with `pnpm build:binaries --target host` in a clone and put `dist/bin/xxmi-lsp` and
+  `dist/bin/xxmi` on PATH.
 - Without the LSP you can still lint by hand: `xxmi lint <file or folder>`.
 
 For questions about the language itself, ask the tools rather than recalling 3DMigoto:

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    One project, six packages. Pack it once per runtime (scripts/pack-dotnet.ts does):
+    One project, one package per runtime. Pack it once for each (scripts/pack-dotnet.ts does):
 
       dotnet pack -p:NativeRid=osx-arm64 -p:XxmiBinary=/path/to/xxmi
 
