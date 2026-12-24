@@ -115,7 +115,7 @@ Use **our fork** of lupomikti's grammar (`lupomikti/tree-sitter-migoto`, MIT, v0
 Fork policy:
 
 - Keep the fork as a normal GitHub fork (so the relationship is visible), under the project's org. Keep MIT and lupomikti's copyright notice; add ours for our changes.
-- We don't open PRs to upstream. The fork should stay easy for lupomikti to pull from if they choose: small commits, each with a `test/corpus/` case, no reformatting of unrelated grammar code.
+- The fork remains our parser. General DLL syntax fixes may be offered upstream as small PRs. The fork should stay easy for lupomikti to pull from if they choose: small commits, each with a `test/corpus/` case, no reformatting of unrelated grammar code.
 - Periodically merge upstream `main` into the fork (a monthly CI job opens a PR in the fork when upstream has new commits). Resolve conflicts in favor of upstream's structure, then re-apply our fixes.
 - Keep node names compatible with upstream where possible, so their highlight and other queries keep working on our fork.
 - Vendor the fork's C sources with `pnpm grammar:update`, and pin the commit in `rust/crates/tree-sitter-migoto/SOURCE.md`.
