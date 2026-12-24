@@ -74,7 +74,12 @@ fn is_expression(
 }
 
 /// The DLL looks up the variable first. The tree has no reference on a line without a value.
-fn is_known_variable(context: &RuleContext, section: usize, name: &str, key: Span) -> bool {
+pub(super) fn is_known_variable(
+    context: &RuleContext,
+    section: usize,
+    name: &str,
+    key: Span,
+) -> bool {
     let variable = Reference {
         kind: SymbolKind::Variable,
         text: name.to_string(),

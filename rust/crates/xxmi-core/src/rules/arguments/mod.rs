@@ -74,6 +74,8 @@ fn has_issue(section: &SectionModel, line: &LineModel) -> bool {
 /// A line whose arguments are checked.
 struct Line<'a> {
     context: &'a RuleContext<'a>,
+    /// The index of its section in the file.
+    section: usize,
     /// The command or key as messages name it.
     name: String,
     value: Span,
@@ -112,6 +114,8 @@ impl<'a> Line<'a> {
 
     fn reader(&mut self) -> Reader<'_> {
         Reader {
+            context: self.context,
+            section: self.section,
             text: self.context.text,
             lookup: self.context.lookup,
             probe: self.probe,
@@ -161,6 +165,7 @@ fn line_findings(
         .unwrap_or(content);
     let mut checked = Line {
         context,
+        section: index,
         name: written_name(line, context.text).to_string(),
         value: before_semicolon(value, context.text),
         has_issue: has_issue(section, line),

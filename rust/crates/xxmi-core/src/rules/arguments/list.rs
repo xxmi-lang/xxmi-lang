@@ -5,8 +5,9 @@ use super::kinds::{Probe, describe};
 use super::members;
 use super::split::{at_commas, at_outer_commas, is_balanced, is_blank, words};
 use crate::lookup::Lookup;
-use crate::rules::Finding;
 use crate::rules::empty_group;
+use crate::rules::empty_value::is_known_variable;
+use crate::rules::{Finding, RuleContext};
 use crate::scan::Span;
 use crate::spec::{ArgumentKind, ArgumentSyntax};
 
@@ -48,6 +49,9 @@ pub struct ArgumentList<'a> {
 
 /// What the checks of a list share.
 pub struct Reader<'a> {
+    pub context: &'a RuleContext<'a>,
+    /// The index of the section in the file.
+    pub section: usize,
     pub text: &'a str,
     pub lookup: &'static Lookup,
     pub probe: &'a mut Probe,
@@ -153,7 +157,7 @@ impl ArgumentList<'_> {
             if is_blank(*argument) {
                 return place.kind == Some(ArgumentKind::Expression);
             }
-            if !reader.fits(*place, *argument) {
+            if !reader.fits(*place, *argument) || reader.has_unknown_variable(*argument) {
                 return false;
             }
         }
@@ -306,6 +310,18 @@ impl Reader<'_> {
         place
             .kind
             .is_none_or(|kind| self.probe.fits(kind, written, self.lookup))
+    }
+
+    /// Whether the argument has a variable that XM203 reports, or a name this can't look up.
+    fn has_unknown_variable(&self, argument: Span) -> bool {
+        let is_name = |c: char| c.is_alphanumeric() || matches!(c, '_' | '\\' | '.' | '-');
+        let written = argument.slice(self.text);
+
+        written.split('$').skip(1).any(|rest| {
+            let end = rest.find(|c| !is_name(c)).unwrap_or(rest.len());
+            let name = format!("${}", &rest[..end]);
+            !is_known_variable(self.context, self.section, &name, argument)
+        })
     }
 }
 
