@@ -1,9 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editNotesCommand, publish, uploadCommand } from '../../../scripts/release-macos/github.ts';
 import { writeNotes } from '../../../scripts/release-macos/notes.ts';
+import { createRunDirs } from '../../../scripts/release-macos/run-dirs.ts';
 
 /** Stands in for `gh` and the release it changes. */
 const github = vi.hoisted(() => ({
@@ -30,7 +32,22 @@ vi.mock(import('../../../scripts/release-macos/shell.ts'), async (importOriginal
 const TAG = 'v1.2.3';
 const OLD = '## Checksums\n\n| File | SHA-256 |\n|---|---|\n| `a.vsix` | `1` |';
 const NEW = OLD.replace('`1`', '`2`');
-const UPLOADS = ['a.zip', 'a.vsix', 'SHA256SUMS'].map((file) => uploadCommand(TAG, [file]));
+const FILES = ['a.zip', 'a.vsix', 'SHA256SUMS'];
+const UPLOADS = FILES.map((file) => uploadCommand(TAG, [file]));
+
+const log = vi.spyOn(console, 'log');
+
+/** The `gh` commands printed so far. */
+function printedCommands(): string[] {
+  const lines = log.mock.calls.flatMap(([text]) => String(text).split('\n'));
+  return lines.filter((line) => line.startsWith('  gh '));
+}
+
+beforeEach(() => {
+  log.mockReset();
+  github.uploaded = [];
+  github.onUpload = undefined;
+});
 
 describe('publish', () => {
   let dir: string;
@@ -48,8 +65,6 @@ describe('publish', () => {
     notes = join(dir, 'notes.md');
 
     github.body = `Notes\n\n${OLD}\n`;
-    github.uploaded = [];
-    github.onUpload = undefined;
     refreshNotes();
   });
 
@@ -74,13 +89,95 @@ describe('publish', () => {
     expect(github.body).toBe(`Edited\n\n${NEW}\n\nThanks`);
   });
 
-  it('prints the commands still to run when an upload fails', () => {
+  it('prints every command once, before the first upload', () => {
+    let printedAtFirstUpload: string[] | undefined;
+    github.onUpload = () => {
+      printedAtFirstUpload ??= printedCommands();
+    };
+
+    publishAll();
+
+    expect(printedAtFirstUpload).toEqual([
+      ...FILES.map((file) => expect.stringMatching(`release upload .* ${file}$`) as string),
+      expect.stringMatching(/release edit .*notes\.md'?$/),
+    ]);
+    expect(printedCommands()).toEqual(printedAtFirstUpload);
+  });
+
+  it('stops at a failed upload and points to the printed commands', () => {
     github.onUpload = (file) => {
       if (file === 'a.vsix') throw new Error('connection lost');
     };
 
-    expect(publishAll).toThrow(/a\.vsix\n.*SHA256SUMS\n.*release edit .*notes\.md$/);
-    expect(publishAll).not.toThrow(/a\.zip/);
+    expect(publishAll).toThrow(/^connection lost\n.*commands printed before the upload$/);
+    expect(github.uploaded).toEqual(['a.zip']);
     expect(github.body).toContain(OLD);
+  });
+});
+
+// The commands are for a POSIX shell, and the command itself runs only on macOS.
+describe.skipIf(process.platform === 'win32')('the commands of an interrupted run', () => {
+  /** Copies the files it is given to $SENT. */
+  const FAKE_GH = 'gh() { for arg; do [ ! -f "$arg" ] || cp "$arg" "$SENT" || exit 1; done; }';
+
+  let dir: string;
+  let root: string;
+  let sent: string;
+
+  /** Writes every file a run publishes, with `content` telling the runs apart. */
+  const startRun = (tag: string, content: string) => {
+    const { work, upload } = createRunDirs(root, tag);
+    const files = FILES.map((name) => join(upload, name));
+    const notes = join(work, 'notes.md');
+    for (const file of [...files, notes]) writeFileSync(file, content);
+
+    return { uploads: files.map((file) => uploadCommand(tag, [file])), notes };
+  };
+
+  const interruptRun = (tag: string, content: string): string[] => {
+    const { uploads, notes } = startRun(tag, content);
+    github.onUpload = () => {
+      throw new Error('connection lost');
+    };
+
+    expect(() => {
+      publish(uploads, editNotesCommand(tag, notes), () => undefined);
+    }).toThrow('connection lost');
+    return printedCommands();
+  };
+
+  const runInShell = (commands: string[]) => {
+    execFileSync('sh', ['-c', [FAKE_GH, ...commands].join('\n')], {
+      env: { ...process.env, SENT: sent },
+    });
+  };
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'release-macos-'));
+    root = join(dir, "it's a $HOME");
+    sent = join(dir, 'sent');
+    mkdirSync(sent);
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it.each([
+    ['a run for another tag', 'v1.2.4'],
+    ['a failed re-run for the same tag', TAG],
+  ])('upload its own files after %s', (_later, laterTag) => {
+    const commands = interruptRun(TAG, 'first run');
+    startRun(laterTag, 'later run');
+
+    runInShell(commands);
+
+    const contents = readdirSync(sent).map((name) => [
+      name,
+      readFileSync(join(sent, name), 'utf8'),
+    ]);
+    expect(Object.fromEntries(contents)).toEqual(
+      Object.fromEntries([...FILES, 'notes.md'].map((name) => [name, 'first run'])),
+    );
   });
 });
