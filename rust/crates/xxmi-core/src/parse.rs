@@ -1,5 +1,5 @@
 //! The tree-sitter parser for the grammar and the syntax issues behind XM001:
-//! ERROR and MISSING nodes, and glued flags the grammar accepts but the DLL rejects.
+//! ERROR and MISSING nodes, and flag lists the grammar accepts but the DLL rejects.
 
 use tree_sitter::{Node, Parser, Tree};
 
@@ -7,6 +7,17 @@ use crate::scan::Span;
 
 /// First non-blank line of a snippet is quoted up to this many UTF-16 code units.
 const SNIPPET_LENGTH: usize = 60;
+
+/// The settings whose flags may carry a `+` or `-` sign: the ones parse_masked_flags_field reads
+/// (IniHandler.cpp:parse_texture_override_fuzzy_match).
+const MASKED_FLAG_KEYS: [&str; 3] = [
+    "match_bind_flags",
+    "match_cpu_access_flags",
+    "match_misc_flags",
+];
+
+/// Nodes a flag can be: an item of a list, or the whole value.
+const FLAG_KINDS: [&str; 2] = ["fixed_value", "fixed_setting_key_value"];
 
 pub fn new_parser() -> Parser {
     let mut parser = Parser::new();
@@ -57,55 +68,60 @@ fn visit(node: Node, source: &str, issues: &mut Vec<SyntaxIssue>) {
     }
 }
 
-/// Flags with no space between them, such as `+write-read`. The grammar reads them as several flags,
-/// but the DLL splits only at spaces and rejects them (IniHandler.cpp:parse_masked_flags_field).
-pub fn collect_glued_flags(statement: Node, source: &str) -> Vec<SyntaxIssue> {
-    let Some(value) = flag_list(statement, source) else {
+/// Flags the grammar accepts but the DLL rejects: signed ones outside MASKED_FLAG_KEYS,
+/// and ones with nothing between them (`+write-read`), since the DLL splits a list only at spaces.
+pub fn collect_flag_issues(statement: Node, source: &str) -> Vec<SyntaxIssue> {
+    let Some((key, value)) = parsed_setting(statement, source) else {
         return Vec::new();
     };
+    let takes_signs = MASKED_FLAG_KEYS.iter().any(|k| key.eq_ignore_ascii_case(k));
 
     let mut cursor = value.walk();
     let flags: Vec<Node> = value
         .named_children(&mut cursor)
-        .filter(|child| child.kind() == "fixed_value")
+        .filter(|child| FLAG_KINDS.contains(&child.kind()))
         .collect();
 
     flags
         .chunk_by(|left, right| left.end_byte() == right.start_byte())
-        .filter(|glued| glued.len() > 1)
-        .map(|glued| glued_flags_issue(glued, source))
+        .filter_map(|glued| flag_issue(glued, takes_signs, source))
         .collect()
 }
 
-/// The value of a flag setting (`bind_flags`, `match_cpu_access_flags`, …) that parsed cleanly.
-fn flag_list<'tree>(statement: Node<'tree>, source: &str) -> Option<Node<'tree>> {
+/// The key and value of a setting that parsed cleanly.
+fn parsed_setting<'a>(statement: Node<'a>, source: &'a str) -> Option<(&'a str, Node<'a>)> {
     if statement.kind() != "setting_statement" || statement.has_error() {
         return None;
     }
 
     let key = statement.child_by_field_name("key")?;
-    let key = key.utf8_text(source.as_bytes()).ok()?;
-    if !key.to_ascii_lowercase().ends_with("flags") {
-        return None;
-    }
-    statement.child_by_field_name("value")
+    let value = statement.child_by_field_name("value")?;
+    Some((key.utf8_text(source.as_bytes()).ok()?, value))
 }
 
-fn glued_flags_issue(glued: &[Node], source: &str) -> SyntaxIssue {
-    let (first, last) = (glued[0], glued[glued.len() - 1]);
+/// The issue with one or more flags that have nothing between them, if the DLL rejects them.
+fn flag_issue(glued: &[Node], takes_signs: bool, source: &str) -> Option<SyntaxIssue> {
+    let (first, last) = (glued.first()?, glued.last()?);
     let span = Span {
         start: first.start_byte(),
         end: last.end_byte(),
     };
+    let text = span.slice(source);
+    let quoted = quote_snippet(text);
 
-    SyntaxIssue {
+    let message = if !takes_signs && text.contains(['+', '-']) {
+        format!("Unexpected sign in {quoted}: only `match_*_flags` settings accept signed flags")
+    } else if glued.len() > 1 {
+        format!("Invalid flag {quoted}: the DLL separates flags only at spaces")
+    } else {
+        return None;
+    };
+
+    Some(SyntaxIssue {
         span,
         row: first.start_position().row,
-        message: format!(
-            "Invalid flag {}: the DLL separates flags only at spaces",
-            quote_snippet(span.slice(source))
-        ),
-    }
+        message,
+    })
 }
 
 fn issue(node: Node, message: String) -> SyntaxIssue {
@@ -168,31 +184,48 @@ mod tests {
         assert_eq!(found, ["Syntax error: unexpected `this line is not valid`"]);
     }
 
-    fn glued_flags(text: &str) -> Vec<String> {
+    fn rejected_flags(text: &str) -> Vec<String> {
         let tree = new_parser().parse(text, None).expect("parses");
         let section = tree.root_node().named_child(0).expect("a section");
         let body = section.child_by_field_name("body").expect("a body");
 
         body.named_children(&mut body.walk())
-            .flat_map(|statement| collect_glued_flags(statement, text))
+            .flat_map(|statement| collect_flag_issues(statement, text))
             .map(|issue| issue.span.slice(text).to_string())
             .collect()
     }
 
     #[test]
     fn glued_flags_are_one_issue_per_run() {
-        let found =
-            glued_flags("[ResourceA]\nmisc_flags = shared+tiled-guarded tiled +read-write\n");
+        let found = rejected_flags(
+            "[TextureOverrideA]\nmatch_misc_flags = shared+tiled-guarded tiled +read-write\n",
+        );
         assert_eq!(found, ["shared+tiled-guarded", "+read-write"]);
     }
 
     #[test]
-    fn signs_outside_flag_lists_are_not_glued_flags() {
-        let settings = "[ResourceA]\nfilename = body-shared\narray = 1-2\nstride = $a-$b\n";
-        assert!(glued_flags(settings).is_empty());
+    fn masked_flag_keys_take_signs_in_any_case() {
+        for key in MASKED_FLAG_KEYS {
+            let upper = key.to_uppercase();
+            let text = format!("[TextureOverrideA]\n{key} = +shared -tiled\n{upper} = -shared\n");
+            assert!(rejected_flags(&text).is_empty(), "{key}");
+        }
+    }
+
+    #[test]
+    fn signed_flags_are_rejected_in_other_settings() {
+        let found =
+            rejected_flags("[ResourceA]\nmisc_flags = shared +tiled\nbind_flags = -decoder\n");
+        assert_eq!(found, ["+tiled", "-decoder"]);
+    }
+
+    #[test]
+    fn signs_outside_flag_lists_are_not_signed_flags() {
+        let settings = "[ResourceA]\narray = 1-2\nstride = $a-$b\n";
+        assert!(rejected_flags(settings).is_empty());
 
         let key = "[KeyA]\nkey = ctrl-read\n$a = 1,-2\n";
-        assert!(glued_flags(key).is_empty());
+        assert!(rejected_flags(key).is_empty());
     }
 
     #[test]
