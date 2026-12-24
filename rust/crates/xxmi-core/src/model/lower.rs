@@ -170,13 +170,22 @@ fn section_models(
         .collect()
 }
 
-/// Whether the lines are the text of a pattern, a replacement or declarations:
-/// `ParseShaderRegexSections` runs a `[ShaderRegex…]` section only without a `.` part in its name.
+/// Whether the lines are the text of a pattern, a replacement or declarations.
 fn holds_text(kind: Option<SymbolKind>, name: &str) -> bool {
+    shader_regex_part(kind, name).is_some()
+}
+
+/// The part after the first `.` in the name of a `[ShaderRegex…]`:
+/// `ParseShaderRegexSections` runs a section only without one.
+pub fn shader_regex_part(kind: Option<SymbolKind>, name: &str) -> Option<&str> {
+    if kind != Some(SymbolKind::ShaderRegex) {
+        return None;
+    }
+
     // A namespace can have a `.` too.
     let local = name.rsplit('\\').next().unwrap_or(name);
-    let part = local.split_once('.').map_or("", |(_, part)| part);
-    kind == Some(SymbolKind::ShaderRegex) && !part.is_empty()
+    let (_, part) = local.split_once('.')?;
+    (!part.is_empty()).then_some(part)
 }
 
 /// `Prefix\namespace\Local` for a prefixed section in a namespaced file, else the name as written.

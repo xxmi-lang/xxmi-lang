@@ -1,14 +1,17 @@
-//! XM101: a section prefix the DLL doesn't know.
+//! XM101: a section prefix or a part of a `[ShaderRegex…]` the DLL doesn't know.
 
 use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::{Finding, FixSpec, RuleContext};
-use crate::model::SectionModel;
+use crate::model::{SectionModel, shader_regex_part};
 use crate::scan::Span;
 use crate::spec::Spec;
-use crate::suggest::edit_distance;
+use crate::suggest::{did_you_mean, edit_distance};
+
+/// The parts a message suggests; a pattern before `Replace` can have more text in its name.
+const REGEX_PARTS: [&str; 3] = ["Pattern", "Pattern.Replace", "InsertDeclarations"];
 
 pub fn check(context: &RuleContext) -> Vec<Finding> {
     let spec = context.lookup.spec();
@@ -18,22 +21,50 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
         .file
         .sections
         .iter()
-        .filter(|section| section.spec.is_none())
-        .map(|section| {
-            let name = context.file.slice(section.name);
-            let suggestion = suggest_cached(spec, name, &names);
-            let hint = match &suggestion {
-                Some(found) => format!(" Did you mean a [{}…] section?", found.known),
-                None => String::new(),
-            };
-            Finding {
-                span: section.name,
-                message: format!("Unknown section type [{name}].{hint}"),
-                fix: suggestion.and_then(|found| rename_prefix(context, section, &found)),
-                severity: None,
-            }
+        .filter_map(|section| match section.spec {
+            None => Some(unknown_prefix(context, section, &names)),
+            Some(_) => unknown_regex_part(context, section),
         })
         .collect()
+}
+
+fn unknown_prefix(context: &RuleContext, section: &SectionModel, names: &[&str]) -> Finding {
+    let name = context.file.slice(section.name);
+    let suggestion = suggest_cached(context.lookup.spec(), name, names);
+    let hint = match &suggestion {
+        Some(found) => format!(" Did you mean a [{}…] section?", found.known),
+        None => String::new(),
+    };
+    Finding {
+        span: section.name,
+        message: format!("Unknown section type [{name}].{hint}"),
+        fix: suggestion.and_then(|found| rename_prefix(context, section, &found)),
+        severity: None,
+    }
+}
+
+fn unknown_regex_part(context: &RuleContext, section: &SectionModel) -> Option<Finding> {
+    let name = context.file.slice(section.name);
+    let part = shader_regex_part(section.kind, name)?;
+    if is_regex_part(part) {
+        return None;
+    }
+
+    let hint = did_you_mean(part, REGEX_PARTS);
+    let message = format!(
+        "[{name}]: a ShaderRegex has no part `{part}`, so the DLL disables the whole group.{hint}"
+    );
+    Some(Finding::new(section.name, message))
+}
+
+/// `ParseShaderRegexSections`: `Pattern`, `InsertDeclarations` or `Pattern….Replace`.
+fn is_regex_part(part: &str) -> bool {
+    // `split_string` leaves out an empty part at the end.
+    let lower = part.strip_suffix('.').unwrap_or(part).to_lowercase();
+    match lower.split_once('.') {
+        None => matches!(lower.as_str(), "pattern" | "insertdeclarations"),
+        Some((pattern, rest)) => pattern.starts_with("pattern") && rest == "replace",
+    }
 }
 
 /// Swaps the misspelt prefix for the known one, keeping the rest of the name.
@@ -167,6 +198,21 @@ fn locale_compare(a: &str, b: &str) -> Ordering {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shader_regex_has_three_kinds_of_parts() {
+        let known = [
+            "Pattern",
+            "INSERTDECLARATIONS",
+            "Pattern.Replace",
+            "Pattern2.replace",
+            "Pattern.",
+        ];
+        assert!(known.into_iter().all(is_regex_part));
+
+        let unknown = ["Pattern2", "Replace", "Pattern..Replace", ".Pattern", "."];
+        assert!(!unknown.into_iter().any(is_regex_part));
+    }
 
     #[test]
     fn locale_order_ignores_case_before_breaking_ties() {

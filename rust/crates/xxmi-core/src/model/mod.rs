@@ -7,6 +7,7 @@ pub mod mesh;
 mod types;
 
 pub use collect::ChunkAnalysis;
+pub(crate) use lower::shader_regex_part;
 pub use lower::{LowerOptions, lower_ini};
 pub use types::{
     Access, IniFile, Issue, LineModel, Reference, Scope, SectionModel, SymbolKind, Usage,

@@ -163,7 +163,7 @@ tree-sitter's recovery is heuristic. Most errors stay local, but some swallow th
 
 Lowering avoids this (M2). `scan.rs` (`scan_ini`) finds sections exactly the way the DLL's `ParseIniStream` does (a trimmed line starting with `[` is a header, `;` comments only at the start of a line, `key = value` split at the first `=`). Each section, and the preamble, is then parsed on its own (`document.rs` parses the section's text slice), keeping absolute positions. A syntax error can't cross a section boundary, which also matches the DLL, which parses sections independently.
 
-The `.Pattern`, `.Pattern….Replace` and `.InsertDeclarations` sections of a `[ShaderRegex…]` hold text (`ParseShaderRegexSections`), so nothing reads their lines. Known limit: any other suffix after a `.` is treated the same way, although the DLL then disables the whole group. Fixture: `fixtures/xxmi-dialect/shader-regex-text.ini`.
+The `.Pattern`, `.Pattern….Replace` and `.InsertDeclarations` sections of a `[ShaderRegex…]` hold text (`ParseShaderRegexSections`), so nothing reads their lines. Any other suffix after a `.` is treated the same way, and XM101 reports it, since the DLL then disables the whole group. Fixture: `fixtures/xxmi-dialect/shader-regex-text.ini`.
 
 Within a section, an error can still run on over the next lines or show up only there. The DLL reads each line on its own, so `line_issues.rs` parses the lines of a section with an error one by one, below its header, and keeps the errors of the lines that can't be read alone (`fixtures/xxmi-dialect/line-errors.ini`). A line that the section's tree already holds as one statement without an error is not parsed again, which keeps an edit in a large section fast.
 

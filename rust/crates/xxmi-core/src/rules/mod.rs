@@ -303,7 +303,7 @@ pub const RULES: [Rule; 38] = [
     rule(
         "XM101",
         Severity::Error,
-        "Unknown section prefix (not in the command-list or regular section tables)",
+        "Unknown section prefix (not in the command-list or regular section tables) or ShaderRegex part",
         unknown_section::check,
     )
     .with_fix(),

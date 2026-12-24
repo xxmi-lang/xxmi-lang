@@ -24,7 +24,7 @@ Build these in roughly this order. Severity: E = error, W = warning, I = info, H
 | XM003 | W | Preamble line other than `namespace` / `condition` (the DLL ignores it) | Comment out the line |
 | XM005 | W | Text after the `]` of a section header (the DLL ignores it) | Remove the text |
 | XM006 | W | Section header with no closing `]` | Add the `]` |
-| XM101 | E | Unknown section prefix (not in Command-list or Regular sections) | Replace the misspelt prefix with the nearest one, when only one is that close |
+| XM101 | E | Unknown section prefix (not in Command-list or Regular sections) or unknown part of a `[ShaderRegex…]` | Replace the misspelt prefix with the nearest one, when only one is that close |
 | XM102 | W | Unknown key for this section kind | Suggest nearest key |
 | XM103 | E | Bare line (no `=`) in a section that doesn't allow it | Comment out the line |
 | XM104 | W | Duplicate key not in the DLL's duplicate whitelist | Remove the later line (the DLL ignores it) |
@@ -75,7 +75,7 @@ All of XM001, XM002, XM101–XM109 and XM201–XM208 are in `rust/crates/xxmi-co
 - **XM001:** leaves the lines that XM003, XM005, XM006, XM103, XM105, XM108, XM110, XM111, XM116 and XM117 name more precisely to those rules, so a line is never reported twice. A list (`0,1`, `1,`, `0,,1`) in a `[Key…]` section is an error unless the first `type` is `cycle`, and always in `[Preset…]`: `Override::ParseIniSection` reads the whole value as one number, expression or command list, warns and doesn't apply it, while `KeyOverrideCycle::ParseIniSection` splits it. Each value gets one finding, at the first comma; on `$x = …` lines it is XM109's, on `transition_type` lines XM105's. Commas between call arguments and in `key = ,` make no list. In a cycle an item can be blank, but in `condition` and `run` a tab isn't, because `KeyOverrideCycleParam` (`Override.cpp`) skips only spaces there. A tab next to a name in `run` becomes part of the name (an expression skips it), and a comma between call arguments in `condition` ends a step like any other; both are errors. A line is judged on its own, as the DLL reads it: an error never moves to the next line, and an open or stray `if`, `elif`, `else` or `endif` is only XM106's.
 - **XM003:** the DLL's `ParseIniPreamble` reads only `namespace` and `condition` (any case) before the first section and warns "Entry outside of section" for every other line, bare lines included. Flow keywords go to XM111.
 - **XM005 / XM006:** `ParseIniSectionLine` takes the name up to the first `]`, or the rest of the line when there is none, and ignores whatever follows. A `;` after the `]` is therefore harmless and not reported; other text is (warning), since it can hide a second header such as `[A][B]`.
-- **XM101:** the DLL warns "Unknown section type" and never reads the section (`ParseIniSectionLine`, `IniHandler.cpp`). The fix compares each known prefix with the name's leading characters, as the hint does.
+- **XM101:** the DLL warns "Unknown section type" and never reads the section (`ParseIniSectionLine`, `IniHandler.cpp`). The fix compares each known prefix with the name's leading characters, as the hint does. After a `.`, a `[ShaderRegex…]` name takes only `Pattern`, `InsertDeclarations` and `Pattern….Replace`; with any other part the DLL disables the whole group (`ParseShaderRegexSections`).
 - **XM102:** unknown keys in regular sections are checked against the extracted spec. Keys vanilla 3DMigoto reads but XXMI dropped (stereo options, `mode`, …) get a message saying so. `[Profile]` is free-form. In command-list sections, only lines the grammar can't read as a command, resource copy or assignment are flagged (the DLL's "Unrecognised entry"); a misspelt keyword such as `runn` surfaces as XM001 instead.
 - **XM103:** reports lines without `=` in sections that don't allow them, with the DLL's "Malformed line" semantics (the line is dropped). A stray `else` or `endif` is XM111's.
 - **XM104:** skips global sections in included files, which the DLL lets override the main d3dx.ini. `ParseIniKeyValLine` (`IniHandler.cpp`) inserts only the first value of a key into the section's lookup map, to match `GetPrivateProfileString`, and a command-list section skips its whitelisted keys, so the later line is never read and the fix deletes just that line (its break included; a last line without one takes the preceding break instead).
@@ -161,7 +161,7 @@ Default severity: warning. Section header with no closing `]` (the DLL takes the
 
 ### XM101
 
-Default severity: error. Unknown section prefix (not in the command-list or regular section tables). Quick fix: yes, when exactly one known prefix is that close (swaps the misspelt leading characters and keeps the rest of the name; not when a section already has the new name).
+Default severity: error. Unknown section prefix (not in the command-list or regular section tables), or a part of a `[ShaderRegex…]` that the DLL doesn't have. Quick fix: yes for a prefix, when exactly one known prefix is that close (swaps the misspelt leading characters and keeps the rest of the name; not when a section already has the new name).
 
 ### XM102
 
