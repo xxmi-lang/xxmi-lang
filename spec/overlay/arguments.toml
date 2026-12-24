@@ -1,0 +1,94 @@
+# What the arguments of command-list commands and assignments are, merged over spec/generated/commands.json.
+# The extractor derives them for `draw…`, `dispatch…`, `store` and the expression functions;
+# the DLL reads the rest in a way of its own each, so they are written down here from its source.
+# docs/01-language-model.md explains the fields.
+
+[commands.run.arguments]
+syntax = "whole"
+kinds = ["section"]
+options = ["snapshotoriginaltextures", "restoreoriginaltextures"]
+sections = ["CommandList", "CustomShader"]
+source = "CommandList.cpp:ParseCommandListGeneralCommands"
+note = "The options are the DLL's own names before 1.3.2; the current ones are commands of their own."
+
+[commands.checktextureoverride.arguments]
+syntax = "whole"
+kinds = ["target"]
+source = "CommandList.cpp:ParseCheckTextureOverride"
+
+[commands.preset.arguments]
+syntax = "whole"
+kinds = ["section"]
+source = "CommandList.cpp:ParsePreset"
+
+[commands.exclude_preset.arguments]
+syntax = "whole"
+kinds = ["section"]
+source = "CommandList.cpp:ParsePreset"
+
+[commands.handling.arguments]
+syntax = "whole"
+kinds = ["option"]
+source = "CommandList.cpp:ParseCommandListGeneralCommands"
+
+[commands.special.arguments]
+syntax = "whole"
+kinds = ["option"]
+source = "CommandList.cpp:ParseCommandListGeneralCommands"
+
+[commands.reset_per_frame_limits.arguments]
+syntax = "whole"
+kinds = ["section"]
+sections = ["Resource", "CustomShader"]
+ignoresOthers = true
+source = "CommandList.cpp:ParseResetPerFrameLimits"
+
+[commands.clear.arguments]
+syntax = "spaces"
+kinds = ["target", "number", "number", "number", "number"]
+required = 1
+options = ["int", "depth", "stencil"]
+source = "CommandList.cpp:ParseClearView"
+
+[commands.analyse_options.arguments]
+syntax = "options"
+kinds = []
+options = ["enum:FrameAnalysisOptionNames"]
+source = "CommandList.cpp:FrameAnalysisChangeOptionsCommand"
+
+[commands.dump.arguments]
+syntax = "options"
+kinds = ["target"]
+source = "CommandList.cpp:ParseFrameAnalysisDump"
+
+[commands.commandlist.arguments]
+syntax = "prefixed"
+kinds = ["section"]
+options = ["enum:ResourceCopyOptionNames"]
+sections = ["CommandList", "null"]
+ignoresOthers = true
+source = "CommandList.cpp:ParseCopyCommandListCommand"
+
+[members.elementformat.value]
+syntax = "whole"
+kinds = ["format"]
+source = "CommandList.cpp:parse_layout_operation"
+
+[members.elementoffset.value]
+syntax = "whole"
+kinds = ["number"]
+source = "CommandList.cpp:parse_layout_operation"
+
+[assignments.resource]
+syntax = "words"
+kinds = ["target"]
+options = ["enum:ResourceCopyOptionNames"]
+source = "CommandList.cpp:parse_resource_copy_target_source"
+
+[assignments.filter]
+syntax = "words"
+kinds = ["section"]
+options = ["enum:ResourceCopyOptionNames"]
+sections = ["Filter", "null"]
+onlyWithRef = ["copy", "copy_desc", "copy_description", "resolve_msaa"]
+source = "CommandList.cpp:parse_filter_target_copy_source"

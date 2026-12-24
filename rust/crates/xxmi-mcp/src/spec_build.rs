@@ -17,7 +17,11 @@ pub const BUILD_TIMEOUT: Duration = Duration::from_secs(120);
 /// Each holds a whole spec model, so the memory bound matters more than the speed.
 const MAX_PARALLEL_BUILDS: usize = 1;
 
-const OVERLAYS: [(&str, &str); 3] = [
+const OVERLAYS: [(&str, &str); 4] = [
+    (
+        "arguments.toml",
+        include_str!("../../../../spec/overlay/arguments.toml"),
+    ),
     (
         "commands.toml",
         include_str!("../../../../spec/overlay/commands.toml"),

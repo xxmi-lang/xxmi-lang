@@ -367,7 +367,15 @@
       "values": [],
       "source": "CommandList.cpp:ParseCommandListGeneralCommands",
       "xxmi": true,
-      "argCount": 3
+      "arguments": {
+        "syntax": "outer_commas",
+        "kinds": [
+          "variable",
+          "target",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseStoreCommand"
+      }
     },
     {
       "name": "commandlist",
@@ -418,7 +426,14 @@
       ],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 2
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "expression",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "drawauto",
@@ -442,7 +457,15 @@
       ],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 3
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "expression",
+          "expression",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "drawindexedinstanced",
@@ -458,7 +481,17 @@
       ],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 5
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "expression",
+          "expression",
+          "expression",
+          "expression",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "drawinstanced",
@@ -467,7 +500,16 @@
       "values": [],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 4
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "expression",
+          "expression",
+          "expression",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "dispatch",
@@ -476,7 +518,15 @@
       "values": [],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 3
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "expression",
+          "expression",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "drawindexedinstancedindirect",
@@ -485,8 +535,14 @@
       "values": [],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 1,
-      "indirect": true
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "target",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "drawinstancedindirect",
@@ -495,8 +551,14 @@
       "values": [],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 1,
-      "indirect": true
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "target",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "dispatchindirect",
@@ -505,8 +567,14 @@
       "values": [],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 1,
-      "indirect": true
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "target",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "if",
@@ -880,132 +948,198 @@
   "functions": [
     {
       "name": "countbits",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "sin",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "cos",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "tan",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "asin",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "acos",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "atan",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "abs",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "sign",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "ceil",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "floor",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "trunc",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "round",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "frac",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "sqrt",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "rsqrt",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "exp",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "exp2",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "log",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "log2",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "saturate",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false
     },
     {
       "name": "random",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true,
       "gimi": false

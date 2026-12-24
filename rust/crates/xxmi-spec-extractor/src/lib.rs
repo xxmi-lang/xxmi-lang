@@ -21,7 +21,7 @@ pub use model::*;
 pub use output::serialize_spec;
 
 /// Bump when the output shape or extraction rules change, so regenerated specs are expected.
-pub const EXTRACTOR_VERSION: u32 = 4;
+pub const EXTRACTOR_VERSION: u32 = 5;
 
 /// Extracts one DLL. `strict` fails on any missing anchor (use for the XXMI DLL).
 pub fn extract_body(
@@ -54,6 +54,7 @@ pub fn extract_body(
         functions: x.step(Vec::new(), || {
             commands::functions(x.dll.file("CommandList.cpp")?, &patterns)
         })?,
+        assignments: Vec::new(),
         operators,
         enums: operators::extract_enums(&x)?,
     };

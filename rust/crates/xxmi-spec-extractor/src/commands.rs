@@ -6,7 +6,10 @@ use crate::cpp::{
     AnchorNotFound, CppFile, cached_regex, find_calls, if_blocks, split_top_level, string_literal,
 };
 use crate::dll::Extraction;
-use crate::model::{MatchKind, SpecCommand, SpecCommandValue, SpecFunction, SpecResourceMember};
+use crate::model::{
+    ArgumentKind, ArgumentSyntax, MatchKind, SpecArguments, SpecCommand, SpecCommandValue,
+    SpecFunction, SpecResourceMember,
+};
 use crate::operators::{OperatorPatterns, enum_values, group_patterns, is_function_name};
 use crate::text::integer_value;
 
@@ -61,8 +64,7 @@ fn command(m: &Match, kind: &str, source: &str, values: Vec<SpecCommandValue>) -
         source: source.to_string(),
         xxmi: false,
         gimi: true,
-        arg_count: None,
-        indirect: None,
+        arguments: None,
         form: None,
         docs: Default::default(),
     }
@@ -102,7 +104,7 @@ fn general_commands(file: &CppFile) -> Result<Vec<SpecCommand>, AnchorNotFound> 
     let source = format!("{}:{function}", file.name);
     let mut commands: Vec<SpecCommand> = Vec::new();
     for block in if_blocks(file.function_body(function)?) {
-        let arg_count = reader_arg_count(file, block.body);
+        let arguments = reader_arguments(file, block.body);
         let keys = comparisons(block.condition, KEY);
         if keys.is_empty() {
             commands.extend(value_commands(block.condition, &source));
@@ -116,7 +118,7 @@ fn general_commands(file: &CppFile) -> Result<Vec<SpecCommand>, AnchorNotFound> 
                 Some(at) => merge_values(&mut commands[at], vals),
                 None => {
                     let mut cmd = command(&key, "general", &source, vals);
-                    cmd.arg_count = arg_count;
+                    cmd.arguments = arguments.clone();
                     commands.push(cmd);
                 }
             }
@@ -180,18 +182,77 @@ static FINISHED: LazyLock<Regex> =
 static COMMA: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"ConsumeSeparator(?-u:\s)*\((?-u:\s)*SeparatorMode::Comma(?-u:\s)*\)").unwrap()
 });
+static GETTER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\.Get(Variable|Target|Expression)(?-u:\s)*\(").unwrap());
 
-/// Argument count of a command whose parser
+/// The arguments of a command whose parser
 /// (the `return ParseX(…)` in `body`) reads its value with `CommandArgumentReader`:
-/// one more than the comma separators it consumes,
+/// one part per comma separator it consumes and one more,
 /// provided it insists on consuming all input (`args.Finished()`).
-fn reader_arg_count(file: &CppFile, body: &str) -> Option<i64> {
+fn reader_arguments(file: &CppFile, body: &str) -> Option<SpecArguments> {
     let handler = HANDLER.captures(body)?.get(1)?.as_str();
     let code = file.try_function_body(handler)?;
     if !READER.is_match(code) || !FINISHED.is_match(code) {
         return None;
     }
-    Some(COMMA.find_iter(code).count() as i64 + 1)
+
+    let kinds: Option<Vec<ArgumentKind>> = COMMA.split(code).map(argument_kind).collect();
+    Some(derived_arguments(
+        ArgumentSyntax::OuterCommas,
+        kinds?,
+        format!("{}:{handler}", file.name),
+    ))
+}
+
+/// What the code between two separators reads.
+fn argument_kind(code: &str) -> Option<ArgumentKind> {
+    let getters: Vec<&str> = GETTER
+        .captures_iter(code)
+        .filter_map(|found| Some(found.get(1)?.as_str()))
+        .collect();
+
+    // A pool variable is read with `GetTarget`, next to `GetVariable` for any other one.
+    if getters.contains(&"Variable") {
+        return Some(ArgumentKind::Variable);
+    }
+    match *getters.first()? {
+        "Target" => Some(ArgumentKind::Target),
+        _ => Some(ArgumentKind::Expression),
+    }
+}
+
+fn derived_arguments(
+    syntax: ArgumentSyntax,
+    kinds: Vec<ArgumentKind>,
+    source: String,
+) -> SpecArguments {
+    SpecArguments {
+        syntax,
+        kinds,
+        required: None,
+        options: Vec::new(),
+        sections: Vec::new(),
+        only_with_ref: Vec::new(),
+        ignores_others: false,
+        source,
+        note: None,
+    }
+}
+
+/// The arguments of a `ParseDrawCommandArgs(…, indirect, nargs, …)` call:
+/// `nargs` expressions, after the buffer of an indirect call.
+fn draw_arguments(file: &CppFile, args: &[&str]) -> Option<SpecArguments> {
+    let count = usize::try_from(integer_value(args.get(4)?)?).ok()?;
+    let mut kinds = vec![ArgumentKind::Expression; count];
+    if args.get(3) == Some(&"true") {
+        kinds.insert(0, ArgumentKind::Target);
+    }
+
+    Some(derived_arguments(
+        ArgumentSyntax::Commas,
+        kinds,
+        format!("{}:ParseDrawCommandArgs", file.name),
+    ))
 }
 
 /// `ParseDrawCommand`: keyword, special values, and `ParseDrawCommandArgs(…, indirect, nargs, …)`.
@@ -205,12 +266,7 @@ fn draw_commands(file: &CppFile) -> Result<Vec<SpecCommand>, AnchorNotFound> {
         };
         let mut cmd = command(&key, "draw", &source, values(block.body, &source));
         if let Some(call) = find_calls(block.body, "ParseDrawCommandArgs").first() {
-            if let Some(count) = call.args.get(4).and_then(|a| integer_value(a)) {
-                cmd.arg_count = Some(count);
-            }
-            if call.args.get(3) == Some(&"true") {
-                cmd.indirect = Some(true);
-            }
+            cmd.arguments = draw_arguments(file, &call.args);
         }
         commands.push(cmd);
     }
@@ -340,6 +396,7 @@ fn target_members(
                 .captures_iter(inner)
                 .map(|m| m[1].to_ascii_lowercase())
                 .collect(),
+            value: None,
             source: source.clone(),
             xxmi: false,
             gimi: true,
@@ -371,7 +428,8 @@ fn all_members(x: &Extraction) -> Result<Vec<SpecResourceMember>, AnchorNotFound
     Ok(members)
 }
 
-/// Function-call operators (`sin(…)`, `saturate(…)`, …) in the `unary_operators` group.
+/// Function-call operators (`sin(…)`, `saturate(…)`, …) in the `unary_operators` group:
+/// each is applied to the one operand after it.
 pub fn functions(
     file: &CppFile,
     patterns: &OperatorPatterns,
@@ -382,6 +440,7 @@ pub fn functions(
         .filter(|p| is_function_name(p))
         .map(|name| SpecFunction {
             name: name.to_string(),
+            args: vec![ArgumentKind::Expression],
             source: format!("{}:{group}", file.name),
             xxmi: false,
             gimi: true,

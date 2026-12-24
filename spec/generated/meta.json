@@ -1,5 +1,5 @@
 {
-  "extractorVersion": 4,
+  "extractorVersion": 5,
   "dll": {
     "repository": "https://github.com/SpectrumQT/XXMI-Libs-Package",
     "commit": "9c6b40d5a12743439182f215450001a84744bd39",
