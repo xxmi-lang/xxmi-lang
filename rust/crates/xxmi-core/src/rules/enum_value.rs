@@ -2,82 +2,88 @@
 
 use super::{Finding, RuleContext, key_lists, replace_fix};
 use crate::lookup::eq_caseless;
+use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
-use crate::spec::SectionKind;
+use crate::spec::{SectionKind, SpecEnum};
 use crate::suggest::did_you_mean;
 
+const FORMATS: &str = "DXGIFormats";
+
 pub fn check(context: &RuleContext) -> Vec<Finding> {
-    let mut findings = Vec::new();
-    for section in &context.file.sections {
-        let Some(spec) = section.spec else {
-            continue;
-        };
-        for line in &section.lines {
-            let (Some(key_span), Some(value_span)) = (line.scanned.key, line.scanned.value) else {
-                continue;
-            };
-            if value_span.start == value_span.end {
-                continue;
-            }
+    let sections = context.file.sections.iter();
+    sections
+        .flat_map(|section| {
+            let lines = section.lines.iter();
+            lines.filter_map(|line| line_finding(context, section, line))
+        })
+        .collect()
+}
 
-            let key_name = if spec.kind == SectionKind::CommandList {
-                line.command.as_deref().unwrap_or("")
-            } else {
-                key_span.slice(context.text)
-            };
-            let Some(table) = context
-                .lookup
-                .key(spec, key_name)
-                .and_then(|k| enum_table_name(&k.value_type))
-            else {
-                continue;
-            };
-            let Some(table) = context.lookup.enum_table(table) else {
-                continue;
-            };
-            let values: Vec<&str> = table.values.iter().map(|v| v.name.as_str()).collect();
-            if values.is_empty() {
-                continue;
-            }
-
-            let value_span = if key_lists::is_enum_list(section, line, context.text) {
-                let Some(item) = first_unknown_item(value_span, context.text, &values) else {
-                    continue;
-                };
-                item
-            } else {
-                value_span
-            };
-
-            let written = value_span.slice(context.text);
-            let value = if table.name == "DXGIFormats" {
-                // ParseFormatString: numeric value, or a name with an optional DXGI_FORMAT_ prefix.
-                if written.bytes().all(|b| b.is_ascii_digit()) {
-                    continue;
-                }
-                strip_format_prefix(written)
-            } else {
-                written
-            };
-
-            if values.iter().any(|v| eq_caseless(v, value)) {
-                continue;
-            }
-
-            let prefix = &written[..written.len() - value.len()];
-            findings.push(Finding {
-                span: value_span,
-                message: format!(
-                    "Invalid {} \"{written}\".{}",
-                    key_span.slice(context.text),
-                    did_you_mean(value, values.iter().copied())
-                ),
-                fix: replace_fix(value_span, value, &values, prefix),
-                severity: None,
-            });
-        }
+fn line_finding(
+    context: &RuleContext,
+    section: &SectionModel,
+    line: &LineModel,
+) -> Option<Finding> {
+    let (key, value) = (line.scanned.key?, line.scanned.value?);
+    if value.start == value.end {
+        return None;
     }
-    findings
+
+    let table = enum_table(context, section, line)?;
+    let names: Vec<&str> = table.values.iter().map(|v| v.name.as_str()).collect();
+    let value = if key_lists::is_enum_list(section, line, context.text) {
+        first_unknown_item(value, context.text, &names)?
+    } else {
+        value
+    };
+
+    let written = value.slice(context.text);
+    let name = value_name(written, table)?;
+    if names.iter().any(|known| eq_caseless(known, name)) {
+        return None;
+    }
+
+    let prefix = &written[..written.len() - name.len()];
+    let message = format!(
+        "Invalid {} \"{written}\".{}",
+        key.slice(context.text),
+        did_you_mean(name, names.iter().copied())
+    );
+    Some(Finding {
+        fix: replace_fix(value, name, &names, prefix),
+        ..Finding::new(value, message)
+    })
+}
+
+/// The table that the key of `line` takes its value from, unless it is empty.
+fn enum_table(
+    context: &RuleContext,
+    section: &SectionModel,
+    line: &LineModel,
+) -> Option<&'static SpecEnum> {
+    let spec = section.spec?;
+    let key = if spec.kind == SectionKind::CommandList {
+        line.command.as_deref()?
+    } else {
+        line.scanned.key?.slice(context.text)
+    };
+
+    let key = context.lookup.key(spec, key)?;
+    let table = context
+        .lookup
+        .enum_table(enum_table_name(&key.value_type)?)?;
+    (!table.values.is_empty()).then_some(table)
+}
+
+/// What the DLL looks up in `table`, unless it takes the value as a number.
+fn value_name<'a>(written: &'a str, table: &SpecEnum) -> Option<&'a str> {
+    if table.name != FORMATS {
+        return Some(written);
+    }
+
+    // ParseFormatString: numeric value, or a name with an optional DXGI_FORMAT_ prefix.
+    let is_number = written.bytes().all(|b| b.is_ascii_digit());
+    (!is_number).then(|| strip_format_prefix(written))
 }
 
 /// A blank item is fine: that step of the cycle keeps the default.
