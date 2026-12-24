@@ -188,9 +188,9 @@ pnpm release:macos --tag vX.Y.Z --dry-run    # optional: everything except the u
 pnpm release:macos --tag vX.Y.Z
 ```
 
-It needs Rust (rustup) and a `gh` that is logged in with write access to the repo. It refuses to run unless the checkout is clean, is exactly the tag's commit and has the tag's version. It then:
+It needs Rust (rustup), a `gh` that is logged in with write access to the repo, and on Apple silicon Rosetta (`softwareupdate --install-rosetta`), because it uploads no binary it hasn't run. It refuses to run unless the checkout is clean, is exactly the tag's commit and has the tag's version. It then:
 
-1. builds `macos-x64` and `macos-arm64` with the pinned toolchain (rustup installs it and the two targets if they are missing) and runs the same smoke tests as `release.yml`; the x64 binary runs through Rosetta, and without Rosetta the command says that it was not run;
+1. builds `macos-x64` and `macos-arm64` with the pinned toolchain (rustup installs it and the two targets if they are missing) and runs the same smoke tests as `release.yml`; the x64 binary runs through Rosetta;
 2. downloads the release's `.vsix`, checks it against `SHA256SUMS` and adds the macOS binaries, leaving every other file in it as CI built it;
 3. uploads the two zips, the `.vsix` and then `SHA256SUMS`, and updates the checksum table in the release notes.
 

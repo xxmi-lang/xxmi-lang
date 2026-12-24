@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { MACOS_TARGETS } from '../../../scripts/platforms.ts';
 import { parseReleaseArgs } from '../../../scripts/release-macos/args.ts';
 import {
   type Checkout,
   type DownloadedVsix,
   type Release,
+  checkCanRunAll,
   checkCheckout,
   checkHost,
   checkRelease,
@@ -42,6 +44,28 @@ describe('checkHost', () => {
     expect(() => {
       checkHost('linux');
     }).toThrow('only be built on a Mac');
+  });
+});
+
+describe('checkCanRunAll', () => {
+  const notRunnable = (arch: string) => MACOS_TARGETS.filter((target) => target.arch === arch);
+
+  it('accepts a Mac that runs every target', () => {
+    expect(() => {
+      checkCanRunAll([]);
+    }).not.toThrow();
+  });
+
+  it('stops without Rosetta and says how to install it', () => {
+    expect(() => {
+      checkCanRunAll(notRunnable('x64'));
+    }).toThrow(/cannot run the macos-x64 binaries.*softwareupdate --install-rosetta/);
+  });
+
+  it('does not suggest Rosetta to an Intel Mac', () => {
+    expect(() => {
+      checkCanRunAll(notRunnable('arm64'));
+    }).toThrow(/cannot run the macos-arm64 binaries to test them$/);
   });
 });
 

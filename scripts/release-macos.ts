@@ -32,6 +32,7 @@ import {
 } from './release-macos/github.ts';
 import {
   type Release,
+  checkCanRunAll,
   checkCheckout,
   checkHost,
   checkRelease,
@@ -51,6 +52,7 @@ const UPLOAD = join(OUT, 'upload');
 /** Checks everything that can stop the release, before anything is built. */
 function checkedRelease(tag: string, vsixName: string): Release {
   checkHost(process.platform);
+  checkCanRunAll(MACOS_TARGETS.filter((target) => !canRun(target)));
   if (!existsSync(join(REPO, 'node_modules'))) throw new Error('run pnpm install first');
   checkAuthenticated();
 
@@ -121,7 +123,7 @@ function zipPath(version: string, target: ReleaseTarget): string {
 }
 
 function smokeTest(version: string): void {
-  for (const target of MACOS_TARGETS.filter(canRun)) {
+  for (const target of MACOS_TARGETS) {
     smokeBinary(target);
     smokeZip(zipPath(version, target), join(WORK, targetName(target)), version);
   }
@@ -138,13 +140,6 @@ function publishCommands(tag: string, version: string, vsixName: string, notes: 
     uploadCommand(tag, [join(UPLOAD, SUMS)]),
     editNotesCommand(tag, notes),
   ];
-}
-
-function reportUntested(): void {
-  for (const target of MACOS_TARGETS.filter((t) => !canRun(t))) {
-    const hint = target.arch === 'x64' ? ' (no Rosetta: softwareupdate --install-rosetta)' : '';
-    console.warn(`warning: ${targetName(target)} was built but NOT run on this Mac${hint}`);
-  }
 }
 
 function main(): void {
@@ -176,7 +171,6 @@ function main(): void {
     publish(commands);
     console.log(`\n${tag} now has the macOS files`);
   }
-  reportUntested();
 }
 
 try {

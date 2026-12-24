@@ -1,4 +1,5 @@
 /** The conditions for adding macOS files to a release. Each check throws with what to do about it. */
+import { type ReleaseTarget, targetName } from '../platforms.ts';
 
 export interface Release {
   isDraft: boolean;
@@ -31,6 +32,16 @@ export function checkHost(platform: NodeJS.Platform): void {
   if (platform !== 'darwin') {
     throw new Error(`macOS binaries can only be built on a Mac, and this is ${platform}`);
   }
+}
+
+/** Every binary is tested before it is uploaded, so this Mac has to run all of them. */
+export function checkCanRunAll(notRunnable: readonly ReleaseTarget[]): void {
+  if (notRunnable.length === 0) return;
+
+  const names = notRunnable.map(targetName).join(' and ');
+  const needsRosetta = notRunnable.some((target) => target.arch === 'x64');
+  const hint = needsRosetta ? '; install Rosetta with softwareupdate --install-rosetta' : '';
+  throw new Error(`this Mac cannot run the ${names} binaries to test them${hint}`);
 }
 
 export function checkRelease(tag: string, release: Release, requiredAssets: string[]): void {
