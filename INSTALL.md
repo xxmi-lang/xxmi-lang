@@ -22,13 +22,14 @@ Each zip holds both programs (`xxmi-lsp` and `xxmi`, `.exe` on Windows), a `LICE
 `README.txt` and an `editors/` folder with editor config (see [Neovim](#neovim) and
 [Kate](#kate)). `<version>` below is the release number, e.g. `0.1.1`.
 
-| System                                      | Zip                                       |
-| ------------------------------------------- | ----------------------------------------- |
-| Linux, Intel/AMD (`uname -m` says `x86_64`) | `xxmi-<version>-linux-x64.zip`            |
-| Linux, ARM (`aarch64`)                      | `xxmi-<version>-linux-arm64.zip`          |
-| Windows, Intel/AMD                          | `xxmi-<version>-windows-x64.zip`          |
-| Windows on ARM (Snapdragon)                 | `xxmi-<version>-windows-arm64.zip`        |
-| macOS                                       | none for now: [build it yourself](#macos) |
+| System                                      | Zip                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| Linux, Intel/AMD (`uname -m` says `x86_64`) | `xxmi-<version>-linux-x64.zip`                                            |
+| Linux, ARM (`aarch64`)                      | `xxmi-<version>-linux-arm64.zip`                                          |
+| Windows, Intel/AMD                          | `xxmi-<version>-windows-x64.zip`                                          |
+| Windows on ARM (Snapdragon)                 | `xxmi-<version>-windows-arm64.zip`                                        |
+| macOS, Apple Silicon                        | `xxmi-<version>-macos-arm64.zip`, [added shortly after a release](#macos) |
+| macOS, Intel                                | `xxmi-<version>-macos-x64.zip`, [added shortly after a release](#macos)   |
 
 The commands below download the right zip and put the two programs where editors look for
 them, under their plain names `xxmi-lsp` / `xxmi`. They look up the latest version themselves.
@@ -142,7 +143,31 @@ you run them, because they aren't code-signed. Choose "More info" → "Run anywa
 
 ## macOS
 
-No macOS release is published for now, so build the two programs from a clone of this repo.
+Apple Silicon (M1 or newer). On an Intel Mac, replace `macos-arm64` with `macos-x64`.
+
+```bash
+mkdir -p ~/.local/bin
+version=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/xxmi-lang/xxmi-lang/releases/latest | sed 's#.*/v##')
+base=https://github.com/xxmi-lang/xxmi-lang/releases/download/v$version
+curl -fL -o /tmp/xxmi.zip "$base/xxmi-$version-macos-arm64.zip"
+unzip -o /tmp/xxmi.zip xxmi xxmi-lsp -d ~/.local/bin
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc   # once; zsh is the macOS default
+```
+
+Open a new terminal and check with `xxmi-lsp --version`.
+
+The macOS files are built on a maintainer's Mac and added shortly after each release. If the
+download fails with a 404, they aren't there yet: try again later, take the previous release, or
+[build from source](#build-from-source-on-a-mac). The `.vsix` gets its macOS binaries at the same
+time, so if the VS Code extension says it has no bundled server, download the `.vsix` again.
+
+The binaries aren't notarized by Apple. Files downloaded with `curl` as above run as they are.
+If you downloaded them with a browser and macOS says it "can't be opened", either allow it in
+System Settings → Privacy & Security → "Open Anyway", or run
+`xattr -d com.apple.quarantine ~/.local/bin/xxmi-lsp ~/.local/bin/xxmi`.
+
+### Build from source on a Mac
+
 You need Xcode's command line tools, Rust (rustup), Node 22.18 or newer, and pnpm:
 
 ```bash
@@ -270,7 +295,7 @@ See [editors/kate/README.md](editors/kate/README.md) for the full steps. In shor
 ### Neovim
 
 Neovim 0.11 or newer. The release zip has an `editors/neovim/` folder with two files. Unzip
-that folder from the zip you downloaded above (`/tmp/xxmi.zip` from the steps above; on a Mac, the `editors/` folder of your clone), then copy
+that folder from the zip you downloaded above (`/tmp/xxmi.zip` on Linux and macOS), then copy
 the files into your config folder:
 
 ```bash

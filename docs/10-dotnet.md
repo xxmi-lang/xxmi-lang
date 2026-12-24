@@ -17,7 +17,7 @@ Not included yet: a `XxmiQuery` wrapper. `xxmi query` exists now (`04-cli.md`, "
 |---|---|
 | `XxmiLang.Core` | The definitions, with no process or file access: result types (`XxmiDiagnostic`, `LintResult`, `TextRange`, `QuickFix`, `TextEdit`, `HoverResult`, `XxmiLocation`, `CompletionItem`, `OutlineSymbol`, `RenameCheck`, `WorkspaceEdit`, `XxmiCodeAction`), `TextEdits.Apply`, the interfaces `IXxmiLinter` and `IXxmiLanguageService`, and `XxmiJsonContext` (System.Text.Json source generation). Reference it alone to write code or fakes against the interfaces |
 | `XxmiLang` | The implementation, depending on `XxmiLang.Core`: `XxmiLinter`, `XxmiLanguageService`, the JSON-RPC client, `XxmiBinaryLocator`, `XxmiOptions` and the exceptions |
-| `XxmiLang.Native.win-x64`, `.win-arm64`, `.linux-x64`, `.linux-arm64` | `runtimes/<rid>/native/xxmi[.exe]`: the self-contained single-file binary (about 2.6 MB; no Node needed). Each package is far below nuget.org's 250 MB limit. No macOS package is published for now |
+| `XxmiLang.Native.win-x64`, `.win-arm64`, `.linux-x64`, `.linux-arm64` | `runtimes/<rid>/native/xxmi[.exe]`: the self-contained single-file binary (about 2.6 MB; no Node needed). Each package is far below nuget.org's 250 MB limit. No macOS package is published for now (the last ones are 1.0.1): on a Mac, set `XXMI_PATH` to `xxmi` from the release's macOS zip |
 
 All target `net10.0` and have the repo's release version (`rust/Cargo.toml`, `[workspace.package]`), so the library, the binary and the CLI always match. Licence: GPL-3.0-or-later. Each package has its own README, description and tags, and release notes pointing at the GitHub release. `XxmiLang` and `XxmiLang.Core` also publish symbol packages (`.snupkg`, source-linked to GitHub) so you can step into them.
 
@@ -32,7 +32,7 @@ dotnet add package XxmiLang
 dotnet add package XxmiLang.Native.win-x64        # the platform(s) you ship
 ```
 
-Add `XxmiLang` plus one `XxmiLang.Native.<rid>` per platform your app runs on (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`; on a Mac, pack your own, see below). Each adds one binary (about 2.6 MB). If you publish per platform (`dotnet publish -r linux-x64`) NuGet only takes the matching one. There is no meta package that pulls in all four (`XxmiLang.All` existed in 0.1.1 only and was removed in 0.1.2).
+Add `XxmiLang` plus one `XxmiLang.Native.<rid>` per platform your app runs on (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`; on a Mac, use `xxmi` from the release zip through `XXMI_PATH`, or pack your own, see below). Each adds one binary (about 2.6 MB). If you publish per platform (`dotnet publish -r linux-x64`) NuGet only takes the matching one. There is no meta package that pulls in all four (`XxmiLang.All` existed in 0.1.1 only and was removed in 0.1.2).
 
 GitHub Packages (the repo's "Packages" sidebar) is a mirror for visibility. Installing from it needs a source `https://nuget.pkg.github.com/xxmi-lang/index.json` and a GitHub token with `read:packages`, even for public packages; nuget.org needs nothing, so prefer it.
 
@@ -174,9 +174,29 @@ Without `XXMI_PATH`, the tests use `dist/bin/xxmi` if it exists. CI runs the tes
 
 ## Releasing
 
-To release, bump the version in the files the last release commit touched (the VS Code `package.json`, `plugin.json`, `rust/Cargo.toml` and `Cargo.lock`) and merge to `main`. `tag-release.yml` sees the change to `version.ts`, creates the annotated tag `v<VERSION>` unless it exists, and calls `release.yml` for it (a tag pushed with `GITHUB_TOKEN` triggers no workflow, so it cannot rely on the tag push). Pushing a `v*` tag by hand still runs `release.yml` directly, and running `tag-release.yml` manually retries a bump whose tag is missing. macOS binaries are not released for now: the `binaries-macos` job that built them was removed (see `11-compatibility.md`).
+To release, bump the version in the files the last release commit touched (the VS Code `package.json`, `plugin.json`, `rust/Cargo.toml` and `Cargo.lock`) and merge to `main`. `tag-release.yml` sees the change to `version.ts`, creates the annotated tag `v<VERSION>` unless it exists, and calls `release.yml` for it (a tag pushed with `GITHUB_TOKEN` triggers no workflow, so it cannot rely on the tag push). Pushing a `v*` tag by hand still runs `release.yml` directly, and running `tag-release.yml` manually retries a bump whose tag is missing. It builds no macOS files; add those afterwards from a Mac, as described below.
 
 `release.yml` runs `scripts/pack-dotnet.ts` after the binaries are built and smoke-tests the packages on Linux and Windows. The `.nupkg` files are not attached to the GitHub release (which carries the per-platform zips and the `.vsix`); they travel to the `nuget` job as a workflow artifact and go to nuget.org from there (`XxmiLang.Core`, the runtime packages and `XxmiLang`, in that order). The `nuget` job is separate, so a failed push can be re-run on its own. The `github-packages` job (the reusable `github-packages.yml`) pushes the same artifact, in the same order, to GitHub Packages; it is independent of the `nuget` job, so neither blocks the other.
+
+### Adding the macOS files (maintainers)
+
+GitHub's macOS runners stall, so the macOS binaries are built on a Mac and added once `release.yml` has published the release:
+
+```bash
+git fetch --tags && git checkout vX.Y.Z && pnpm install
+pnpm release:macos --tag vX.Y.Z --dry-run    # optional: everything except the upload; files in dist/release-macos/upload
+pnpm release:macos --tag vX.Y.Z
+```
+
+It needs Rust (rustup) and a `gh` that is logged in with write access to the repo. It refuses to run unless the checkout is clean, is exactly the tag's commit and has the tag's version. It then:
+
+1. builds `macos-x64` and `macos-arm64` with the pinned toolchain (rustup installs it and the two targets if they are missing) and runs the same smoke tests as `release.yml`; the x64 binary runs through Rosetta, and without Rosetta the command says that it was not run;
+2. downloads the release's `.vsix`, checks it against `SHA256SUMS` and adds the macOS binaries, leaving every other file in it as CI built it;
+3. uploads the two zips, the `.vsix` and then `SHA256SUMS`, and updates the checksum table in the release notes.
+
+Running it again is safe: it replaces the macOS files. If a run stops half-way, run it again. If the `publish` job of `release.yml` is re-run for a tag, run this command again too, because the job puts back the `.vsix` and `SHA256SUMS` without macOS.
+
+The NuGet packages have no macOS runtime: this command publishes to the GitHub release only.
 
 ### Publishing (maintainers)
 

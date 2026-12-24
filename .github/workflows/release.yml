@@ -155,7 +155,7 @@ jobs:
 
       - run: pnpm --filter ./packages/vscode run package
 
-      # docs/10-dotnet.md: XxmiLang.Core, XxmiLang.Native.<rid> for the six targets, XxmiLang.
+      # docs/10-dotnet.md: XxmiLang.Core, XxmiLang.Native.<rid> for the four targets, XxmiLang.
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x

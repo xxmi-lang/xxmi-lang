@@ -6,9 +6,11 @@ This page is the contract for tools that embed `xxmi`: a bundling app, an editor
 
 Asset names and zip contents are part of the contract.
 
-- `xxmi-<version>-<target>.zip`, one per released target: `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`. macOS has no zip for now (a Mac builds its own, see INSTALL.md#macos). Adding or dropping a target changes this list.
+- `xxmi-<version>-<target>.zip`, one per released target: `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. Adding or dropping a target changes this list.
 - `xxmi-lang-<version>.vsix`, the VS Code extension.
 - `SHA256SUMS`, the SHA-256 of every zip and the vsix.
+
+The macOS files are built on a maintainer's Mac and added shortly after the release is published. Until then the two macOS zips are missing and the `.vsix` has no macOS binary. Adding them replaces the `.vsix` and `SHA256SUMS`, so a tool that pins or caches the `.vsix` hash must read `SHA256SUMS` again; the Windows and Linux zips don't change.
 
 Each zip holds:
 

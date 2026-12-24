@@ -31,7 +31,7 @@ function serverOptions(context: vscode.ExtensionContext): ServerOptions | undefi
 
   const relative = bundledBinaryPath(process.platform, process.arch);
   const command = relative && context.asAbsolutePath(relative);
-  // The released VSIX has no binary for macOS, so the path can be listed but absent.
+  // The macOS binaries are added to a released VSIX after publication: an earlier download lacks them.
   if (!command || !existsSync(command)) {
     void vscode.window.showErrorMessage(
       `XXMI: no bundled server for ${process.platform}-${process.arch}. Build it with "pnpm build:binaries --target host" and set "xxmi.lsp.path" to the full path of dist/bin/xxmi-lsp.`,

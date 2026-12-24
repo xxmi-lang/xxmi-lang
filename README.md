@@ -20,7 +20,7 @@ The language rules aren't hand-written: they're extracted from the XXMI DLL sour
 
 ## Install
 
-**Step-by-step for Arch / CachyOS, other Linux distros and Windows (macOS: build from source):
+**Step-by-step for Arch / CachyOS, other Linux distros, Windows and macOS:
 [INSTALL.md](INSTALL.md).**
 
 In short, download from the [latest release](https://github.com/xxmi-lang/xxmi-lang/releases/latest):
@@ -31,8 +31,9 @@ In short, download from the [latest release](https://github.com/xxmi-lang/xxmi-l
 | `xxmi-lang-<version>.vsix`       | the VS Code extension (server included)                                                                                                                        |
 | `SHA256SUMS`                     | checksums of the files above                                                                                                                                   |
 
-Targets: `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`. There is no macOS release
-for now; [build it from source](INSTALL.md#macos). The programs are self-contained (no Node needed). Unzip and put `xxmi` and
+Targets: `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64`,
+`macos-arm64`. The macOS files are built on a maintainer's Mac and added shortly after each release
+(see [INSTALL.md](INSTALL.md#macos)). The programs are self-contained (no Node needed). Unzip and put `xxmi` and
 `xxmi-lsp` on your `PATH`; INSTALL.md has copy-paste commands for each system. The .NET
 library (`XxmiLang`) is on [nuget.org](https://www.nuget.org/packages/XxmiLang) (mirrored to GitHub Packages), see [docs/10-dotnet.md](docs/10-dotnet.md).
 

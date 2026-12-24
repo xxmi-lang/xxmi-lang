@@ -136,10 +136,10 @@ namespace XxmiLang
             return new XxmiBinaryNotFoundException(message, tried);
         }
 
-        /// <summary>No macOS runtime package is published for now, so a Mac is told to build xxmi itself.</summary>
+        /// <summary>No macOS runtime package is published for now, so a Mac is told where else to get xxmi.</summary>
         private static string MacOsNote(string? rid) =>
             rid is not null && rid.StartsWith("osx-", StringComparison.Ordinal)
-                ? " No macOS package is published for now: build xxmi with pnpm build:binaries --target host (docs/10-dotnet.md) and set XXMI_PATH to dist/bin/xxmi."
+                ? " No macOS package is published for now: take xxmi from the macOS zip of the GitHub release, or build it with pnpm build:binaries --target host (docs/10-dotnet.md), and set XXMI_PATH to it."
                 : string.Empty;
 
         private static bool IsWindows() => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
