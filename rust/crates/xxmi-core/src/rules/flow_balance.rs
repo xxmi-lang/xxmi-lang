@@ -1,6 +1,6 @@
 //! XM106: `if`/`elif`/`else`/`endif` that don't pair up in a command list.
 
-use super::keywords::{FlowKeyword, flow_keyword};
+use super::keywords::{FlowKeyword, flow_keyword, written_keyword};
 use super::{Finding, FixSpec, RuleContext, insert_line_after};
 use crate::model::SectionModel;
 use crate::scan::Span;
@@ -39,15 +39,18 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
                     "`endif` without a matching `if`".to_string(),
                 )),
                 (_, None) => {
-                    let first = text.split(char::is_whitespace).next().unwrap_or("");
+                    let written = written_keyword(keyword, text);
                     findings.push(Finding::new(
                         content,
-                        format!("`{first}` without a matching `if`"),
+                        format!("`{written}` without a matching `if`"),
                     ));
                 }
                 (_, Some(top)) if top.saw_else => findings.push(Finding::new(
                     content,
-                    format!("`{}` after `else` in the same `if` block", keyword.as_str()),
+                    format!(
+                        "`{}` after `else` in the same `if` block",
+                        written_keyword(keyword, text)
+                    ),
                 )),
                 (FlowKeyword::Else, Some(top)) => top.saw_else = true,
                 (_, Some(_)) => {}

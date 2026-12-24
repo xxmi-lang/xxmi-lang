@@ -45,6 +45,19 @@ pub fn flow_keyword(line: &LineModel, text: &str) -> Option<FlowKeyword> {
     }
 }
 
+/// The keyword as the line spells it: an `elif` can be written `else if`.
+pub fn written_keyword(keyword: FlowKeyword, content: &str) -> &str {
+    let spelling = ELIF_FORMS
+        .into_iter()
+        .find(|form| {
+            content
+                .get(..form.len())
+                .is_some_and(|head| head.eq_ignore_ascii_case(form))
+        })
+        .unwrap_or(keyword.as_str());
+    &content[..spelling.len()]
+}
+
 /// A flow keyword where the DLL doesn't read flow control: the preamble (`None`)
 /// or a section that isn't a command list (`ParseCommandList` only runs on those).
 /// Unknown sections are left to XM101.
@@ -100,5 +113,12 @@ mod tests {
         assert!(starts_with_variable("$a = 1"));
         assert!(starts_with_variable("local $a = 1"));
         assert!(!starts_with_variable("local a = 1"));
+    }
+
+    #[test]
+    fn elif_is_named_as_it_is_written() {
+        assert_eq!(written_keyword(FlowKeyword::Elif, "Else If $a"), "Else If");
+        assert_eq!(written_keyword(FlowKeyword::Elif, "elif $a"), "elif");
+        assert_eq!(written_keyword(FlowKeyword::Else, "else"), "else");
     }
 }

@@ -392,15 +392,29 @@
     }
   },
   {
+    "id": "XM105",
+    "message": "Invalid type \"hold, cycle\".",
+    "range": {
+      "start": {
+        "line": 73,
+        "character": 7
+      },
+      "end": {
+        "line": 73,
+        "character": 18
+      }
+    }
+  },
+  {
     "id": "XM109",
     "message": "Malformed expression: `,` in the value: only a key with `type = cycle` takes a list",
     "range": {
       "start": {
-        "line": 71,
+        "line": 77,
         "character": 9
       },
       "end": {
-        "line": 71,
+        "line": 77,
         "character": 10
       }
     }
@@ -410,11 +424,11 @@
     "message": "Malformed expression: `,` in the value: only a key with `type = cycle` takes a list",
     "range": {
       "start": {
-        "line": 72,
+        "line": 78,
         "character": 10
       },
       "end": {
-        "line": 72,
+        "line": 78,
         "character": 11
       }
     }
@@ -424,11 +438,11 @@
     "message": "Syntax error: `,` in the value: only a key with `type = cycle` takes a list",
     "range": {
       "start": {
-        "line": 73,
+        "line": 79,
         "character": 6
       },
       "end": {
-        "line": 73,
+        "line": 79,
         "character": 7
       }
     }
@@ -438,11 +452,11 @@
     "message": "Syntax error: `,` in the value: only a key with `type = cycle` takes a list",
     "range": {
       "start": {
-        "line": 74,
+        "line": 80,
         "character": 16
       },
       "end": {
-        "line": 74,
+        "line": 80,
         "character": 17
       }
     }
@@ -452,11 +466,11 @@
     "message": "Invalid transition_type \"linear,cosine\".",
     "range": {
       "start": {
-        "line": 75,
+        "line": 81,
         "character": 18
       },
       "end": {
-        "line": 75,
+        "line": 81,
         "character": 31
       }
     }
@@ -466,11 +480,11 @@
     "message": "Syntax error: `,` in the value: only a key with `type = cycle` takes a list",
     "range": {
       "start": {
-        "line": 76,
+        "line": 82,
         "character": 22
       },
       "end": {
-        "line": 76,
+        "line": 82,
         "character": 23
       }
     }
@@ -480,11 +494,11 @@
     "message": "Syntax error: `,` in the value: only a key with `type = cycle` takes a list",
     "range": {
       "start": {
-        "line": 77,
+        "line": 83,
         "character": 22
       },
       "end": {
-        "line": 77,
+        "line": 83,
         "character": 23
       }
     }
@@ -494,11 +508,11 @@
     "message": "Unknown key `type` in [PresetCycle]; the DLL ignores it.",
     "range": {
       "start": {
-        "line": 81,
+        "line": 87,
         "character": 0
       },
       "end": {
-        "line": 81,
+        "line": 87,
         "character": 4
       }
     }
@@ -508,11 +522,11 @@
     "message": "Malformed expression: `,` in the value: only a key with `type = cycle` takes a list",
     "range": {
       "start": {
-        "line": 82,
+        "line": 88,
         "character": 9
       },
       "end": {
-        "line": 82,
+        "line": 88,
         "character": 10
       }
     }

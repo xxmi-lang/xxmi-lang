@@ -85,7 +85,7 @@
   },
   {
     "id": "XM106",
-    "message": "`else` without a matching `if`",
+    "message": "`else if` without a matching `if`",
     "range": {
       "start": {
         "line": 23,
@@ -127,7 +127,7 @@
   },
   {
     "id": "XM106",
-    "message": "`elif` after `else` in the same `if` block",
+    "message": "`else if` after `else` in the same `if` block",
     "range": {
       "start": {
         "line": 33,
@@ -183,7 +183,7 @@
   },
   {
     "id": "XM106",
-    "message": "`else` without a matching `if`",
+    "message": "`else if` without a matching `if`",
     "range": {
       "start": {
         "line": 41,

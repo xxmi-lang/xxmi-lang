@@ -3,7 +3,8 @@
 
 use super::keywords::{is_expression_line, is_misplaced_flow};
 use super::{
-    Finding, RuleContext, bare_line, header, integer_list, key_lists, match_flags, outside_section,
+    Finding, RuleContext, bare_line, enum_value, header, integer_list, key_lists, match_flags,
+    outside_section,
 };
 use crate::encoding::Encoding;
 use crate::model::{Issue, LineModel, SectionModel};
@@ -24,6 +25,7 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
             line.is_none_or(|line| outside_section::is_honoured(line, context.text))
         });
 
+    let invalid_names = &enum_value::check(context);
     let sections = file.sections.iter().flat_map(|section| {
         section_issues(context, section)
             .into_iter()
@@ -31,7 +33,7 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
                 let line = line_of(&section.lines, &issue);
                 (issue, line)
             })
-            .filter(move |(issue, line)| !is_claimed(context, section, issue, *line))
+            .filter(move |(issue, line)| !is_claimed(context, section, issue, *line, invalid_names))
     });
     preamble.chain(sections).collect()
 }
@@ -47,12 +49,13 @@ fn section_issues(context: &RuleContext, section: &SectionModel) -> Vec<Issue> {
     issues
 }
 
-/// Whether XM005, XM006, XM103, XM110, XM111, XM116 or XM117 reports the line the issue starts on.
+/// Whether XM005, XM006, XM103, XM105, XM110, XM111, XM116 or XM117 reports the line the issue starts on.
 fn is_claimed(
     context: &RuleContext,
     section: &SectionModel,
     issue: &Issue,
     line: Option<&LineModel>,
+    invalid_names: &[Finding],
 ) -> bool {
     let Some(line) = line else {
         return issue.line == section.header.line
@@ -64,6 +67,12 @@ fn is_claimed(
         || is_misplaced_flow(Some(section), line, context.text)
         || !match_flags::line_findings(context, section, line).is_empty()
         || integer_list::line_finding(context, section, line).is_some()
+        || invalid_names.iter().any(|found| is_on_line(found, line))
+}
+
+fn is_on_line(found: &Finding, line: &LineModel) -> bool {
+    let content = line.scanned.content;
+    (content.start..content.end).contains(&found.span.start)
 }
 
 fn line_of<'a>(lines: &'a [LineModel], issue: &Issue) -> Option<&'a LineModel> {

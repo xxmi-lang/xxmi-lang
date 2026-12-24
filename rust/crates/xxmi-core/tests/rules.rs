@@ -471,6 +471,7 @@ fn stray_lines_are_reported_once_under_their_own_rule() {
                     id,
                     "XM102"
                         | "XM103"
+                        | "XM105"
                         | "XM106"
                         | "XM109"
                         | "XM110"
