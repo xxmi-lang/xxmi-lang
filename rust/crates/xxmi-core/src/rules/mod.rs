@@ -30,6 +30,7 @@ mod missing_file;
 mod missing_include;
 mod no_hash;
 mod outside_section;
+mod reparse;
 mod setting_inside_if;
 mod slotfix_copy;
 mod stray_flow;

@@ -139,7 +139,7 @@ fn is_dynamic_key(spec: &SpecSection, key: &str) -> bool {
 }
 
 /// `^[xyzw]\d{0,3}$`, case-insensitively (the grammar's `ini_parameter`).
-fn is_ini_param(key: &str) -> bool {
+pub(super) fn is_ini_param(key: &str) -> bool {
     let mut chars = key.chars();
     let letter = chars
         .next()

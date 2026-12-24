@@ -1,41 +1,76 @@
 //! Comma lists in key sections, which the DLL reads only with `type = cycle`.
 
 use super::RuleContext;
+use super::unknown_key::is_ini_param;
 use crate::lookup::eq_caseless;
 use crate::model::{Issue, LineModel, SectionModel, SymbolKind};
 use crate::scan::Span;
 
-const TRAILING_COMMA: &str =
-    "Syntax error: `,` after the value: only a key with `type = cycle` takes a list";
+const LIST_OUTSIDE_CYCLE: &str =
+    "Syntax error: `,` in the value: only a key with `type = cycle` takes a list";
+const TAB_STEP: &str = "Syntax error: a tab doesn't make a blank step: the DLL skips only spaces";
 
 /// Settings a cycle reads as lists, next to variables, ini params and `ENUM_LISTS`
 /// (`KeyOverrideCycle::ParseIniSection`).
 const LIST_SETTINGS: [&str; 4] = ["transition", "release_transition", "condition", "run"];
 
-/// Lists of enum names, which XM105 checks in every key section.
+/// The lists where a tab counts as text; numbers are read with `sscanf`, which skips it.
+const TEXT_LISTS: [&str; 2] = ["condition", "run"];
+
+/// Lists of enum names, which XM105 checks.
 const ENUM_LISTS: [&str; 2] = ["transition_type", "release_transition_type"];
 
-/// Commas at the end of a value in a key section that isn't a cycle.
-/// The grammar takes them because it doesn't look at `type`,
+/// A list that the DLL doesn't read as written.
+pub(super) struct RejectedList<'a> {
+    pub line: &'a LineModel,
+    span: Span,
+    message: &'static str,
+}
+
+impl RejectedList<'_> {
+    /// `None` for a list of enum names: XM105 reports it.
+    pub(super) fn issue(&self) -> Option<Issue> {
+        if has_command(self.line, &ENUM_LISTS) {
+            return None;
+        }
+
+        Some(Issue {
+            span: self.span,
+            line: self.line.scanned.line,
+            message: self.message.to_string(),
+        })
+    }
+}
+
+/// Lists outside a cycle, and tabs for a blank step in one.
+/// The grammar takes both in a key section because it doesn't look at `type`,
 /// but `Override::ParseIniSection` reads the whole value and rejects it.
-pub(super) fn trailing_comma_issues(context: &RuleContext, section: &SectionModel) -> Vec<Issue> {
-    if section.kind != Some(SymbolKind::Key) || is_cycle(section, context.text) {
+pub(super) fn rejected_lists<'a>(
+    context: &RuleContext,
+    section: &'a SectionModel,
+) -> Vec<RejectedList<'a>> {
+    if !matches!(section.kind, Some(SymbolKind::Key | SymbolKind::Preset)) {
         return Vec::new();
     }
 
+    let text = context.text;
+    let is_cycle = section.kind == Some(SymbolKind::Key) && is_cycle(section, text);
     section
         .lines
         .iter()
-        .filter(|line| {
-            line.statement.as_deref() == Some("key_assignment_statement")
-                || has_command(line, &LIST_SETTINGS)
-        })
-        .filter(|line| !section.issues.iter().any(|i| i.line == line.scanned.line))
+        .filter(|line| is_listable(line))
         .filter_map(|line| {
-            Some(Issue {
-                span: trailing_comma(line, context.text)?,
-                line: line.scanned.line,
-                message: TRAILING_COMMA.to_string(),
+            let list = list_span(line, text)?;
+            let (span, message) = if is_cycle {
+                (tab_step(line, list, text)?, TAB_STEP)
+            } else {
+                (list_comma(list, text)?, LIST_OUTSIDE_CYCLE)
+            };
+
+            Some(RejectedList {
+                line,
+                span,
+                message,
             })
         })
         .collect()
@@ -81,16 +116,53 @@ fn has_command(line: &LineModel, names: &[&str]) -> bool {
         .is_some_and(|command| names.contains(&command))
 }
 
-/// The comma that ends the value, not counting a comment after it.
-fn trailing_comma(line: &LineModel, text: &str) -> Option<Span> {
+fn is_listable(line: &LineModel) -> bool {
+    line.command
+        .as_deref()
+        .is_some_and(|command| command.starts_with('$') || is_ini_param(command))
+        || has_command(line, &LIST_SETTINGS)
+        || has_command(line, &ENUM_LISTS)
+}
+
+/// The value without a comment after it.
+fn list_span(line: &LineModel, text: &str) -> Option<Span> {
     let value = line.scanned.value?;
     let end = line.comment.unwrap_or(value.end);
     let code = text.get(value.start..end)?.trim_end();
-    let start = value.start + code.strip_suffix(',')?.len();
+
+    Some(Span {
+        start: value.start,
+        end: value.start + code.len(),
+    })
+}
+
+/// The first comma that isn't between the arguments of a call such as `PoolA->Find($a, 1)`.
+fn list_comma(list: Span, text: &str) -> Option<Span> {
+    let mut depth = 0_usize;
+    let offset = list.slice(text).find(|c| {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        c == ',' && depth == 0
+    })?;
+    let start = list.start + offset;
 
     Some(Span {
         start,
         end: start + 1,
+    })
+}
+
+fn tab_step(line: &LineModel, list: Span, text: &str) -> Option<Span> {
+    if !has_command(line, &TEXT_LISTS) {
+        return None;
+    }
+
+    items(list, text).find(|item| {
+        let written = item.slice(text);
+        !written.is_empty() && written.trim().is_empty()
     })
 }
 
@@ -108,5 +180,20 @@ mod tests {
 
         let found: Vec<&str> = items(value, text).map(|item| item.slice(text)).collect();
         assert_eq!(found, ["linear", "cosine", "", ""]);
+    }
+
+    #[test]
+    fn only_a_comma_outside_a_call_makes_a_list() {
+        let comma = |text: &str| {
+            let list = Span {
+                start: 0,
+                end: text.len(),
+            };
+            list_comma(list, text).map(|span| span.start)
+        };
+
+        assert_eq!(comma("0,1"), Some(1));
+        assert_eq!(comma("PoolA->Find($a, (1)) == 1"), None);
+        assert_eq!(comma("PoolA->Find($a, 1) == 1, $b"), Some(23));
     }
 }

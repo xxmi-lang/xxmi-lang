@@ -2,10 +2,10 @@
 //! expression line is XM109, anywhere else XM001.
 
 use super::keywords::{is_expression_line, is_misplaced_flow};
-use super::stray_flow::issues_without_stray_flow;
+use super::reparse::issues_without;
 use super::{
     Finding, RuleContext, bare_line, flow_balance, header, integer_list, key_lists, match_flags,
-    outside_section,
+    outside_section, stray_flow,
 };
 use crate::encoding::Encoding;
 use crate::model::{Issue, LineModel, SectionModel};
@@ -28,9 +28,8 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
 
     let imbalances = flow_balance::check(context);
     let sections = file.sections.iter().flat_map(|section| {
-        issues_without_stray_flow(context, section, &imbalances)
+        section_issues(context, section, &imbalances)
             .into_iter()
-            .chain(key_lists::trailing_comma_issues(context, section))
             .map(move |issue| {
                 let line = line_of(&section.lines, &issue);
                 (issue, line)
@@ -38,6 +37,26 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
             .filter(move |(issue, line)| !is_claimed(context, section, issue, *line))
     });
     preamble.chain(sections).collect()
+}
+
+/// The section's syntax issues, with one at most on a stray flow keyword or a rejected list.
+fn section_issues(
+    context: &RuleContext,
+    section: &SectionModel,
+    imbalances: &[Finding],
+) -> Vec<Issue> {
+    let stray = stray_flow::stray_lines(context, section, imbalances);
+    let lists = key_lists::rejected_lists(context, section);
+    let reported: Vec<Span> = stray
+        .iter()
+        .copied()
+        .chain(lists.iter().map(|list| list.line))
+        .map(|line| line.scanned.content)
+        .collect();
+
+    let mut issues = issues_without(context, section, &reported);
+    issues.extend(lists.iter().filter_map(key_lists::RejectedList::issue));
+    issues
 }
 
 /// Whether XM005, XM006, XM103, XM110, XM111, XM116 or XM117 reports the line the issue starts on.
