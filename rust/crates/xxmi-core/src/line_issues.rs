@@ -278,9 +278,10 @@ fn block_around(code: &str) -> (&'static str, &'static str) {
 /// The issues that start on the line; `None` if there are none or one runs past its end.
 fn issues_within(issues: &[SyntaxIssue], line: &CodeLine) -> Option<Vec<SyntaxIssue>> {
     let end = line.start + line.code.len();
-    let on_line: Vec<SyntaxIssue> = issues
+    let first = issues.partition_point(|issue| issue.row < line.row);
+    let on_line: Vec<SyntaxIssue> = issues[first..]
         .iter()
-        .filter(|issue| issue.row == line.row)
+        .take_while(|issue| issue.row == line.row)
         .cloned()
         .collect();
 

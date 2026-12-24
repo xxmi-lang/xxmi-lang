@@ -210,28 +210,46 @@ mod tests {
         assert!(!result.files[0].diagnostics.is_empty());
     }
 
-    #[test]
-    fn gives_up_in_the_middle_of_a_file() {
-        let lines = 500;
-        let text = format!("[CommandListA]\n{}", "$a = sin(1)\n".repeat(lines));
+    /// Lints a command list of `lines` until `keep_going` was asked `limit` times.
+    /// Returns the result and how often it was asked.
+    fn lint_until(limit: usize, lines: &str) -> (Result<LintResult, LintError>, usize) {
+        let text = format!("[CommandListA]\n{lines}");
         let files = [(PathBuf::from("/xxmi-virtual/Mods/A/mod.ini"), text)];
+        let options = LintOptions::bundled();
 
         let asked = Cell::new(0);
-        let lint_until = |limit: usize| {
-            asked.set(0);
-            let keep_going = || {
-                asked.set(asked.get() + 1);
-                asked.get() <= limit
-            };
-            let options = LintOptions::bundled();
-            lint_texts_while(&files, &options, &ConfigLoader::disabled(), &keep_going)
+        let keep_going = || {
+            asked.set(asked.get() + 1);
+            asked.get() <= limit
         };
+        let result = lint_texts_while(&files, &options, &ConfigLoader::disabled(), &keep_going);
+        (result, asked.get())
+    }
 
-        assert!(lint_until(usize::MAX).is_ok());
-        assert!(asked.get() > lines);
+    #[test]
+    fn gives_up_in_the_middle_of_a_file() {
+        let count = 500;
+        let lines = "$a = sin(1)\n".repeat(count);
 
-        let limit = lines / 2;
-        assert!(matches!(lint_until(limit), Err(LintError::Cancelled)));
-        assert!(asked.get() < limit + 5);
+        let (result, asked) = lint_until(usize::MAX, &lines);
+        assert!(result.is_ok());
+        assert!(asked > count);
+
+        let limit = count / 2;
+        let (result, asked) = lint_until(limit, &lines);
+        assert!(matches!(result, Err(LintError::Cancelled)));
+        assert!(asked < limit + 5);
+    }
+
+    #[test]
+    fn gives_up_between_lines_with_syntax_errors() {
+        let count = 500;
+        let lines = "$a = 1 +\n".repeat(count);
+
+        // XM108 has asked once per line by then, so the limit falls into the syntax rules.
+        let limit = count + count / 2;
+        let (result, asked) = lint_until(limit, &lines);
+        assert!(matches!(result, Err(LintError::Cancelled)));
+        assert!(asked < limit + 5);
     }
 }
