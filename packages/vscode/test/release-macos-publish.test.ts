@@ -12,8 +12,8 @@ const github = vi.hoisted(() => ({
   onUpload: undefined as ((file: string) => void) | undefined,
 }));
 
-vi.mock('../../../scripts/release-macos/shell.ts', () => ({
-  REPO: '/repo',
+vi.mock(import('../../../scripts/release-macos/shell.ts'), async (importOriginal) => ({
+  ...(await importOriginal()),
   capture: () => JSON.stringify({ body: github.body }),
   run: (_command: string, args: string[]) => {
     const file = args.at(-1) ?? '';

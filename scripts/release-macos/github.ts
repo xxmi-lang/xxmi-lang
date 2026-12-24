@@ -1,4 +1,4 @@
-import { REPO, capture, run } from './shell.ts';
+import { REPO, capture, commandLine, run } from './shell.ts';
 import type { Release } from './guards.ts';
 
 const GITHUB_REPO = 'xxmi-lang/xxmi-lang';
@@ -87,5 +87,5 @@ export function publish(uploads: string[][], editNotes: string[], refreshNotes: 
 }
 
 export function describe(commands: string[][]): string {
-  return commands.map((command) => `  gh ${command.join(' ')}`).join('\n');
+  return commands.map((command) => `  ${commandLine('gh', command)}`).join('\n');
 }
