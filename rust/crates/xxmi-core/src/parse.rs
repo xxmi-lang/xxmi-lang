@@ -41,10 +41,13 @@ fn visit(node: Node, source: &str, issues: &mut Vec<SyntaxIssue>) {
     }
     if node.is_error() {
         let text = node.utf8_text(source.as_bytes()).unwrap_or_default();
-        issues.push(issue(
+        let mut found = issue(
             node,
             format!("Syntax error: unexpected {}", quote_snippet(text)),
-        ));
+        );
+        // The grammar's error token takes the line break, but the next line is not part of the error.
+        found.span.end = found.span.start + text.trim_end_matches(['\r', '\n']).len();
+        issues.push(found);
         return;
     }
 

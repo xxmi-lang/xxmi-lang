@@ -4,11 +4,11 @@
     "message": "[ResourceBody] is never referenced",
     "range": {
       "start": {
-        "line": 17,
+        "line": 21,
         "character": 1
       },
       "end": {
-        "line": 17,
+        "line": 21,
         "character": 13
       }
     }
@@ -18,11 +18,11 @@
     "message": "File not found: body-shared",
     "range": {
       "start": {
-        "line": 18,
+        "line": 22,
         "character": 11
       },
       "end": {
-        "line": 18,
+        "line": 22,
         "character": 22
       }
     }
@@ -32,11 +32,11 @@
     "message": "[ResourceFace] is never referenced",
     "range": {
       "start": {
-        "line": 20,
+        "line": 24,
         "character": 1
       },
       "end": {
-        "line": 20,
+        "line": 24,
         "character": 13
       }
     }
@@ -46,11 +46,11 @@
     "message": "File not found: 01 face (copy)",
     "range": {
       "start": {
-        "line": 21,
+        "line": 25,
         "character": 11
       },
       "end": {
-        "line": 21,
+        "line": 25,
         "character": 25
       }
     }
@@ -60,11 +60,11 @@
     "message": "[ResourceHair] is never referenced",
     "range": {
       "start": {
-        "line": 23,
+        "line": 27,
         "character": 1
       },
       "end": {
-        "line": 23,
+        "line": 27,
         "character": 13
       }
     }
@@ -74,12 +74,68 @@
     "message": "File not found: .\\Hair+Acc\\頭发-v1.2.bak",
     "range": {
       "start": {
-        "line": 24,
+        "line": 28,
         "character": 11
       },
       "end": {
-        "line": 24,
+        "line": 28,
         "character": 33
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[ResourceEyes] is never referenced",
+    "range": {
+      "start": {
+        "line": 30,
+        "character": 1
+      },
+      "end": {
+        "line": 30,
+        "character": 13
+      }
+    }
+  },
+  {
+    "id": "XM208",
+    "message": "File not found: $eyes $2",
+    "range": {
+      "start": {
+        "line": 31,
+        "character": 11
+      },
+      "end": {
+        "line": 31,
+        "character": 19
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[ResourceArms] is never referenced",
+    "range": {
+      "start": {
+        "line": 33,
+        "character": 1
+      },
+      "end": {
+        "line": 33,
+        "character": 13
+      }
+    }
+  },
+  {
+    "id": "XM208",
+    "message": "File not found: =arms",
+    "range": {
+      "start": {
+        "line": 34,
+        "character": 11
+      },
+      "end": {
+        "line": 34,
+        "character": 16
       }
     }
   },
@@ -88,11 +144,11 @@
     "message": "[CustomShaderGlow] is never referenced",
     "range": {
       "start": {
-        "line": 26,
+        "line": 36,
         "character": 1
       },
       "end": {
-        "line": 26,
+        "line": 36,
         "character": 17
       }
     }
