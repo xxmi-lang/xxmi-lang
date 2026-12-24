@@ -1,5 +1,5 @@
-//! A flow keyword without its condition, with text it doesn't take or with other blanks than
-//! `ParseCommandListFlowControl` compares the line with.
+//! A flow keyword that `ParseCommandListFlowControl` doesn't read as one:
+//! without its condition, with text it doesn't take or with the wrong blanks.
 
 use crate::rules::Finding;
 use crate::rules::keywords::{FlowKeyword, written_keyword};
