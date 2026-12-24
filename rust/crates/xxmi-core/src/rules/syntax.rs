@@ -94,7 +94,7 @@ fn name_empty_group(context: &RuleContext, section: &SectionModel, found: &mut L
     let code = line.scanned.content.slice(context.text);
 
     if empty_group::is_the_issue(code, |filled| {
-        reads_cleanly(&mut new_parser(), header, filled)
+        reads_cleanly(&mut new_parser(), header, filled, context.keep_going).unwrap_or(false)
     }) {
         for issue in &mut found.issues {
             issue.span = line.scanned.content;

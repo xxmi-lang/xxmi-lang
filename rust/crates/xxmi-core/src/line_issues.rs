@@ -7,7 +7,8 @@ use std::collections::HashSet;
 
 use tree_sitter::{Node, Parser, Tree};
 
-use crate::parse::{SyntaxIssue, collect_syntax_issues, new_parser, quote_snippet};
+use crate::cancel::Cancelled;
+use crate::parse::{SyntaxIssue, collect_syntax_issues, new_parser, parse_while, quote_snippet};
 use crate::scan::Span;
 use crate::tree_walk::walk;
 
@@ -43,14 +44,18 @@ struct CodeLine<'a> {
 }
 
 /// Reads the lines of a chunk one by one if its tree has an error or can run two of them together.
-pub fn read_lines(tree: &Tree, source: &str) -> LineReading {
+pub fn read_lines(
+    tree: &Tree,
+    source: &str,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<LineReading, Cancelled> {
     let tree_issues = collect_syntax_issues(tree, source);
     let mut hidden = Vec::new();
     if tree_issues.is_empty() && !has_empty_value(source) {
-        return LineReading {
+        return Ok(LineReading {
             issues: tree_issues,
             hidden,
-        };
+        });
     }
 
     let read_whole = whole_statements(tree, source);
@@ -67,17 +72,17 @@ pub fn read_lines(tree: &Tree, source: &str) -> LineReading {
 
         let (open, close) = block_around(line.code);
         let before = format!("{header}{open}");
-        let parsed = parse_between(&mut parser, &before, line.code, close);
+        let parsed = parse_between(&mut parser, &before, line.code, close, keep_going)?;
         let own = parsed.issues();
         let is_faulty = !own.is_empty();
 
         if line.code.starts_with('[') {
             // No line can be read below a header that the grammar doesn't know.
             if is_faulty {
-                return LineReading {
+                return Ok(LineReading {
                     issues: tree_issues,
                     hidden: Vec::new(),
-                };
+                });
             }
             header = format!("{}\n", line.code);
         } else if !is_faulty {
@@ -96,10 +101,10 @@ pub fn read_lines(tree: &Tree, source: &str) -> LineReading {
         }
         follows_faulty = is_faulty;
     }
-    LineReading {
+    Ok(LineReading {
         issues: found,
         hidden,
-    }
+    })
 }
 
 /// Whether a line ends at its `=`: the grammar can take the next line for the value.
@@ -108,9 +113,16 @@ fn has_empty_value(source: &str) -> bool {
 }
 
 /// Whether the grammar reads the line `code` below the header of its section.
-pub fn reads_cleanly(parser: &mut Parser, header: &str, code: &str) -> bool {
+pub fn reads_cleanly(
+    parser: &mut Parser,
+    header: &str,
+    code: &str,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<bool, Cancelled> {
     let (open, close) = block_around(code);
-    issues_between(parser, &format!("{header}\n{open}"), code, close).is_empty()
+    let before = format!("{header}\n{open}");
+    let issues = issues_between(parser, &before, code, close, keep_going)?;
+    Ok(issues.is_empty())
 }
 
 /// The issues of `code` when it is parsed between `before` and `after`; offsets are local to `code`.
@@ -119,21 +131,27 @@ pub fn issues_between(
     before: &str,
     code: &str,
     after: &str,
-) -> Vec<SyntaxIssue> {
-    parse_between(parser, before, code, after).issues()
+    keep_going: &dyn Fn() -> bool,
+) -> Result<Vec<SyntaxIssue>, Cancelled> {
+    let parsed = parse_between(parser, before, code, after, keep_going)?;
+    Ok(parsed.issues())
 }
 
-fn parse_between(parser: &mut Parser, before: &str, code: &str, after: &str) -> ParsedCode {
+fn parse_between(
+    parser: &mut Parser,
+    before: &str,
+    code: &str,
+    after: &str,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<ParsedCode, Cancelled> {
     let text = format!("{before}{code}{after}");
-    let tree = parser
-        .parse(&text, None)
-        .expect("the parser has a language and no timeout");
+    let tree = parse_while(parser, &text, keep_going)?;
 
     let code = Span {
         start: before.len(),
         end: before.len() + code.len(),
     };
-    ParsedCode { text, code, tree }
+    Ok(ParsedCode { text, code, tree })
 }
 
 impl ParsedCode {
@@ -292,10 +310,11 @@ fn issues_within(issues: &[SyntaxIssue], line: &CodeLine) -> Option<Vec<SyntaxIs
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cancel::run_to_end;
 
     fn found(source: &str) -> Vec<(usize, String)> {
         let tree = new_parser().parse(source, None).expect("parses");
-        read_lines(&tree, source)
+        run_to_end(|keep_going| read_lines(&tree, source, keep_going))
             .issues
             .into_iter()
             .map(|issue| (issue.row, issue.span.slice(source).to_string()))
@@ -329,7 +348,10 @@ mod tests {
 
     #[test]
     fn issues_between_are_local_to_the_code() {
-        let issues = issues_between(&mut new_parser(), "[CommandListA]\n$a = ", "1 +", "\n");
+        let issues = run_to_end(|keep_going| {
+            let parser = &mut new_parser();
+            issues_between(parser, "[CommandListA]\n$a = ", "1 +", "\n", keep_going)
+        });
 
         let spans: Vec<(usize, usize)> =
             issues.iter().map(|i| (i.span.start, i.span.end)).collect();

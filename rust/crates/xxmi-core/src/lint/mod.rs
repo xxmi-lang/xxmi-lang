@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
+use crate::cancel::Cancelled;
 use crate::defaults::{bundled_lookup, bundled_snapshots};
 use crate::diagnostic::Diagnostic;
 use crate::encoding::Encoding;
@@ -109,6 +110,12 @@ impl From<ConfigError> for LintError {
 impl From<io::Error> for LintError {
     fn from(error: io::Error) -> Self {
         Self::Io(error)
+    }
+}
+
+impl From<Cancelled> for LintError {
+    fn from(Cancelled: Cancelled) -> Self {
+        Self::Cancelled
     }
 }
 

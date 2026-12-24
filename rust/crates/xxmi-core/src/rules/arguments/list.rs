@@ -48,13 +48,13 @@ pub struct ArgumentList<'a> {
 }
 
 /// What the checks of a list share.
-pub struct Reader<'a> {
+pub struct Reader<'a, 'p> {
     pub context: &'a RuleContext<'a>,
     /// The index of the section in the file.
     pub section: usize,
     pub text: &'a str,
     pub lookup: &'static Lookup,
-    pub probe: &'a mut Probe,
+    pub probe: &'a mut Probe<'p>,
 }
 
 impl ArgumentList<'_> {
@@ -304,7 +304,7 @@ impl ArgumentList<'_> {
     }
 }
 
-impl Reader<'_> {
+impl Reader<'_, '_> {
     fn fits(&mut self, place: Place, argument: Span) -> bool {
         let written = argument.slice(self.text);
         place

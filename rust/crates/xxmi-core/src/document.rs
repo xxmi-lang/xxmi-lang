@@ -10,9 +10,10 @@ use std::mem;
 use line_index::{LineIndex, WideEncoding, WideLineCol};
 use tree_sitter::{InputEdit, Parser, Point, Tree};
 
+use crate::cancel::{Cancelled, run_to_end};
 use crate::diagnostic::{Position, Range};
 use crate::model::ChunkAnalysis;
-use crate::parse::new_parser;
+use crate::parse::{new_parser, parse_while};
 use crate::scan::{ScannedIni, Span, scan_ini};
 
 /// One LSP content change: a range replacement, or the whole text when `range` is `None`.
@@ -51,23 +52,31 @@ pub struct Document {
 
 impl Document {
     pub fn new(text: impl Into<String>) -> Self {
+        run_to_end(|keep_going| Self::new_while(text, keep_going))
+    }
+
+    /// Like `new`, but gives up when `keep_going` says no.
+    pub fn new_while(
+        text: impl Into<String>,
+        keep_going: &dyn Fn() -> bool,
+    ) -> Result<Self, Cancelled> {
         let text = text.into();
         let mut parser = new_parser();
         let scan = scan_ini(&text);
         let (spans, has_preamble) = chunk_spans(&text, &scan);
         let chunks = spans
             .iter()
-            .map(|&span| fresh_chunk(&mut parser, &text, span))
-            .collect();
+            .map(|&span| fresh_chunk(&mut parser, &text, span, keep_going))
+            .collect::<Result<_, _>>()?;
 
-        Self {
+        Ok(Self {
             line_index: LineIndex::new(&text),
             text,
             scan,
             chunks,
             has_preamble,
             parser,
-        }
+        })
     }
 
     pub fn text(&self) -> &str {
@@ -148,11 +157,14 @@ fn chunk_spans(text: &str, scan: &ScannedIni) -> (Vec<Span>, bool) {
     (spans, has_preamble)
 }
 
-fn fresh_chunk(parser: &mut Parser, text: &str, span: Span) -> Chunk {
-    let tree = parser
-        .parse(span.slice(text), None)
-        .expect("the parser has a language and no timeout");
-    Chunk::new(span, tree)
+fn fresh_chunk(
+    parser: &mut Parser,
+    text: &str,
+    span: Span,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<Chunk, Cancelled> {
+    let tree = parse_while(parser, span.slice(text), keep_going)?;
+    Ok(Chunk::new(span, tree))
 }
 
 /// LSP position to a byte offset; characters past the line end clamp to it, before the line break.
@@ -209,7 +221,7 @@ fn reparse_chunks(
                 .and_then(|i| old_chunks[i].take());
             match old {
                 Some(old) => reparse_chunk(parser, old_text, old, text, span),
-                None => fresh_chunk(parser, text, span),
+                None => run_to_end(|keep_going| fresh_chunk(parser, text, span, keep_going)),
             }
         })
         .collect()

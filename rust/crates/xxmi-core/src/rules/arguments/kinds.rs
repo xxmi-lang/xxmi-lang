@@ -24,17 +24,27 @@ pub fn describe(kind: ArgumentKind) -> &'static str {
 }
 
 /// Parses arguments on their own; the parser is made when the first one needs it.
-#[derive(Default)]
-pub struct Probe {
+pub struct Probe<'a> {
     parser: Option<Parser>,
+    keep_going: &'a dyn Fn() -> bool,
 }
 
-impl Probe {
+impl<'a> Probe<'a> {
+    pub fn new(keep_going: &'a dyn Fn() -> bool) -> Self {
+        Self {
+            parser: None,
+            keep_going,
+        }
+    }
+
     /// Whether the grammar reads `code` between `before` and `after` on a command-list line.
+    /// A cancelled parse counts as a no: what the rule finds is dropped then.
     pub fn accepts(&mut self, before: &str, code: &str, after: &str) -> bool {
         let parser = self.parser.get_or_insert_with(new_parser);
         let before = format!("[CommandListProbe]\n{before}");
-        issues_between(parser, &before, code, &format!("{after}\n")).is_empty()
+        let after = format!("{after}\n");
+        let issues = issues_between(parser, &before, code, &after, self.keep_going);
+        issues.is_ok_and(|issues| issues.is_empty())
     }
 
     /// Whether `code`, which isn't blank, can stand where the DLL wants a `kind`.
@@ -100,7 +110,7 @@ mod tests {
     use crate::defaults::bundled_lookup;
 
     fn fitting(kind: ArgumentKind, codes: &[&'static str]) -> Vec<&'static str> {
-        let mut probe = Probe::default();
+        let mut probe = Probe::new(&|| true);
         let fits = |code: &&&str| probe.fits(kind, code, bundled_lookup());
         codes.iter().filter(fits).copied().collect()
     }

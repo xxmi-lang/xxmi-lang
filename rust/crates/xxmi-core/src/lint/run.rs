@@ -4,7 +4,11 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::cancel::Cancelled;
+use crate::document::Document;
 use crate::encoding::Encoding;
+use crate::lookup::Lookup;
+use crate::model::analyse_while;
 use crate::paths::{PathResolver, resolve_path};
 use crate::workspace::{FileId, Workspace};
 
@@ -75,8 +79,8 @@ pub fn lint_texts(
     lint_texts_while(files, options, configs, &|| true)
 }
 
-/// Like `lint_texts`, but asks `keep_going` before each file and while it lints one,
-/// and gives up when it says no.
+/// Like `lint_texts`, but asks `keep_going` while it parses and lints the files,
+/// and gives up when it says no. After the first no, it must not say yes again.
 pub fn lint_texts_while(
     files: &[(PathBuf, String)],
     options: &LintOptions,
@@ -89,7 +93,8 @@ pub fn lint_texts_while(
     let mut ordered: Vec<&(PathBuf, String)> = files.iter().collect();
     ordered.sort_by_key(|(path, _)| !is_d3dx(path));
     for (path, text) in &ordered {
-        workspace.set_overlay(path, text.clone());
+        let document = parsed_document(text, options.lookup, keep_going)?;
+        workspace.set_document(path, document);
     }
     let full_paths: Vec<PathBuf> = files.iter().map(|(path, _)| resolve_path(path)).collect();
     workspace.set_loose_root(common_folder(full_paths.iter().filter_map(|p| p.parent())));
@@ -104,6 +109,18 @@ pub fn lint_texts_while(
         targets.push(workspace.open_document(&full, text.clone(), &fallback)?);
     }
     lint_targets_with(&workspace, &targets, options, configs, keep_going)
+}
+
+/// The text with every parse behind it that loading the file takes:
+/// the workspace itself can't be cancelled.
+fn parsed_document(
+    text: &str,
+    lookup: &Lookup,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<Document, Cancelled> {
+    let document = Document::new_while(text, keep_going)?;
+    analyse_while(&document, lookup, keep_going)?;
+    Ok(document)
 }
 
 fn workspace_for(
@@ -226,30 +243,34 @@ mod tests {
         (result, asked.get())
     }
 
+    /// Stops the lint of `lines` at points from its start to its end, parses and rules alike.
+    fn assert_gives_up_anywhere(lines: &str, least_asked: usize) {
+        let (result, total) = lint_until(usize::MAX, lines);
+        assert!(result.is_ok());
+        assert!(total > least_asked);
+
+        for limit in (0..total).step_by(total / 20) {
+            let (result, asked) = lint_until(limit, lines);
+            assert!(matches!(result, Err(LintError::Cancelled)));
+            assert!(asked < limit + 5, "asked {asked} times, not {limit}");
+        }
+    }
+
     #[test]
     fn gives_up_in_the_middle_of_a_file() {
         let count = 500;
-        let lines = "$a = sin(1)\n".repeat(count);
-
-        let (result, asked) = lint_until(usize::MAX, &lines);
-        assert!(result.is_ok());
-        assert!(asked > count);
-
-        let limit = count / 2;
-        let (result, asked) = lint_until(limit, &lines);
-        assert!(matches!(result, Err(LintError::Cancelled)));
-        assert!(asked < limit + 5);
+        assert_gives_up_anywhere(&"$a = sin(1)\n".repeat(count), count);
     }
 
     #[test]
     fn gives_up_between_lines_with_syntax_errors() {
         let count = 500;
-        let lines = "$a = 1 +\n".repeat(count);
+        assert_gives_up_anywhere(&"$a = 1 +\n".repeat(count), 3 * count);
+    }
 
-        // XM108 has asked once per line by then, so the limit falls into the syntax rules.
-        let limit = count + count / 2;
-        let (result, asked) = lint_until(limit, &lines);
-        assert!(matches!(result, Err(LintError::Cancelled)));
-        assert!(asked < limit + 5);
+    #[test]
+    fn gives_up_in_the_middle_of_a_line() {
+        let line = format!("match_bind_flags = {}\n", "+foo ".repeat(200));
+        assert_gives_up_anywhere(&line, 100);
     }
 }

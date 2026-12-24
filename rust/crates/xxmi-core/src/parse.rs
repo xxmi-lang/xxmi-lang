@@ -1,7 +1,10 @@
 //! The tree-sitter parser for the grammar and the ERROR/MISSING collection behind XM001.
 
-use tree_sitter::{Node, Parser, Tree};
+use std::ops::ControlFlow;
 
+use tree_sitter::{Node, ParseOptions, ParseState, Parser, Point, Tree};
+
+use crate::cancel::Cancelled;
 use crate::scan::Span;
 use crate::tree_walk::walk;
 
@@ -14,6 +17,35 @@ pub fn new_parser() -> Parser {
         .set_language(&tree_sitter_migoto::LANGUAGE.into())
         .expect("the vendored grammar matches the tree-sitter runtime");
     parser
+}
+
+/// Parses `text` with a parser from `new_parser`, unless `keep_going` says no.
+/// It is asked before the parse and all through it: some malformed text takes minutes.
+pub fn parse_while(
+    parser: &mut Parser,
+    text: &str,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<Tree, Cancelled> {
+    if !keep_going() {
+        return Err(Cancelled);
+    }
+
+    let mut read = |offset: usize, _: Point| text.as_bytes().get(offset..).unwrap_or_default();
+    let mut check = |_: &ParseState| {
+        if keep_going() {
+            ControlFlow::Continue(())
+        } else {
+            ControlFlow::Break(())
+        }
+    };
+    let options = ParseOptions::new().progress_callback(&mut check);
+
+    let tree = parser.parse_with_options(&mut read, None, Some(options));
+    tree.ok_or_else(|| {
+        // Without a reset, the next parse would go on with this text.
+        parser.reset();
+        Cancelled
+    })
 }
 
 /// A node the grammar could not fit into the tree, with offsets local to the parsed text.
@@ -104,6 +136,8 @@ pub(crate) fn quote_snippet(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
     use super::*;
 
     fn issues(text: &str) -> Vec<String> {
@@ -112,6 +146,34 @@ mod tests {
             .into_iter()
             .map(|i| i.message)
             .collect()
+    }
+
+    #[test]
+    fn a_cancelled_parse_ends_early_and_leaves_the_parser_as_new() {
+        let slow = format!("[A]\nmatch_bind_flags = {}\n", "+foo ".repeat(500));
+        let mut parser = new_parser();
+
+        let asked = Cell::new(0);
+        let mut parse_until = |limit: usize| {
+            asked.set(0);
+            let tree = parse_while(&mut parser, &slow, &|| {
+                asked.set(asked.get() + 1);
+                asked.get() <= limit
+            });
+            (tree.is_ok(), asked.get())
+        };
+
+        let (is_parsed, total) = parse_until(usize::MAX);
+        assert!(is_parsed);
+        assert!(total > 10);
+
+        let limit = total / 2;
+        assert_eq!(parse_until(limit), (false, limit + 1));
+
+        let next = "[Constants]\nglobal $a = 1\n";
+        let tree = parse_while(&mut parser, next, &|| true).unwrap();
+        let expected = new_parser().parse(next, None).unwrap();
+        assert_eq!(tree.root_node().to_sexp(), expected.root_node().to_sexp());
     }
 
     #[test]

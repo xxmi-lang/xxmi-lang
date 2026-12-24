@@ -1,5 +1,6 @@
 //! Spec-driven lint core for XXMI / 3DMigoto mod `.ini` files.
 
+pub mod cancel;
 pub mod defaults;
 pub mod diagnostic;
 pub mod document;

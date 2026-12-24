@@ -2,6 +2,7 @@
 
 use tree_sitter::{Node, Tree};
 
+use crate::cancel::Cancelled;
 use crate::document::Chunk;
 use crate::line_issues::read_lines;
 use crate::parse::SyntaxIssue;
@@ -57,13 +58,17 @@ pub struct ChunkAnalysis {
     pub variables: Vec<VariableDeclaration>,
 }
 
-pub(super) fn analyse_chunk(chunk: &Chunk, source: &str) -> ChunkAnalysis {
-    let reading = read_lines(&chunk.tree, source);
+pub(super) fn analyse_chunk(
+    chunk: &Chunk,
+    source: &str,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<ChunkAnalysis, Cancelled> {
+    let reading = read_lines(&chunk.tree, source, keep_going)?;
     let mut analysis = analyse_tree(&chunk.tree, source);
 
     analysis.issues = reading.issues;
     adopt(&mut analysis, &reading.hidden);
-    analysis
+    Ok(analysis)
 }
 
 /// What the tree says about `source`, apart from its issues.

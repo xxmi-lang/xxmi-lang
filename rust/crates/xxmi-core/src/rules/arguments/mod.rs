@@ -41,7 +41,7 @@ pub(super) fn explains(context: &RuleContext, line: u32) -> bool {
 
 /// The findings with their line numbers, in document order.
 pub(super) fn file_findings(context: &RuleContext) -> Vec<(u32, Finding)> {
-    let mut probe = Probe::default();
+    let mut probe = Probe::new(context.keep_going);
     let from_tree = tree_findings(context);
     let mut findings = Vec::new();
     for (index, section) in context.file.sections.iter().enumerate() {
@@ -84,7 +84,7 @@ fn has_issue(section: &SectionModel, line: &LineModel) -> bool {
 }
 
 /// A line whose arguments are checked.
-struct Line<'a> {
+struct Line<'a, 'p> {
     context: &'a RuleContext<'a>,
     /// The index of its section in the file.
     section: usize,
@@ -92,10 +92,10 @@ struct Line<'a> {
     name: String,
     value: Span,
     has_issue: bool,
-    probe: &'a mut Probe,
+    probe: &'a mut Probe<'p>,
 }
 
-impl<'a> Line<'a> {
+impl<'a, 'p> Line<'a, 'p> {
     fn text(&self) -> &'a str {
         self.context.text
     }
@@ -124,7 +124,7 @@ impl<'a> Line<'a> {
                 .any(|argument| targets::is_impossible(argument.slice(text)))
     }
 
-    fn reader(&mut self) -> Reader<'_> {
+    fn reader(&mut self) -> Reader<'_, 'p> {
         Reader {
             context: self.context,
             section: self.section,

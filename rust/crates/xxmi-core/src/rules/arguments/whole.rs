@@ -116,7 +116,7 @@ fn several_sections(line: &Line) -> Option<Finding> {
     })
 }
 
-impl Line<'_> {
+impl Line<'_, '_> {
     /// A name that no section of the wanted kinds can have.
     pub(super) fn wrong_section(&self, arguments: &SpecArguments, name: Span) -> Option<Finding> {
         let written = name.slice(self.text()).to_lowercase();

@@ -4,6 +4,7 @@
 
 use std::path::PathBuf;
 
+use crate::cancel::{Cancelled, run_to_end};
 use crate::document::{Chunk, Document};
 use crate::encoding::Encoding;
 use crate::lookup::Lookup;
@@ -88,6 +89,29 @@ pub fn lower_ini(options: LowerOptions) -> IniFile {
         variables,
         line_index: doc.line_index().clone(),
     }
+}
+
+/// Analyses the chunks that `lower_ini` will read, so it has nothing left to parse;
+/// gives up when `keep_going` says no.
+pub fn analyse_while(
+    document: &Document,
+    lookup: &Lookup,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<(), Cancelled> {
+    let text = document.text();
+    let sections = document.scan().sections.iter().enumerate();
+    let read = sections.filter(|(_, section)| {
+        let name = section.name.slice(text);
+        let spec = lookup.section_kind(name);
+        !holds_text(spec.and_then(|s| lookup.symbol_kind(s)), name)
+    });
+
+    let chunks = read.map(|(index, _)| document.section_chunk(index));
+    for chunk in document.preamble_chunk().into_iter().chain(chunks) {
+        let analysis = analyse_chunk(chunk, chunk.span.slice(text), keep_going)?;
+        chunk.analysis.get_or_init(|| analysis);
+    }
+    Ok(())
 }
 
 /// What lowering fills in for one chunk: the lines it annotates and the issues it collects.
@@ -241,9 +265,9 @@ fn analyse(
     usages: &mut Vec<Usage>,
     variables: &mut Vec<VariableDeclaration>,
 ) {
-    let analysis = chunk
-        .analysis
-        .get_or_init(|| analyse_chunk(chunk, chunk.span.slice(text)));
+    let analysis = chunk.analysis.get_or_init(|| {
+        run_to_end(|keep_going| analyse_chunk(chunk, chunk.span.slice(text), keep_going))
+    });
 
     for issue in &analysis.issues {
         let placed = place_issue(issue, chunk.span, target.line);
