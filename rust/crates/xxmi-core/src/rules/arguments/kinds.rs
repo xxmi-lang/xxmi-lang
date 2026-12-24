@@ -42,7 +42,8 @@ impl Probe {
     pub fn fits(&mut self, kind: ArgumentKind, code: &str, lookup: &Lookup) -> bool {
         match kind {
             ArgumentKind::Expression => is_plain(code) || self.accepts("$probe = ", code, ""),
-            ArgumentKind::Target if targets::is_impossible(code) => false,
+            // Most faulty lines set a variable: no need to ask the grammar about its name.
+            ArgumentKind::Target if code.starts_with('$') || targets::is_impossible(code) => false,
             ArgumentKind::Target => {
                 self.is_target(code)
                     || members::split(code).is_some_and(|(resource, _)| self.is_target(resource))
