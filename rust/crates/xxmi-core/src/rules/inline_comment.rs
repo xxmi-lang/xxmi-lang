@@ -1,7 +1,9 @@
 //! XM115: a `;` comment after code on the same line.
 
 use super::keywords::{flow_keyword, starts_with_keyword};
-use super::{Finding, FixSpec, RuleContext, line_ending, line_start_indent, missing_file};
+use super::{
+    Finding, FixSpec, RuleContext, arguments, line_ending, line_start_indent, missing_file,
+};
 use crate::diagnostic::Severity;
 use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
@@ -15,6 +17,7 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
                     .map(|offset| value.start + offset)
                     .or_else(|| glued_comment(context, section, line)),
                 None if is_local_declaration(line, context.text) => None,
+                None if is_bare_command(context, line) => None,
                 None => glued_comment(context, section, line),
             };
             let Some(start) = start else {
@@ -47,6 +50,11 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
 /// `local $x`: `ParseCommandListVariableAssignment` reads the name and ignores what follows.
 fn is_local_declaration(line: &LineModel, text: &str) -> bool {
     starts_with_keyword(&line.scanned.content.slice(text).to_lowercase(), &["local"])
+}
+
+/// A command without a `=`, which XM108 reports: moving the comment away wouldn't mend the line.
+fn is_bare_command(context: &RuleContext, line: &LineModel) -> bool {
+    flow_keyword(line, context.text).is_none() && arguments::explains(context, line.scanned.line)
 }
 
 /// Offset in the file of a `;` glued to the code (`1;body`) where the grammar starts a comment.
