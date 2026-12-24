@@ -1,0 +1,184 @@
+[
+  {
+    "id": "XM109",
+    "message": "Malformed expression: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 8,
+        "character": 9
+      },
+      "end": {
+        "line": 8,
+        "character": 10
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 9,
+        "character": 7
+      },
+      "end": {
+        "line": 9,
+        "character": 8
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 10,
+        "character": 16
+      },
+      "end": {
+        "line": 10,
+        "character": 17
+      }
+    }
+  },
+  {
+    "id": "XM105",
+    "message": "Invalid transition_type \"linear,\". Did you mean `linear`?",
+    "range": {
+      "start": {
+        "line": 11,
+        "character": 18
+      },
+      "end": {
+        "line": 11,
+        "character": 25
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 12,
+        "character": 22
+      },
+      "end": {
+        "line": 12,
+        "character": 23
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 13,
+        "character": 22
+      },
+      "end": {
+        "line": 13,
+        "character": 23
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 18,
+        "character": 9
+      },
+      "end": {
+        "line": 18,
+        "character": 10
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 22,
+        "character": 9
+      },
+      "end": {
+        "line": 22,
+        "character": 10
+      }
+    }
+  },
+  {
+    "id": "XM104",
+    "message": "Duplicate key found: type (first on line 28; the DLL uses the first)",
+    "range": {
+      "start": {
+        "line": 28,
+        "character": 0
+      },
+      "end": {
+        "line": 28,
+        "character": 4
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: `,` after the value: only a key with `type = cycle` takes a list",
+    "range": {
+      "start": {
+        "line": 29,
+        "character": 9
+      },
+      "end": {
+        "line": 29,
+        "character": 10
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `,`",
+    "range": {
+      "start": {
+        "line": 35,
+        "character": 11
+      },
+      "end": {
+        "line": 35,
+        "character": 12
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: unexpected `,`",
+    "range": {
+      "start": {
+        "line": 36,
+        "character": 12
+      },
+      "end": {
+        "line": 36,
+        "character": 13
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: unexpected `,`",
+    "range": {
+      "start": {
+        "line": 39,
+        "character": 9
+      },
+      "end": {
+        "line": 39,
+        "character": 10
+      }
+    }
+  }
+]

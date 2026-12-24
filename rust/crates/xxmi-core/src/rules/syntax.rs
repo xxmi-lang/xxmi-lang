@@ -2,7 +2,9 @@
 //! expression line is XM109, anywhere else XM001.
 
 use super::keywords::{is_expression_line, is_misplaced_flow};
-use super::{Finding, RuleContext, bare_line, header, integer_list, match_flags, outside_section};
+use super::{
+    Finding, RuleContext, bare_line, header, integer_list, key_lists, match_flags, outside_section,
+};
 use crate::encoding::Encoding;
 use crate::model::{Issue, LineModel, SectionModel};
 use crate::scan::Span;
@@ -11,12 +13,12 @@ const NON_UTF8: &str = "File isn't valid UTF-8 (likely GBK or Shift-JIS). The DL
 
 /// Every syntax issue with the line it sits on, preamble first,
 /// minus the lines a dedicated rule names more precisely.
-fn issues<'a>(context: &'a RuleContext) -> Vec<(&'a Issue, Option<&'a LineModel>)> {
+fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
     let file = context.file;
     let preamble = file
         .preamble_issues
         .iter()
-        .map(|issue| (issue, line_of(&file.preamble, issue)))
+        .map(|issue| (issue.clone(), line_of(&file.preamble, issue)))
         // XM003 owns every preamble line but `namespace` and `condition`, XM111 the flow keywords.
         .filter(|(_, line)| {
             line.is_none_or(|line| outside_section::is_honoured(line, context.text))
@@ -25,9 +27,13 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(&'a Issue, Option<&'a LineModel>
         section
             .issues
             .iter()
-            .map(move |issue| (issue, line_of(&section.lines, issue), section))
-            .filter(|(issue, line, section)| !is_claimed(context, section, issue, *line))
-            .map(|(issue, line, _)| (issue, line))
+            .cloned()
+            .chain(key_lists::trailing_comma_issues(context, section))
+            .map(move |issue| {
+                let line = line_of(&section.lines, &issue);
+                (issue, line)
+            })
+            .filter(move |(issue, line)| !is_claimed(context, section, issue, *line))
     });
     preamble.chain(sections).collect()
 }
@@ -64,7 +70,7 @@ pub fn check_parse_errors(context: &RuleContext) -> Vec<Finding> {
     issues(context)
         .into_iter()
         .filter(|(_, line)| !is_expression_line(*line, context.text))
-        .map(|(issue, _)| Finding::new(issue.span, issue.message.clone()))
+        .map(|(issue, _)| Finding::new(issue.span, issue.message))
         .collect()
 }
 

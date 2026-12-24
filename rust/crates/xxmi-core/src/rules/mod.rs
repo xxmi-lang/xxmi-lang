@@ -19,6 +19,7 @@ mod header;
 mod inline_comment;
 mod integer_list;
 mod kept_globals;
+mod key_lists;
 mod keywords;
 mod loaded_files;
 mod local_redeclared;

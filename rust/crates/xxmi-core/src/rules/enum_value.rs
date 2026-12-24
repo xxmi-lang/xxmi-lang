@@ -1,7 +1,8 @@
 //! XM105: a value outside the enum table the DLL parses the key against.
 
-use super::{Finding, RuleContext, replace_fix};
+use super::{Finding, RuleContext, key_lists, replace_fix};
 use crate::lookup::eq_caseless;
+use crate::scan::Span;
 use crate::spec::SectionKind;
 use crate::suggest::did_you_mean;
 
@@ -39,6 +40,15 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
                 continue;
             }
 
+            let value_span = if key_lists::is_enum_list(section, line, context.text) {
+                let Some(item) = first_unknown_item(value_span, context.text, &values) else {
+                    continue;
+                };
+                item
+            } else {
+                value_span
+            };
+
             let written = value_span.slice(context.text);
             let value = if table.name == "DXGIFormats" {
                 // ParseFormatString: numeric value, or a name with an optional DXGI_FORMAT_ prefix.
@@ -68,6 +78,14 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
         }
     }
     findings
+}
+
+/// A blank item is fine: that step of the cycle keeps the default.
+fn first_unknown_item(list: Span, text: &str, values: &[&str]) -> Option<Span> {
+    key_lists::items(list, text).find(|item| {
+        let written = item.slice(text);
+        !written.is_empty() && !values.iter().any(|v| eq_caseless(v, written))
+    })
 }
 
 /// `^enum:(\w+)$`

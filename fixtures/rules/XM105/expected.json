@@ -66,5 +66,73 @@
         }
       ]
     }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM105",
+    "severity": "error",
+    "message": "Invalid transition_type \"cosin\". Did you mean `cosine`?",
+    "range": {
+      "start": {
+        "line": 7,
+        "character": 26
+      },
+      "end": {
+        "line": 7,
+        "character": 31
+      }
+    },
+    "fix": {
+      "title": "Change to `cosine`",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 7,
+              "character": 26
+            },
+            "end": {
+              "line": 7,
+              "character": 31
+            }
+          },
+          "newText": "cosine"
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM105",
+    "severity": "error",
+    "message": "Invalid transition_type \"linear,\". Did you mean `linear`?",
+    "range": {
+      "start": {
+        "line": 12,
+        "character": 18
+      },
+      "end": {
+        "line": 12,
+        "character": 25
+      }
+    },
+    "fix": {
+      "title": "Change to `linear`",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 12,
+              "character": 18
+            },
+            "end": {
+              "line": 12,
+              "character": 25
+            }
+          },
+          "newText": "linear"
+        }
+      ]
+    }
   }
 ]

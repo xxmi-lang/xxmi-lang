@@ -1198,9 +1198,11 @@ bool tree_sitter_migoto_external_scanner_scan(void *payload, TSLexer *lexer, con
         return scan_end_of_error_line(lexer);
     }
 
-    if (valid_symbols[NEWLINE]) {
+    // After a comma in a key section, the line can end or another list item can start,
+    // so the prefixes below still get their turn.
+    if (valid_symbols[NEWLINE] && scan_end_of_line(lexer)) {
         // fprintf(stderr, "[Lykare]: newline\n");
-        return scan_end_of_line(lexer);
+        return true;
     }
 
     // From tree-sitter-zig github PR#10, under MIT license
