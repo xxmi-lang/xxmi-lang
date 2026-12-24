@@ -76,7 +76,7 @@ fn is_plain(code: &str) -> bool {
 }
 
 /// A number as `swscanf` reads it in full with `0x%x` or `%f`.
-fn is_number(code: &str) -> bool {
+pub(super) fn is_number(code: &str) -> bool {
     match code.strip_prefix("0x").or_else(|| code.strip_prefix("0X")) {
         Some(digits) => !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_hexdigit()),
         None => code.parse::<f32>().is_ok(),

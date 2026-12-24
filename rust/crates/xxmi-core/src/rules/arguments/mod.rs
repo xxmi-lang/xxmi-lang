@@ -8,6 +8,7 @@ mod list;
 mod members;
 mod names;
 mod options;
+mod pools;
 mod split;
 mod targets;
 mod whole;
@@ -41,15 +42,15 @@ pub(super) fn explains(context: &RuleContext, line: u32) -> bool {
 /// The findings with their line numbers, in document order.
 pub(super) fn file_findings(context: &RuleContext) -> Vec<(u32, Finding)> {
     let mut probe = Probe::default();
-    let unknown = names::unknown(context);
+    let from_tree = tree_findings(context);
     let mut findings = Vec::new();
     for (index, section) in context.file.sections.iter().enumerate() {
         for line in &section.lines {
             let mut found = line_findings(context, index, line, &mut probe);
             if found.is_empty() && !has_issue(section, line) {
                 let start = line.scanned.content.start;
-                let next = unknown.partition_point(|found| found.span.start < start);
-                let on_line = unknown[next..]
+                let next = from_tree.partition_point(|found| found.span.start < start);
+                let on_line = from_tree[next..]
                     .iter()
                     .take_while(|found| is_on_line(found, line));
                 found.extend(on_line.cloned());
@@ -61,6 +62,14 @@ pub(super) fn file_findings(context: &RuleContext) -> Vec<(u32, Finding)> {
             );
         }
     }
+    findings
+}
+
+/// What the tree shows without splitting a line into arguments, in document order.
+fn tree_findings(context: &RuleContext) -> Vec<Finding> {
+    let mut findings = names::unknown(context);
+    findings.extend(pools::wrong_indexes(context));
+    findings.sort_by_key(|finding| finding.span.start);
     findings
 }
 

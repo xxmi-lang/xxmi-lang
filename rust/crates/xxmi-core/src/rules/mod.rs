@@ -49,11 +49,11 @@ use std::path::Path;
 
 use crate::diagnostic::Severity;
 use crate::lookup::Lookup;
-use crate::model::IniFile;
+use crate::model::{IniFile, SectionModel, SymbolKind};
 use crate::profile::Profile;
 use crate::scan::Span;
 use crate::suggest::nearest;
-use crate::workspace::symbols::SymbolTable;
+use crate::workspace::symbols::{Origin, SectionSymbol, SymbolTable};
 use crate::workspace::{FileId, Workspace};
 
 pub struct RuleContext<'a> {
@@ -78,6 +78,29 @@ impl RuleContext<'_> {
 
     pub fn symbols(&self) -> &SymbolTable {
         self.workspace.symbols_for(self.file)
+    }
+
+    /// The section that `name` refers to, if a visible file declares it and no other has its name.
+    fn only_section(
+        &self,
+        kind: SymbolKind,
+        name: &str,
+    ) -> Option<(SectionSymbol, &IniFile, &SectionModel)> {
+        let symbols = self.symbols();
+        let symbol = symbols.resolve_section_symbol(kind, name, &self.file.namespace)?;
+        if symbols.sections_named(&symbol.qualified_name).len() != 1 {
+            return None;
+        }
+
+        let Origin::File {
+            file,
+            section: Some(section),
+        } = symbol.origin
+        else {
+            return None;
+        };
+        let owner = &self.workspace.files()[file];
+        Some((symbol, owner, &owner.sections[section]))
     }
 
     /// The ZZMI profile: its library defines what XM305 and XM306 check.

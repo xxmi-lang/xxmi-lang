@@ -5,6 +5,7 @@ use super::options::Options;
 use super::split::words;
 use super::{Line, has_prefix};
 use crate::rules::Finding;
+use crate::scan::Span;
 
 /// `ParseTargetPipelineSlot`: the slots of each kind.
 const SLOTS: [(&str, u32); 3] = [("o", 8), ("vb", 32), ("so", 4)];
@@ -79,12 +80,15 @@ pub fn wrong_pool(line: &Line, options: &Options) -> Option<Finding> {
     };
 
     let pool = source.slice(text);
-    if !is_whole_pool(pool) || is_slot_group(name) {
+    if !is_whole_pool(pool) {
         return None;
     }
     if index_of(pool) == Some("*") {
         let message = format!("`{pool}` can only be set, not read");
         return Some(Finding::new(*source, message));
+    }
+    if is_slot_group(name) {
+        return without_bounds(name, *source, text);
     }
     if !is_whole_pool(name) {
         let message =
@@ -100,6 +104,18 @@ pub fn wrong_pool(line: &Line, options: &Options) -> Option<Finding> {
     Some(Finding::new(*copy, message))
 }
 
+/// `parse_slot_range_operation`: a pool set to a range of slots needs a range too.
+fn without_bounds(slots: &str, source: Span, text: &str) -> Option<Finding> {
+    let pool = source.slice(text);
+    if !is_range(slots) || is_range(pool) {
+        return None;
+    }
+
+    let message =
+        format!("`{slots}` takes a range of a pool, not a whole pool: `{pool}` needs an index");
+    Some(Finding::new(source, message))
+}
+
 /// `PoolA`, `PoolA[*]` or `PoolA[0:3]`, but not `PoolA[0]`.
 pub fn is_whole_pool(code: &str) -> bool {
     let is_group = || index_of(code).is_none_or(|index| index == "*" || index.contains(':'));
@@ -112,7 +128,12 @@ fn is_slot_group(code: &str) -> bool {
     !has_prefix(code, "pool") && index_of(code).is_some_and(is_group)
 }
 
-fn index_of(code: &str) -> Option<&str> {
+/// `PoolA[0:3]` or `ps-t[0:3]`.
+fn is_range(code: &str) -> bool {
+    index_of(code).is_some_and(|index| index.contains(':'))
+}
+
+pub fn index_of(code: &str) -> Option<&str> {
     let (_, index) = code.strip_suffix(']')?.split_once('[')?;
     Some(index)
 }
