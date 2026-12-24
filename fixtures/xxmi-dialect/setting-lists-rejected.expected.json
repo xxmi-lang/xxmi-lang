@@ -1,0 +1,30 @@
+[
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `+`",
+    "range": {
+      "start": {
+        "line": 2,
+        "character": 25
+      },
+      "end": {
+        "line": 2,
+        "character": 26
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `,`",
+    "range": {
+      "start": {
+        "line": 6,
+        "character": 13
+      },
+      "end": {
+        "line": 6,
+        "character": 14
+      }
+    }
+  }
+]
