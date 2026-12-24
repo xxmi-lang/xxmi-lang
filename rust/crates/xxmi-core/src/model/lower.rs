@@ -13,7 +13,7 @@ use crate::spec::SectionKind;
 
 use super::collect::analyse_chunk;
 use super::types::{
-    IniFile, Issue, LineModel, Reference, SectionModel, Usage, VariableDeclaration,
+    IniFile, Issue, LineModel, Reference, SectionModel, SymbolKind, Usage, VariableDeclaration,
 };
 
 pub struct LowerOptions<'a> {
@@ -57,6 +57,10 @@ pub fn lower_ini(options: LowerOptions) -> IniFile {
         );
     }
     for (index, section) in sections.iter_mut().enumerate() {
+        if holds_text(section.kind, section.name.slice(text)) {
+            continue;
+        }
+
         let line = section.header.line;
         let mut target =
             ChunkTarget::new(Some(index), line, &mut section.lines, &mut section.issues);
@@ -142,19 +146,37 @@ fn section_models(
             let name = scanned.name.slice(text);
             let spec = lookup.section_kind(name);
             let is_command_list = spec.is_some_and(|s| s.kind == SectionKind::CommandList);
+            let kind = spec.and_then(|s| lookup.symbol_kind(s));
+            let lines = if holds_text(kind, name) {
+                Vec::new()
+            } else {
+                line_models(text, &scanned.lines, is_command_list)
+            };
+
+            let last_line = scanned.lines.last().unwrap_or(&scanned.header);
 
             SectionModel {
                 name: scanned.name,
                 header: scanned.header.clone(),
                 chunk: scanned.chunk,
                 spec,
-                kind: spec.and_then(|s| lookup.symbol_kind(s)),
+                kind,
                 qualified_name: qualified_name(name, namespace, lookup),
-                lines: line_models(text, &scanned.lines, is_command_list),
+                lines,
+                content_end: last_line.content.end,
                 issues: Vec::new(),
             }
         })
         .collect()
+}
+
+/// Whether the lines are the text of a pattern, a replacement or declarations:
+/// `ParseShaderRegexSections` runs a `[ShaderRegex…]` section only without a `.` part in its name.
+fn holds_text(kind: Option<SymbolKind>, name: &str) -> bool {
+    // A namespace can have a `.` too.
+    let local = name.rsplit('\\').next().unwrap_or(name);
+    let part = local.split_once('.').map_or("", |(_, part)| part);
+    kind == Some(SymbolKind::ShaderRegex) && !part.is_empty()
 }
 
 /// `Prefix\namespace\Local` for a prefixed section in a namespaced file, else the name as written.

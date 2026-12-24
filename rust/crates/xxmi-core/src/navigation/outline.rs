@@ -2,6 +2,7 @@
 
 use crate::diagnostic::Range;
 use crate::model::IniFile;
+use crate::scan::Span;
 
 pub struct OutlineSymbol {
     pub name: String,
@@ -18,11 +19,11 @@ pub fn outline(file: &IniFile) -> Vec<OutlineSymbol> {
 
     for section in &file.sections {
         let group = section.spec.map_or("Unknown", |s| s.name.as_str());
-        let last = section.lines.last().map_or(&section.header, |l| &l.scanned);
-        let range = Range {
-            start: file.range_of(section.header.content).start,
-            end: file.range_of(last.content).end,
+        let content = Span {
+            start: section.header.content.start,
+            end: section.content_end,
         };
+        let range = file.range_of(content);
         let selection_range = file.range_of(section.name);
         let symbol = OutlineSymbol {
             name: file.slice(section.name).to_string(),

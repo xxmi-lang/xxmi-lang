@@ -95,7 +95,10 @@ pub struct SectionModel {
     /// Name the DLL stores the section under: `Prefix\namespace\Local` for a prefixed section in a
     /// namespaced file, else the name as written. Compare case-insensitively.
     pub qualified_name: String,
+    /// Empty for the text sections of a `[ShaderRegex…]`, such as its pattern.
     pub lines: Vec<LineModel>,
+    /// Where the content of the last line ends, also one that isn't in `lines`.
+    pub content_end: usize,
     pub issues: Vec<Issue>,
 }
 
