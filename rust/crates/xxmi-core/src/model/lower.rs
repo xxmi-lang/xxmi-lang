@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use crate::document::{Chunk, Document};
 use crate::encoding::Encoding;
 use crate::lookup::Lookup;
+use crate::parse::SyntaxIssue;
 use crate::scan::{ScannedIni, ScannedLine, Span};
 use crate::spec::SectionKind;
 
@@ -214,11 +215,8 @@ fn analyse(
         .get_or_init(|| analyse_chunk(chunk, chunk.span.slice(text)));
 
     for issue in &analysis.issues {
-        target.issues.push(Issue {
-            span: shift(issue.span, chunk.span),
-            line: target.line + issue.row as u32,
-            message: issue.message.clone(),
-        });
+        let placed = place_issue(issue, chunk.span, target.line);
+        target.issues.push(placed);
     }
     for (row, kind) in &analysis.statements {
         if let Some(line) = target.line_at(*row)
@@ -253,6 +251,15 @@ fn analyse(
         persist: v.persist,
         locked: v.locked,
     }));
+}
+
+/// A chunk's syntax issue in file offsets; `first_line` is the file line the chunk starts on.
+pub fn place_issue(issue: &SyntaxIssue, chunk: Span, first_line: u32) -> Issue {
+    Issue {
+        span: shift(issue.span, chunk),
+        line: first_line + issue.row as u32,
+        message: issue.message.clone(),
+    }
 }
 
 fn shift(span: Span, chunk: Span) -> Span {

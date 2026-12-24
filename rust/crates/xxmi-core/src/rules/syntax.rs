@@ -2,8 +2,10 @@
 //! expression line is XM109, anywhere else XM001.
 
 use super::keywords::{is_expression_line, is_misplaced_flow};
+use super::stray_flow::issues_without_stray_flow;
 use super::{
-    Finding, RuleContext, bare_line, header, integer_list, key_lists, match_flags, outside_section,
+    Finding, RuleContext, bare_line, flow_balance, header, integer_list, key_lists, match_flags,
+    outside_section,
 };
 use crate::encoding::Encoding;
 use crate::model::{Issue, LineModel, SectionModel};
@@ -23,11 +25,11 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
         .filter(|(_, line)| {
             line.is_none_or(|line| outside_section::is_honoured(line, context.text))
         });
+
+    let imbalances = flow_balance::check(context);
     let sections = file.sections.iter().flat_map(|section| {
-        section
-            .issues
-            .iter()
-            .cloned()
+        issues_without_stray_flow(context, section, &imbalances)
+            .into_iter()
             .chain(key_lists::trailing_comma_issues(context, section))
             .map(move |issue| {
                 let line = line_of(&section.lines, &issue);

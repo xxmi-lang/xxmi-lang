@@ -32,6 +32,7 @@ mod no_hash;
 mod outside_section;
 mod setting_inside_if;
 mod slotfix_copy;
+mod stray_flow;
 mod syntax;
 mod unknown_key;
 mod unknown_namespace;
