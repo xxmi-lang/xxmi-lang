@@ -130,6 +130,18 @@ fn check_good(id: &str) {
     );
 }
 
+/// The CI and release smoke steps lint this fixture with every rule and need it clean.
+/// `check_good` runs only the fixture's own rule, because many good fixtures trip other rules.
+#[test]
+fn the_smoke_fixture_is_clean_under_every_rule() {
+    let dir = fixtures().join("rules/XM201");
+
+    assert_eq!(
+        diagnose(&dir.join("good.ini"), &dir, None),
+        Vec::<Value>::new()
+    );
+}
+
 /// A fix must not leave the finding behind, or applying it again would never settle.
 #[test]
 fn xm403_fix_is_idempotent() {
