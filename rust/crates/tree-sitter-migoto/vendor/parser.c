@@ -10420,7 +10420,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '8') ADVANCE(537);
       END_STATE();
     case 447:
-      if (lookahead == '9') ADVANCE(634);
+      if (lookahead == '9') ADVANCE(635);
       END_STATE();
     case 448:
       if (lookahead == '9') ADVANCE(771);
@@ -11435,15 +11435,15 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 633:
       if (lookahead == 'B' ||
-          lookahead == 'b') ADVANCE(568);
+          lookahead == 'b') ADVANCE(454);
       END_STATE();
     case 634:
       if (lookahead == 'B' ||
-          lookahead == 'b') ADVANCE(448);
+          lookahead == 'b') ADVANCE(568);
       END_STATE();
     case 635:
       if (lookahead == 'B' ||
-          lookahead == 'b') ADVANCE(454);
+          lookahead == 'b') ADVANCE(448);
       END_STATE();
     case 636:
       if (lookahead == 'B' ||
@@ -11573,17 +11573,17 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 651:
       if (lookahead == 'C' ||
-          lookahead == 'c') ADVANCE(635);
+          lookahead == 'c') ADVANCE(633);
       if (lookahead == 'T' ||
           lookahead == 't') ADVANCE(453);
       END_STATE();
     case 652:
       if (lookahead == 'C' ||
-          lookahead == 'c') ADVANCE(635);
+          lookahead == 'c') ADVANCE(633);
       if (lookahead == 'T' ||
           lookahead == 't') ADVANCE(453);
       if (lookahead == 'U' ||
-          lookahead == 'u') ADVANCE(452);
+          lookahead == 'u') ADVANCE(453);
       END_STATE();
     case 653:
       if (lookahead == 'C' ||
@@ -13379,7 +13379,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 1007:
       if (lookahead == 'O' ||
-          lookahead == 'o') ADVANCE(633);
+          lookahead == 'o') ADVANCE(634);
       END_STATE();
     case 1008:
       if (lookahead == 'O' ||
