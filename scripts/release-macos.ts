@@ -1,6 +1,7 @@
 /**
- * Adds the macOS files to a GitHub release that release.yml has published. They are built on the
- * maintainer's Mac because GitHub's macOS runners stall (docs/10-dotnet.md "Releasing").
+ * Adds the macOS files to a GitHub release that release.yml has published.
+ * They are built on the maintainer's Mac because GitHub's macOS runners stall
+ * (docs/10-dotnet.md "Releasing").
  *
  *   pnpm release:macos --tag v1.2.3 [--dry-run]
  *

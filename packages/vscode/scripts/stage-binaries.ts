@@ -1,7 +1,8 @@
 /**
- * Copies the built binaries (dist/bin/xxmi-<os>-<arch>[.exe], from `pnpm build:binaries`) into
- * packages/vscode/bin/<os>-<arch>/. Stages whichever exist, macOS included, so a Mac can package
- * its own .vsix. Fails only when none do, because a local checkout usually has just the host build.
+ * Copies the built binaries (dist/bin/xxmi-<os>-<arch>[.exe], from `pnpm build:binaries`)
+ * into packages/vscode/bin/<os>-<arch>/.
+ * Stages whichever exist, macOS included, so a Mac can package its own .vsix.
+ * Fails only when none do, because a local checkout usually has just the host build.
  */
 import { chmodSync, copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
