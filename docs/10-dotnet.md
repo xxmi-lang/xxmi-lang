@@ -194,7 +194,14 @@ It needs Rust (rustup), a `gh` that is logged in with write access to the repo, 
 2. downloads the release's `.vsix`, checks it against `SHA256SUMS` and adds the macOS binaries, leaving every other file in it as CI built it;
 3. uploads the two zips, the `.vsix` and then `SHA256SUMS`, and updates the checksum table in the release notes.
 
-Running it again is safe: it replaces the macOS files. If a run stops half-way, run it again. If the `publish` job of `release.yml` is re-run for a tag, run this command again too, because the job puts back the `.vsix` and `SHA256SUMS` without macOS.
+Running it again after a complete run is safe: it replaces the macOS files.
+
+If it stops during the upload, don't just run it again. `gh release upload --clobber` deletes a file before it uploads the new one, so the `.vsix` or `SHA256SUMS` can be missing, or the two can disagree, and then the command refuses to run. Recover in one of two ways:
+
+- Run the remaining `gh` commands it printed. They use the files in `dist/release-macos`, so don't delete that folder. The last command publishes the release notes as they were during the run: if someone has edited them since, make the same edit in `dist/release-macos/work/notes.md` first.
+- If those commands or files are gone, re-run the `publish` job of the tag's `release.yml` run, which puts back CI's `.vsix` and `SHA256SUMS`. Then run this command again.
+
+If the `publish` job of `release.yml` is re-run for a tag, run this command again too, because the job puts back the `.vsix` and `SHA256SUMS` without macOS.
 
 The NuGet packages have no macOS runtime: this command publishes to the GitHub release only.
 
