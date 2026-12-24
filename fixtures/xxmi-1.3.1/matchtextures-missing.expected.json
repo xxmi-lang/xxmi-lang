@@ -1,5 +1,19 @@
 [
   {
+    "id": "XM108",
+    "message": "The DLL has no member `MatchTextures`.",
+    "range": {
+      "start": {
+        "line": 4,
+        "character": 4
+      },
+      "end": {
+        "line": 4,
+        "character": 17
+      }
+    }
+  },
+  {
     "id": "XM202",
     "message": "Unresolved resource `ResourceMissing`.",
     "range": {

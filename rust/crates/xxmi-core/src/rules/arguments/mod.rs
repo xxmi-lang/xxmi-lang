@@ -6,14 +6,17 @@ mod flow;
 mod kinds;
 mod list;
 mod members;
+mod names;
 mod options;
 mod split;
+mod targets;
 mod whole;
 mod words;
 
 use super::empty_group::CRASHING_VERSIONS;
 use super::inline_comment::before_semicolon;
 use super::keywords::flow_keyword;
+use super::syntax::is_on_line;
 use super::{Finding, RuleContext, key_lists};
 use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
@@ -38,10 +41,19 @@ pub(super) fn explains(context: &RuleContext, line: u32) -> bool {
 /// The findings with their line numbers, in document order.
 pub(super) fn file_findings(context: &RuleContext) -> Vec<(u32, Finding)> {
     let mut probe = Probe::default();
+    let unknown = names::unknown(context);
     let mut findings = Vec::new();
-    for section in &context.file.sections {
+    for (index, section) in context.file.sections.iter().enumerate() {
         for line in &section.lines {
-            let found = line_findings(context, section, line, &mut probe);
+            let mut found = line_findings(context, index, line, &mut probe);
+            if found.is_empty() && !has_issue(section, line) {
+                let start = line.scanned.content.start;
+                let next = unknown.partition_point(|found| found.span.start < start);
+                let on_line = unknown[next..]
+                    .iter()
+                    .take_while(|found| is_on_line(found, line));
+                found.extend(on_line.cloned());
+            }
             findings.extend(
                 found
                     .into_iter()
@@ -87,6 +99,17 @@ impl<'a> Line<'a> {
         self.probe.accepts(&format!("{} = ", self.name), source, "")
     }
 
+    /// Whether an argument can be of the wrong kind:
+    /// the grammar has checked a line without an issue, apart from the targets it takes in excess.
+    fn needs_kind_check(&self) -> bool {
+        let text = self.text();
+        let arguments = split::at_outer_commas(self.value, text);
+        self.has_issue
+            || arguments
+                .iter()
+                .any(|argument| targets::is_impossible(argument.slice(text)))
+    }
+
     fn reader(&mut self) -> Reader<'_> {
         Reader {
             text: self.context.text,
@@ -118,10 +141,11 @@ impl<'a> Line<'a> {
 
 fn line_findings(
     context: &RuleContext,
-    section: &SectionModel,
+    index: usize,
     line: &LineModel,
     probe: &mut Probe,
 ) -> Vec<Finding> {
+    let section = &context.file.sections[index];
     let is_command_list = section.spec.map(|s| s.kind) == Some(SectionKind::CommandList);
     if !is_command_list && !is_key_condition(context, section, line) {
         return Vec::new();
@@ -198,8 +222,8 @@ fn statement_findings(line: &mut Line, model: &LineModel, content: Span) -> Vec<
         Some(key) if key.slice(context.text).contains("->") => {
             findings.extend(calls::assigned_member(line, key));
         }
-        Some(_) if command.is_none() && findings.is_empty() => {
-            findings.extend(assignment_findings(line));
+        Some(key) if command.is_none() && findings.is_empty() => {
+            findings.extend(assignment_findings(line, key));
         }
         _ => {}
     }
@@ -265,17 +289,21 @@ fn positional_findings(
         places: arguments.kinds.iter().map(|kind| (*kind).into()).collect(),
         value: line.value,
         blank_effect,
-        checks_kinds: line.has_issue,
+        checks_kinds: line.needs_kind_check(),
     };
     list.findings(&mut line.reader())
 }
 
-/// What is set to a resource, slot or filter. The grammar takes whatever the DLL takes there,
-/// apart from the options that only a filter lacks.
-fn assignment_findings(line: &mut Line) -> Vec<Finding> {
+/// What is set to a resource, slot or filter.
+fn assignment_findings(line: &mut Line, key: Span) -> Vec<Finding> {
     let name = line.name.clone();
+    if let Some(problem) = targets::not_assignable(&name) {
+        let start = key.end - name.len();
+        return vec![Finding::new(Span { start, ..key }, problem)];
+    }
+
     let is_filter = has_prefix(&name, "filter");
-    if !(line.has_issue || is_filter) {
+    if !(line.has_issue || is_filter || names_unusual_target(line)) {
         return Vec::new();
     }
     // Any other key is a variable, an ini param or one that XM102 reports.
@@ -293,7 +321,21 @@ fn assignment_findings(line: &mut Line) -> Vec<Finding> {
     };
 
     let options = Options::new(None, &assignment.arguments, lookup);
-    words::assigned(line, &assignment.arguments, &options)
+    let findings = words::assigned(line, &assignment.arguments, &options);
+    if is_filter || !findings.is_empty() {
+        return findings;
+    }
+    let wrong_pool = targets::wrong_pool(line, &options);
+    wrong_pool.into_iter().collect()
+}
+
+/// Whether the line has a target that the grammar takes and the DLL may not.
+fn names_unusual_target(line: &Line) -> bool {
+    let text = line.text();
+    split::words(line.value, text).into_iter().any(|word| {
+        let written = word.slice(text);
+        targets::is_impossible(written) || targets::is_whole_pool(written)
+    })
 }
 
 fn has_prefix(name: &str, prefix: &str) -> bool {

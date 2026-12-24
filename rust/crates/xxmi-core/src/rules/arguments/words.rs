@@ -5,6 +5,7 @@ use super::Line;
 use super::members;
 use super::options::Options;
 use super::split::{at_outer_commas, at_spaces, is_blank, words};
+use super::targets;
 use crate::diagnostic::Severity;
 use crate::rules::Finding;
 use crate::scan::Span;
@@ -217,6 +218,10 @@ fn source_index(line: &mut Line, arguments: &SpecArguments, words: &[Span]) -> O
 
 fn is_source(line: &mut Line, arguments: &SpecArguments, word: Span) -> bool {
     let written = word.slice(line.text());
+    let takes_target = arguments.kinds.contains(&ArgumentKind::Target);
+    if takes_target && targets::is_impossible(written) {
+        return false;
+    }
     line.takes(written) && line.wrong_section(arguments, word).is_none()
 }
 

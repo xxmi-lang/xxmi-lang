@@ -3,7 +3,7 @@
 
 use tree_sitter::Parser;
 
-use super::members;
+use super::{members, targets};
 use crate::line_issues::issues_between;
 use crate::lookup::{Lookup, eq_caseless};
 use crate::parse::new_parser;
@@ -42,6 +42,7 @@ impl Probe {
     pub fn fits(&mut self, kind: ArgumentKind, code: &str, lookup: &Lookup) -> bool {
         match kind {
             ArgumentKind::Expression => is_plain(code) || self.accepts("$probe = ", code, ""),
+            ArgumentKind::Target if targets::is_impossible(code) => false,
             ArgumentKind::Target => {
                 self.is_target(code)
                     || members::split(code).is_some_and(|(resource, _)| self.is_target(resource))

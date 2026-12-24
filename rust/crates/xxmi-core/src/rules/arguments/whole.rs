@@ -5,26 +5,35 @@ use super::Line;
 use super::members;
 use super::options::Options;
 use crate::diagnostic::Severity;
-use crate::rules::Finding;
+use crate::rules::{Finding, FixSpec};
 use crate::scan::Span;
 use crate::spec::{ArgumentKind, SpecArguments};
 
 /// The DLL's own sections stand in for a section of the same kind.
 const BUILTIN_PREFIX: &str = "builtin";
 
+/// Values of `run` that XXMI 1.3.2 renamed (`ParseCommandListGeneralCommands`).
+const RENAMED: [(&str, &str); 2] = [
+    ("snapshotoriginaltextures", "snapshotinitialtextures"),
+    ("restoreoriginaltextures", "restoreinitialtextures"),
+];
+
 pub fn findings(line: &mut Line, arguments: &SpecArguments, options: &Options) -> Vec<Finding> {
     let written = line.value.slice(line.text());
+    if let Some(found) = without_name(line, arguments) {
+        return vec![found];
+    }
     if options.has(written) {
         return Vec::new();
     }
 
     let found = match arguments.kinds[..] {
         [ArgumentKind::Option] => Some(not_an_option(line, options)),
-        [ArgumentKind::Section] => line
-            .wrong_section(arguments, line.value)
+        [ArgumentKind::Section] => renamed(line)
+            .or_else(|| line.wrong_section(arguments, line.value))
             .or_else(|| several_sections(line)),
         // The grammar has checked a line that it can read.
-        [kind] if line.has_issue => {
+        [kind] if line.needs_kind_check() => {
             if line.fits(kind, written) {
                 members::ignored(&line.name, line.value, line.text())
             } else {
@@ -48,6 +57,40 @@ fn not_an_option(line: &Line, options: &Options) -> Finding {
             options.suggestion(written)
         ))
     }
+}
+
+fn renamed(line: &Line) -> Option<Finding> {
+    let written = line.value.slice(line.text());
+    let (_, current) = RENAMED
+        .into_iter()
+        .find(|(old, _)| old.eq_ignore_ascii_case(written))?;
+
+    let message = format!("XXMI 1.3.2 renamed `{written}` to `{current}`");
+    Some(Finding {
+        fix: Some(FixSpec {
+            title: format!("Change to `{current}`"),
+            span: line.value,
+            new_text: current.to_string(),
+            also: Vec::new(),
+        }),
+        ..line.report(message)
+    })
+}
+
+/// Only the prefix of a section (`run = CommandList`). The grammar can't read it,
+/// but `[CommandList]` is a section that the DLL finds.
+fn without_name(line: &Line, arguments: &SpecArguments) -> Option<Finding> {
+    let written = line.value.slice(line.text());
+    let lower = written.to_lowercase();
+    let base = lower.strip_prefix(BUILTIN_PREFIX).unwrap_or(&lower);
+    let is_prefix = arguments.sections.iter().any(|s| s.to_lowercase() == base);
+
+    if !is_prefix || !line.context.symbols().sections_named(written).is_empty() {
+        return None;
+    }
+
+    let message = format!("`{}` needs a section name after `{written}`", line.name);
+    Some(line.report(message))
 }
 
 /// Several names where the DLL looks up the whole value as one.

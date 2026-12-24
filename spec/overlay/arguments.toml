@@ -6,10 +6,8 @@
 [commands.run.arguments]
 syntax = "whole"
 kinds = ["section"]
-options = ["snapshotoriginaltextures", "restoreoriginaltextures"]
 sections = ["CommandList", "CustomShader"]
 source = "CommandList.cpp:ParseCommandListGeneralCommands"
-note = "The options are the DLL's own names before 1.3.2; the current ones are commands of their own."
 
 [commands.checktextureoverride.arguments]
 syntax = "whole"

@@ -95,7 +95,7 @@ fn is_claimed(
         || invalid_names.iter().any(|found| is_on_line(found, line))
 }
 
-fn is_on_line(found: &Finding, line: &LineModel) -> bool {
+pub(super) fn is_on_line(found: &Finding, line: &LineModel) -> bool {
     let content = line.scanned.content;
     (content.start..content.end).contains(&found.span.start)
 }

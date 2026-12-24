@@ -4,6 +4,7 @@
 
 use super::Line;
 use super::list::{ArgumentList, BlankEffect, Place};
+use super::names;
 use super::options::Options;
 use super::whole;
 use crate::rules::Finding;
@@ -42,7 +43,12 @@ pub fn assigned_member(line: &mut Line, key: Span) -> Vec<Finding> {
     };
     let arguments = members(line, call.name).find_map(|member| member.value.as_ref());
     let Some(arguments) = arguments else {
-        return Vec::new();
+        let name = Span {
+            end: call.span.start + call.name.len(),
+            ..call.span
+        };
+        let unknown = names::unknown_member(line.context, call.name, name);
+        return unknown.into_iter().collect();
     };
 
     line.name = format!("->{}", call.name);

@@ -406,7 +406,7 @@ fn xxmi_1_3_1_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-1.3.1"),
         3,
-        "clean, matchtextures-missing and run-misspelled"
+        "renamed, matchtextures-missing and run-misspelled"
     );
 }
 

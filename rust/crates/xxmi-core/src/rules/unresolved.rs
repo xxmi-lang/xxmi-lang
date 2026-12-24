@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::{Finding, RuleContext, key_lists, replace_fix};
+use super::{Finding, RuleContext, arguments, key_lists, replace_fix};
 use crate::defaults::is_library_global;
 use crate::model::{IniFile, Reference, SymbolKind};
 use crate::suggest::{did_you_mean, nearest};
@@ -33,7 +33,10 @@ fn check_kinds(context: &RuleContext, kinds: &[SymbolKind]) -> Vec<Finding> {
     let mut suggestions = HashMap::new();
     let mut findings = Vec::new();
     for reference in file.references.iter().filter(|r| kinds.contains(&r.kind)) {
-        if is_resolved(symbols, reference, file) || key_lists::is_name_part(context, reference) {
+        if is_resolved(symbols, reference, file)
+            || key_lists::is_name_part(context, reference)
+            || is_reported_prefix(context, reference)
+        {
             continue;
         }
         // XM206 reports a namespace nobody declares.
@@ -73,6 +76,15 @@ fn is_resolved(symbols: &SymbolTable, reference: &Reference, file: &IniFile) -> 
     // `ParsePreset` takes the name with or without its prefix.
     let is_preset = reference.kind == SymbolKind::Preset;
     is_section(&reference.text) || is_preset && is_section(&format!("Preset{}", reference.text))
+}
+
+/// Whether XM108 reports the reference as a prefix without a name (`run = CommandList`).
+fn is_reported_prefix(context: &RuleContext, reference: &Reference) -> bool {
+    let prefix = context.lookup.section_prefix(&reference.text);
+    let is_prefix = prefix.is_some_and(|prefix| prefix.len() == reference.text.len());
+
+    let line = context.file.range_of(reference.span).start.line;
+    is_prefix && arguments::explains(context, line)
 }
 
 /// The closest of the `local_names`, for a preset without the prefix if the reference has none.
