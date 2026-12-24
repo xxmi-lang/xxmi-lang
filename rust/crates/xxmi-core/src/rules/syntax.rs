@@ -4,7 +4,7 @@
 use super::keywords::{is_expression_line, is_misplaced_flow};
 use super::{
     Finding, RuleContext, bare_line, enum_value, header, integer_list, key_lists, match_flags,
-    outside_section,
+    outside_section, skipped_argument,
 };
 use crate::encoding::Encoding;
 use crate::model::{Issue, LineModel, SectionModel};
@@ -38,14 +38,25 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
     preamble.chain(sections).collect()
 }
 
-/// The section's syntax issues; on a rejected list, one at most.
+/// The section's syntax issues; on a rejected list or a skipped argument, those that remain.
 fn section_issues(context: &RuleContext, section: &SectionModel) -> Vec<Issue> {
     let lists = key_lists::rejected_lists(context, section);
-    let reported: Vec<u32> = lists.iter().map(|list| list.line.scanned.line).collect();
+    let skipped = skipped_argument::skipped_arguments(context, section);
+    let reported: Vec<u32> = lists
+        .iter()
+        .map(|list| list.line)
+        .chain(skipped.iter().map(|skipped| skipped.line))
+        .map(|line| line.scanned.line)
+        .collect();
 
     let mut issues = section.issues.clone();
     issues.retain(|issue| !reported.contains(&issue.line));
     issues.extend(lists.iter().filter_map(key_lists::RejectedList::issue));
+    issues.extend(
+        skipped
+            .iter()
+            .flat_map(|skipped| skipped.argument_issues(context.text)),
+    );
     issues
 }
 

@@ -108,6 +108,10 @@ Issues a draw call: `draw = <vertex count>, <start vertex>`. `draw = from_caller
 repeats the current draw call (of whatever kind) with its original parameters, and \
 `draw = auto` draws the whole bound vertex buffer from vertex 0."""
 example = "draw = from_caller"
+note = """
+A skipped argument (`0,,0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
 
 [commands.drawindexed]
 doc = """
@@ -118,6 +122,46 @@ example = """
 hash = 1a2b3c4d
 handling = skip
 drawindexed = auto"""
+note = """
+A skipped argument (`0,,0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
+
+[commands.drawinstanced]
+note = """
+A skipped argument (`0,,0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
+
+[commands.drawindexedinstanced]
+note = """
+A skipped argument (`0,,0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
+
+[commands.dispatch]
+note = """
+A skipped argument (`0,,0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
+
+[commands.drawinstancedindirect]
+note = """
+A skipped argument (`, 0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
+
+[commands.drawindexedinstancedindirect]
+note = """
+A skipped argument (`, 0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
+
+[commands.dispatchindirect]
+note = """
+A skipped argument (`, 0`) crashes the game on 3DMigoto and early XXMI versions. \
+This is set manually, from crashes seen in practice and confirmed by a DLL developer (2025-06-16): \
+the source only shows a rejected line (CommandList.cpp:ParseDrawCommandArgs)."""
 
 [commands.handling]
 doc = """

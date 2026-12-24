@@ -31,6 +31,7 @@ mod missing_include;
 mod no_hash;
 mod outside_section;
 mod setting_inside_if;
+mod skipped_argument;
 mod slotfix_copy;
 mod syntax;
 mod unknown_key;
@@ -317,7 +318,7 @@ pub const RULES: [Rule; 38] = [
     rule(
         "XM108",
         Severity::Error,
-        "Wrong argument count for a command (`store`, draw commands, …)",
+        "Wrong argument count for a command (`store`, draw commands, …), or a skipped draw argument",
         argument_count::check,
     ),
     rule(

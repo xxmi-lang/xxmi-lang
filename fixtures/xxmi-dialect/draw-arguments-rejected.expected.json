@@ -1,0 +1,394 @@
+[
+  {
+    "id": "XM205",
+    "message": "[ResourceArguments] is never referenced",
+    "range": {
+      "start": {
+        "line": 4,
+        "character": 1
+      },
+      "end": {
+        "line": 4,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListSkippedDrawIndexed] is never referenced",
+    "range": {
+      "start": {
+        "line": 9,
+        "character": 1
+      },
+      "end": {
+        "line": 9,
+        "character": 30
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 10,
+        "character": 14
+      },
+      "end": {
+        "line": 10,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 11,
+        "character": 14
+      },
+      "end": {
+        "line": 11,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 12,
+        "character": 14
+      },
+      "end": {
+        "line": 12,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 13,
+        "character": 14
+      },
+      "end": {
+        "line": 13,
+        "character": 20
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 14,
+        "character": 14
+      },
+      "end": {
+        "line": 14,
+        "character": 20
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips arguments 1, 2, 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 15,
+        "character": 14
+      },
+      "end": {
+        "line": 15,
+        "character": 16
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListSkippedDraw] is never referenced",
+    "range": {
+      "start": {
+        "line": 17,
+        "character": 1
+      },
+      "end": {
+        "line": 17,
+        "character": 23
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`draw` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 18,
+        "character": 7
+      },
+      "end": {
+        "line": 18,
+        "character": 9
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`draw` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 19,
+        "character": 7
+      },
+      "end": {
+        "line": 19,
+        "character": 9
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawinstanced` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 20,
+        "character": 16
+      },
+      "end": {
+        "line": 20,
+        "character": 22
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexedinstanced` skips arguments 3, 4: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 21,
+        "character": 23
+      },
+      "end": {
+        "line": 21,
+        "character": 34
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListSkippedDispatch] is never referenced",
+    "range": {
+      "start": {
+        "line": 23,
+        "character": 1
+      },
+      "end": {
+        "line": 23,
+        "character": 27
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 24,
+        "character": 11
+      },
+      "end": {
+        "line": 24,
+        "character": 15
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`dispatch` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 25,
+        "character": 11
+      },
+      "end": {
+        "line": 25,
+        "character": 15
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`dispatch` skips argument 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 26,
+        "character": 11
+      },
+      "end": {
+        "line": 26,
+        "character": 15
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListSkippedIndirect] is never referenced",
+    "range": {
+      "start": {
+        "line": 28,
+        "character": 1
+      },
+      "end": {
+        "line": 28,
+        "character": 27
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexedinstancedindirect` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 29,
+        "character": 31
+      },
+      "end": {
+        "line": 29,
+        "character": 34
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`dispatchindirect` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 30,
+        "character": 19
+      },
+      "end": {
+        "line": 30,
+        "character": 37
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListSkippedInBlocks] is never referenced",
+    "range": {
+      "start": {
+        "line": 32,
+        "character": 1
+      },
+      "end": {
+        "line": 32,
+        "character": 27
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 34,
+        "character": 22
+      },
+      "end": {
+        "line": 34,
+        "character": 26
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 36,
+        "character": 20
+      },
+      "end": {
+        "line": 36,
+        "character": 24
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListOtherErrors] is never referenced",
+    "range": {
+      "start": {
+        "line": 41,
+        "character": 1
+      },
+      "end": {
+        "line": 41,
+        "character": 23
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "range": {
+      "start": {
+        "line": 42,
+        "character": 14
+      },
+      "end": {
+        "line": 42,
+        "character": 20
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `2`",
+    "range": {
+      "start": {
+        "line": 42,
+        "character": 19
+      },
+      "end": {
+        "line": 42,
+        "character": 20
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `drawindexed = (1,,0`",
+    "range": {
+      "start": {
+        "line": 43,
+        "character": 0
+      },
+      "end": {
+        "line": 43,
+        "character": 19
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `just words`",
+    "range": {
+      "start": {
+        "line": 44,
+        "character": 0
+      },
+      "end": {
+        "line": 44,
+        "character": 10
+      }
+    }
+  }
+]
