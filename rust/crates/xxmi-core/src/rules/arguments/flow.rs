@@ -1,11 +1,37 @@
-//! A flow keyword without its condition, or with text it doesn't take:
-//! `ParseCommandListFlowControl` reads neither as flow control.
+//! A flow keyword without its condition, with text it doesn't take or with other blanks than
+//! `ParseCommandListFlowControl` compares the line with.
 
 use crate::rules::Finding;
+use crate::rules::keywords::{FlowKeyword, written_keyword};
 use crate::scan::Span;
 
 const WITH_CONDITION: [&str; 3] = ["if", "elif", "else if"];
 const ON_THEIR_OWN: [&str; 2] = ["else", "endif"];
+
+/// A tab after the keyword, or a tab or more than one space inside `else if`.
+pub fn wrong_blanks(keyword: FlowKeyword, content: Span, text: &str) -> Option<Finding> {
+    if !matches!(keyword, FlowKeyword::If | FlowKeyword::Elif) {
+        return None;
+    }
+
+    let line = content.slice(text);
+    let written = written_keyword(keyword, line);
+    let has_blank = written.contains([' ', '\t']);
+
+    let problem = if has_blank && !written.eq_ignore_ascii_case("else if") {
+        "`else if` needs exactly one space between its words".to_string()
+    } else if !line[written.len()..].starts_with(' ') {
+        format!("`{}` needs a space after it", written.to_lowercase())
+    } else {
+        return None;
+    };
+
+    let start = Span {
+        start: content.start,
+        end: content.start + written.len(),
+    };
+    Some(Finding::new(start, problem))
+}
 
 pub fn finding(content: Span, text: &str) -> Option<Finding> {
     let written = content.slice(text);

@@ -129,8 +129,12 @@ fn line_findings(
 
     // XM115 reports the `;`.
     let content = before_semicolon(line.scanned.content, context.text);
-    let is_flow = flow_keyword(line, context.text).is_some();
-    let value = line.scanned.value.filter(|_| !is_flow).unwrap_or(content);
+    let flow = flow_keyword(line, context.text);
+    let value = line
+        .scanned
+        .value
+        .filter(|_| flow.is_none())
+        .unwrap_or(content);
     let mut checked = Line {
         context,
         name: written_name(line, context.text).to_string(),
@@ -144,15 +148,30 @@ fn line_findings(
     if is_setting || split::is_blank(checked.value) {
         return Vec::new();
     }
-    if is_flow || !is_command_list {
-        return calls::findings(&mut checked, content);
+    if flow.is_some() || !is_command_list {
+        let wrong_blanks = flow.and_then(|k| flow::wrong_blanks(k, content, context.text));
+        let calls = calls::findings(&mut checked, content);
+        return wrong_blanks.into_iter().chain(calls).collect();
     }
-    if line.scanned.key.is_none()
-        && let Some(found) = flow::finding(content, context.text)
-    {
-        return vec![found];
+    if line.scanned.key.is_none() {
+        let without_value = || bare_command(&checked, content);
+        return flow::finding(content, context.text)
+            .or_else(without_value)
+            .map_or_else(Vec::new, |found| vec![found]);
     }
     statement_findings(&mut checked, line, content)
+}
+
+/// A command alone on its line: `ParseCommandListLine` only looks for one before a `=`.
+fn bare_command(line: &Line, content: Span) -> Option<Finding> {
+    let written = content.slice(line.text());
+    let command = line.context.lookup.command(&written.to_lowercase())?;
+
+    let is_alone = command.name.eq_ignore_ascii_case(written);
+    is_alone.then(|| {
+        let problem = format!("`{written}` needs a `=` and a value after it");
+        Finding::new(content, problem)
+    })
 }
 
 /// Mistakes on a line that sets something or runs a command.

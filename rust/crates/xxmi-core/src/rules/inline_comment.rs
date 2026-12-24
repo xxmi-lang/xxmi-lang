@@ -1,5 +1,6 @@
-//! XM115: a `;` comment after a value on the same line.
+//! XM115: a `;` comment after code on the same line.
 
+use super::keywords::starts_with_keyword;
 use super::{Finding, FixSpec, RuleContext, line_ending, line_start_indent, missing_file};
 use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
@@ -8,32 +9,41 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
     let mut findings = Vec::new();
     for section in &context.file.sections {
         for line in &section.lines {
-            let Some(value) = line.scanned.value else {
-                continue;
+            let start = match line.scanned.value {
+                Some(value) => comment_start(value.slice(context.text))
+                    .map(|offset| value.start + offset)
+                    .or_else(|| glued_comment(context, section, line)),
+                None if is_local_declaration(line, context.text) => None,
+                None => glued_comment(context, section, line),
             };
-            let start = comment_start(value.slice(context.text))
-                .map(|offset| value.start + offset)
-                .or_else(|| glued_comment(context, section, line));
             let Some(start) = start else {
                 continue;
             };
 
             let comment = Span {
                 start,
-                end: value.end,
+                end: line.scanned.content.end,
             };
             // ParseIniStream: "a semicolon appearing in the middle of a line is *NOT* a comment".
+            let message = if line.scanned.value.is_some() {
+                "`;` after a value doesn't start a comment: the DLL keeps it in the value."
+            } else {
+                "`;` after code doesn't start a comment: the DLL rejects the line."
+            };
             findings.push(Finding {
                 span: comment,
-                message:
-                    "`;` after a value doesn't start a comment: the DLL keeps it in the value."
-                        .to_string(),
+                message: message.to_string(),
                 fix: move_above(context.text, line.scanned.content, comment),
                 severity: None,
             });
         }
     }
     findings
+}
+
+/// `local $x`: `ParseCommandListVariableAssignment` reads the name and ignores what follows.
+fn is_local_declaration(line: &LineModel, text: &str) -> bool {
+    starts_with_keyword(&line.scanned.content.slice(text).to_lowercase(), &["local"])
 }
 
 /// Offset in the file of a `;` glued to the code (`1;body`) where the grammar starts a comment.
