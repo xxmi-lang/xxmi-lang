@@ -28,7 +28,8 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
         });
 
     let invalid_names = &enum_value::check(context);
-    let sections = file.sections.iter().flat_map(|section| {
+    let sections = file.sections.iter().take_while(|_| (context.keep_going)());
+    let sections = sections.flat_map(|section| {
         section_issues(context, section)
             .into_iter()
             .map(move |issue| {

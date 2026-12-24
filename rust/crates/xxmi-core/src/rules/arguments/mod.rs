@@ -46,6 +46,9 @@ pub(super) fn file_findings(context: &RuleContext) -> Vec<(u32, Finding)> {
     let mut findings = Vec::new();
     for (index, section) in context.file.sections.iter().enumerate() {
         for line in &section.lines {
+            if !(context.keep_going)() {
+                return findings;
+            }
             let mut found = line_findings(context, index, line, &mut probe);
             if found.is_empty() && !has_issue(section, line) {
                 let start = line.scanned.content.start;

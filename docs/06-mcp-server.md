@@ -193,7 +193,7 @@ The server extracts a spec from every indexed DLL version (head, releases, pre-r
 - Repos come from a code allowlist (`rust/crates/xxmi-mcp/src/repos.rs`); callers can't name other URLs.
 - `read_source` and `search_source` paths are normalized and must stay inside the checkout (absolute paths, drive letters, `..`, NUL are refused); extraction skips symlinks.
 - `lint_ini` never touches the server's disk: files live in a virtual file system, so `include = ..\..\etc\hosts` just reports "not found", and `xxmi.toml` is not read. Paths must be relative `.ini` paths without `..`.
-- Input caps and timeouts as in the table above; `search_source` uses ripgrep (linear-time regex), so a hostile pattern can't hang the server.
+- Input caps and timeouts as in the table above; `search_source` uses ripgrep (linear-time regex), so a hostile pattern can't hang the server. `lint_ini` notices the timeout inside a file too (between rules, and between the lines or sections of the slow ones), so its thread is soon free again.
 - Rate limit per client IP: token bucket in memory, 429 with `Retry-After`.
 - Logs are JSON lines: request method, path, status and timing; tool name and timing; `lint_ini` sizes and counts. Submitted text is never logged. A client IP is logged only when it is rate limited.
 - Unauthenticated and read-only; the only write path is the indexer.

@@ -68,6 +68,9 @@ pub struct RuleContext<'a> {
     pub profile: &'static Profile,
     /// What XM108 finds, by line. XM001 and XM109 need it too, to leave those lines to it.
     pub argument_findings: OnceCell<Vec<(u32, Finding)>>,
+    /// Whether anyone still waits for the lint. A slow rule asks between lines or sections:
+    /// what it has found by then is dropped.
+    pub keep_going: &'a dyn Fn() -> bool,
 }
 
 impl RuleContext<'_> {

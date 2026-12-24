@@ -12,7 +12,7 @@ use crate::workspace::{FileId, Workspace};
 
 use super::config::{ConfigLoader, RuleSetting};
 use super::suppress::Suppressions;
-use super::{ConfigError, LintOptions};
+use super::{LintError, LintOptions};
 
 /// Diagnostics of one file, suppressed and sorted by position, then rule id.
 pub fn lint_file(
@@ -20,7 +20,19 @@ pub fn lint_file(
     workspace: &Workspace,
     options: &LintOptions,
     configs: &ConfigLoader,
-) -> Result<Vec<Diagnostic>, ConfigError> {
+) -> Result<Vec<Diagnostic>, LintError> {
+    lint_file_while(id, workspace, options, configs, &|| true)
+}
+
+/// Like `lint_file`, but asks `keep_going` after each rule and inside the slow ones,
+/// and gives up when it says no.
+pub(super) fn lint_file_while(
+    id: FileId,
+    workspace: &Workspace,
+    options: &LintOptions,
+    configs: &ConfigLoader,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<Vec<Diagnostic>, LintError> {
     let file = &workspace.files()[id];
     let config = configs.for_directory(file.path.parent().unwrap_or(Path::new("")))?;
     let only: Option<HashSet<&str>> = options
@@ -37,6 +49,7 @@ pub fn lint_file(
         package_root: workspace.package_root(file),
         profile: workspace.profile_for(file),
         argument_findings: OnceCell::new(),
+        keep_going,
     };
 
     let mut diagnostics = Vec::new();
@@ -63,6 +76,9 @@ pub fn lint_file(
         };
 
         let findings = trace::span(rule.id, || (rule.check)(&context));
+        if !keep_going() {
+            return Err(LintError::Cancelled);
+        }
         for finding in findings {
             let severity = configured.or(finding.severity).unwrap_or(rule.severity);
             diagnostics.push(diagnostic(file, rule, severity, finding));

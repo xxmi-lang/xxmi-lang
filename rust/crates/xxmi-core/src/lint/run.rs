@@ -9,7 +9,7 @@ use crate::paths::{PathResolver, resolve_path};
 use crate::workspace::{FileId, Workspace};
 
 use super::config::ConfigLoader;
-use super::file::lint_file;
+use super::file::lint_file_while;
 use super::{
     FileResult, LintError, LintOptions, LintResult, Summary, collect_ini_files, skipped_for_package,
 };
@@ -75,7 +75,8 @@ pub fn lint_texts(
     lint_texts_while(files, options, configs, &|| true)
 }
 
-/// Like `lint_texts`, but asks `keep_going` before each file and gives up when it says no.
+/// Like `lint_texts`, but asks `keep_going` before each file and while it lints one,
+/// and gives up when it says no.
 pub fn lint_texts_while(
     files: &[(PathBuf, String)],
     options: &LintOptions,
@@ -165,7 +166,7 @@ fn lint_targets_with(
         files.push(FileResult {
             path: file.path.clone(),
             encoding: file.encoding,
-            diagnostics: lint_file(id, workspace, options, configs)?,
+            diagnostics: lint_file_while(id, workspace, options, configs, keep_going)?,
         });
     }
 
@@ -193,6 +194,8 @@ fn summarise(files: &[FileResult]) -> Summary {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
     use super::*;
 
     #[test]
@@ -205,5 +208,30 @@ mod tests {
             lint_texts(&files, &LintOptions::bundled(), &ConfigLoader::disabled()).unwrap();
         assert_eq!(result.files.len(), 1);
         assert!(!result.files[0].diagnostics.is_empty());
+    }
+
+    #[test]
+    fn gives_up_in_the_middle_of_a_file() {
+        let lines = 500;
+        let text = format!("[CommandListA]\n{}", "$a = sin(1)\n".repeat(lines));
+        let files = [(PathBuf::from("/xxmi-virtual/Mods/A/mod.ini"), text)];
+
+        let asked = Cell::new(0);
+        let lint_until = |limit: usize| {
+            asked.set(0);
+            let keep_going = || {
+                asked.set(asked.get() + 1);
+                asked.get() <= limit
+            };
+            let options = LintOptions::bundled();
+            lint_texts_while(&files, &options, &ConfigLoader::disabled(), &keep_going)
+        };
+
+        assert!(lint_until(usize::MAX).is_ok());
+        assert!(asked.get() > lines);
+
+        let limit = lines / 2;
+        assert!(matches!(lint_until(limit), Err(LintError::Cancelled)));
+        assert!(asked.get() < limit + 5);
     }
 }
