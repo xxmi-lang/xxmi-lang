@@ -1,6 +1,6 @@
 //! XM102: a key the section's parser doesn't read.
 
-use super::keywords::is_misplaced_flow;
+use super::keywords::flow_keyword;
 use super::{Finding, RuleContext, replace_fix};
 use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
@@ -19,8 +19,8 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
 
         let known: Vec<&str> = spec.keys.iter().map(|k| k.name.as_str()).collect();
         for line in &section.lines {
-            // XM111 owns `if $x == 1` and the like.
-            if is_misplaced_flow(Some(section), line, context.text) {
+            // XM106, XM109 and XM111 own `if $x == 1` and the like.
+            if flow_keyword(line, context.text).is_some() {
                 continue;
             }
             if let Some(finding) = check_line(context, section, spec, &known, line) {

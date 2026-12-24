@@ -3,6 +3,8 @@
 use crate::model::{LineModel, SectionModel};
 use crate::spec::SectionKind;
 
+pub(super) const ELIF_FORMS: [&str; 2] = ["elif", "else if"];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FlowKeyword {
     If,
@@ -32,7 +34,7 @@ pub fn flow_keyword(line: &LineModel, text: &str) -> Option<FlowKeyword> {
 
     if starts_with_keyword(&content, &["if"]) {
         Some(FlowKeyword::If)
-    } else if starts_with_keyword(&content, &["elif", "else if"]) {
+    } else if starts_with_keyword(&content, &ELIF_FORMS) {
         Some(FlowKeyword::Elif)
     } else if content == "else" {
         Some(FlowKeyword::Else)

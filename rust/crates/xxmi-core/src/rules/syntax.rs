@@ -55,6 +55,7 @@ fn section_issues(
         .collect();
 
     let mut issues = issues_without(context, section, &reported);
+    issues.extend(stray_flow::condition_issues(context, &stray));
     issues.extend(lists.iter().filter_map(key_lists::RejectedList::issue));
     issues
 }
