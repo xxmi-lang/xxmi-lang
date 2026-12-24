@@ -2,17 +2,22 @@
 //!
 //! The tree has no calls below a syntax error, so they are found in the text.
 
-use super::Line;
+use std::collections::HashMap;
+
 use super::list::{ArgumentList, BlankEffect, Place};
-use super::names;
 use super::options::Options;
-use super::whole;
+use super::{Line, names, whole};
+use crate::diagnostic::Severity;
 use crate::rules::Finding;
 use crate::scan::Span;
 use crate::spec::{ArgumentKind, ArgumentSyntax, SpecResourceMember};
 
 /// `sin(…)` and the like came with XXMI: 3DMigoto rejects the name before it reads the argument.
 const FUNCTION_CRASH: &str = "XXMI before 1.1.0";
+
+/// Real mods nest two calls. Each level reads its arguments again,
+/// so without a limit a long line of nested calls takes minutes.
+const MAX_NESTED_CALLS: usize = 32;
 
 struct Call<'a> {
     name: &'a str,
@@ -22,10 +27,29 @@ struct Call<'a> {
     span: Span,
 }
 
+impl Call<'_> {
+    fn name_span(&self) -> Span {
+        Span {
+            end: self.span.start + self.name.len(),
+            ..self.span
+        }
+    }
+}
+
 /// Mistakes in the calls between `code.start` and `code.end`.
 pub fn findings(line: &mut Line, code: Span) -> Vec<Finding> {
+    let calls = calls(code, line.text());
+    if let Some(call) = first_beyond_limit(&calls) {
+        // XM001 and XM109 report a syntax error only on a line without a finding.
+        return if line.has_issue {
+            Vec::new()
+        } else {
+            vec![too_deep(call)]
+        };
+    }
+
     let mut findings = Vec::new();
-    for call in calls(code, line.text()) {
+    for call in calls {
         if call.is_member {
             findings.extend(check_member(line, &call));
         } else {
@@ -33,6 +57,29 @@ pub fn findings(line: &mut Line, code: Span) -> Vec<Finding> {
         }
     }
     findings
+}
+
+/// The first call that stands inside `MAX_NESTED_CALLS` others.
+fn first_beyond_limit<'a, 'b>(calls: &'b [Call<'a>]) -> Option<&'b Call<'a>> {
+    let mut open_ends: Vec<usize> = Vec::new();
+
+    calls.iter().find(|call| {
+        while open_ends.last().is_some_and(|end| *end <= call.span.start) {
+            open_ends.pop();
+        }
+        open_ends.push(call.span.end);
+        open_ends.len() > MAX_NESTED_CALLS
+    })
+}
+
+fn too_deep(call: &Call) -> Finding {
+    let message = format!(
+        "More than {MAX_NESTED_CALLS} calls are nested here: the arguments of the calls on this line aren't checked"
+    );
+    Finding {
+        severity: Some(Severity::Warning),
+        ..Finding::new(call.name_span(), message)
+    }
 }
 
 /// What a member takes when a line sets it (`vb0->elementformat(…) = R32_FLOAT`).
@@ -43,11 +90,7 @@ pub fn assigned_member(line: &mut Line, key: Span) -> Vec<Finding> {
     };
     let arguments = members(line, call.name).find_map(|member| member.value.as_ref());
     let Some(arguments) = arguments else {
-        let name = Span {
-            end: call.span.start + call.name.len(),
-            ..call.span
-        };
-        let unknown = names::unknown_member(line.context, call.name, name);
+        let unknown = names::unknown_member(line.context, call.name, call.name_span());
         return unknown.into_iter().collect();
     };
 
@@ -141,6 +184,7 @@ fn member_place(arg: &str) -> Place {
 /// Every `name(…)` and `->member` in the code, also one inside the arguments of another.
 fn calls(code: Span, text: &str) -> Vec<Call<'_>> {
     let written = code.slice(text);
+    let closing = closing_parentheses(written);
     let mut found = Vec::new();
     let mut at = 0;
 
@@ -156,7 +200,7 @@ fn calls(code: Span, text: &str) -> Vec<Call<'_>> {
         let end = written[start..]
             .find(|c| !is_word(c))
             .map_or(written.len(), |i| start + i);
-        found.extend(call_at(written, start, end, code.start));
+        found.extend(call_at(written, start, end, &closing, code.start));
         at = end;
     }
     found
@@ -167,7 +211,13 @@ fn is_word(c: char) -> bool {
 }
 
 /// The call that the word between `start` and `end` names; `base` is where `written` starts.
-fn call_at(written: &str, start: usize, end: usize, base: usize) -> Option<Call<'_>> {
+fn call_at<'a>(
+    written: &'a str,
+    start: usize,
+    end: usize,
+    closing: &HashMap<usize, usize>,
+    base: usize,
+) -> Option<Call<'a>> {
     let (before, after) = (&written[..start], &written[end..]);
     let is_member = before.trim_end().ends_with("->");
     // A part of a name such as `$sin` or `Resource\sin` is no call.
@@ -178,44 +228,43 @@ fn call_at(written: &str, start: usize, end: usize, base: usize) -> Option<Call<
     }
 
     let is_called = after.starts_with('(');
-    let arguments = is_called.then(|| arguments_at(written, end)).flatten();
+    let close = closing.get(&end).copied();
     // A call that isn't closed is a syntax error.
-    if is_called && arguments.is_none() {
+    if is_called && close.is_none() {
         return None;
     }
 
-    let close = arguments.map_or(end, |(_, close)| close + 1);
     Some(Call {
         name: &written[start..end],
         is_member,
-        arguments: arguments.map(|(from, to)| Span {
-            start: base + from,
-            end: base + to,
+        arguments: close.map(|close| Span {
+            start: base + end + 1,
+            end: base + close,
         }),
         span: Span {
             start: base + start,
-            end: base + close,
+            end: base + close.map_or(end, |close| close + 1),
         },
     })
 }
 
-/// The range inside the parentheses that open at `open`.
-fn arguments_at(written: &str, open: usize) -> Option<(usize, usize)> {
-    let mut depth = 0;
+/// Where each `(` outside quotes is closed, if it is.
+fn closing_parentheses(written: &str) -> HashMap<usize, usize> {
+    let mut closing = HashMap::new();
+    let mut open = Vec::new();
     let mut is_quoted = false;
 
-    for (offset, c) in written[open..].char_indices() {
+    for (at, c) in written.char_indices() {
         match c {
             '"' => is_quoted = !is_quoted,
-            '(' if !is_quoted => depth += 1,
-            ')' if !is_quoted => depth -= 1,
+            '(' if !is_quoted => open.push(at),
+            ')' if !is_quoted => {
+                closing.extend(open.pop().map(|start| (start, at)));
+            }
             _ => {}
         }
-        if depth == 0 {
-            return Some((open + 1, open + offset));
-        }
     }
-    None
+    closing
 }
 
 #[cfg(test)]
@@ -251,6 +300,28 @@ mod tests {
     #[test]
     fn a_space_before_the_parentheses_leaves_no_arguments() {
         assert_eq!(found("sin (1)"), ["sin:none"]);
+    }
+
+    #[test]
+    fn an_extra_parenthesis_closes_nothing() {
+        assert_eq!(found(") + sin(1)) + cos(2"), ["sin:1"]);
+    }
+
+    #[test]
+    fn only_calls_inside_each_other_count_as_nested() {
+        let is_beyond_limit = |text: &str| {
+            let code = Span {
+                start: 0,
+                end: text.len(),
+            };
+            first_beyond_limit(&calls(code, text)).is_some()
+        };
+        let nested = |count: usize| format!("{}1{}", "sin(".repeat(count), ")".repeat(count));
+
+        assert!(!is_beyond_limit(&nested(MAX_NESTED_CALLS)));
+        assert!(is_beyond_limit(&nested(MAX_NESTED_CALLS + 1)));
+        assert!(!is_beyond_limit(&"sin(cos(1)) + ".repeat(MAX_NESTED_CALLS)));
+        assert!(!is_beyond_limit(&"(".repeat(MAX_NESTED_CALLS * 2)));
     }
 
     #[test]

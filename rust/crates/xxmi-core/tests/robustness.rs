@@ -111,6 +111,8 @@ fn deep_nesting() {
         format!("$a = {}1", "1 + ".repeat(deep)),
         format!("$a = {}1{}", "(".repeat(deep), ")".repeat(deep)),
         format!("draw = {}1,, 0", "1 + ".repeat(deep)),
+        format!("$a = {}1{}", "sin(".repeat(deep), ")".repeat(deep + 1)),
+        format!("$a = {}1{}", "PoolA[".repeat(deep), "]->size".repeat(deep)),
         format!("{}{}", "if 1\n".repeat(deep), "endif\n".repeat(deep)),
     ];
     for code in codes {

@@ -1,7 +1,6 @@
 //! A `->member` or `@` on a target where the DLL wants the resource itself:
 //! `ResourceCopyTarget::ParseTarget` reads it, and the command makes no use of it.
 
-use super::split::is_balanced;
 use crate::diagnostic::Severity;
 use crate::rules::Finding;
 use crate::scan::Span;
@@ -15,10 +14,24 @@ pub fn split(target: &str) -> Option<(&str, &str)> {
         return Some((resource, "@"));
     }
 
-    let mut arrows = target.match_indices("->").map(|(at, _)| at);
-    let at = arrows.find(|at| is_balanced(&target[..*at]))?;
-    let (resource, member) = target.split_at(at);
+    let (resource, member) = target.split_at(outer_arrow(target)?);
     is_read(resource, member).then_some((resource, member))
+}
+
+/// The first `->` outside brackets, unless a bracket before it closes nothing.
+fn outer_arrow(target: &str) -> Option<usize> {
+    let mut depth = 0i32;
+
+    for (at, c) in target.char_indices() {
+        match c {
+            '(' | '[' => depth += 1,
+            ')' | ']' if depth == 0 => return None,
+            ')' | ']' => depth -= 1,
+            '-' if depth == 0 && target[at..].starts_with("->") => return Some(at),
+            _ => {}
+        }
+    }
+    None
 }
 
 fn is_read(resource: &str, member: &str) -> bool {
@@ -52,6 +65,7 @@ mod tests {
             Some(("PoolA[ResourceA->size]", "->region(vb0->size, 1)"))
         );
         assert_eq!(split("PoolA[ResourceA->size]"), None);
+        assert_eq!(split("PoolA]->size"), None);
         assert_eq!(split("@ResourceA"), Some(("ResourceA", "@")));
     }
 

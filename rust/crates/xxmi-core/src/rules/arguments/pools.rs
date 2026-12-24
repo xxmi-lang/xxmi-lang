@@ -7,18 +7,26 @@ use crate::rules::byte_stride::single_value;
 use crate::rules::{Finding, RuleContext};
 
 /// Every index of a static pool that isn't a plain number.
+/// What stands inside such an index has to go with it, so it isn't reported on its own.
 pub fn wrong_indexes(context: &RuleContext) -> Vec<Finding> {
     let references = context.file.references.iter();
     let pools = references.filter(|reference| reference.kind == SymbolKind::Pool);
-    pools
-        .filter_map(|pool| wrong_index(context, pool))
-        .collect()
+    let mut findings: Vec<Finding> = Vec::new();
+
+    for pool in pools {
+        let last = findings.last();
+        if last.is_none_or(|found| pool.span.start >= found.span.end) {
+            findings.extend(wrong_index(context, pool));
+        }
+    }
+    findings
 }
 
 fn wrong_index(context: &RuleContext, reference: &Reference) -> Option<Finding> {
     let written = reference.span.slice(context.text);
     let index = targets::index_of(written)?;
-    if targets::is_whole_pool(written) || is_number(index) || !is_static(context, reference) {
+    // The lookup goes first: the other two read the whole index, and indexes can be nested.
+    if !is_static(context, reference) || targets::is_whole_pool(written) || is_number(index) {
         return None;
     }
 
