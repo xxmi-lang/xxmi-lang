@@ -90,7 +90,7 @@ pub(super) fn comma_names<'a>(
     context: &RuleContext,
     section: &'a SectionModel,
 ) -> Vec<&'a LineModel> {
-    if !is_key(section) || is_cycle_key(section, context.text) {
+    if !takes_whole_values(section, context.text) {
         return Vec::new();
     }
 
@@ -115,25 +115,28 @@ fn is_comma_name(context: &RuleContext, line: &LineModel) -> bool {
     is_section(SymbolKind::CommandList) || is_section(SymbolKind::CustomShader)
 }
 
-/// Whether the reference is only a part of the name that the DLL looks up.
-pub(super) fn is_name_part(context: &RuleContext, reference: &Reference) -> bool {
-    let Some(section) = reference.section.and_then(|s| context.file.sections.get(s)) else {
-        return false;
-    };
-    if !is_key(section) {
-        return false;
-    }
+/// The `run` values with a comma that the DLL looks up as one name, in document order.
+pub(super) fn whole_names(context: &RuleContext) -> Vec<Span> {
+    let text = context.text;
+    let sections = context.file.sections.iter();
+    sections
+        .filter(|section| takes_whole_values(section, text))
+        .flat_map(|section| &section.lines)
+        .filter_map(|line| comma_run(line, text))
+        .collect()
+}
 
-    let start = reference.span.start;
-    let after = section
-        .lines
-        .partition_point(|line| line.scanned.content.start <= start);
-    let Some(line) = section.lines[..after].last() else {
-        return false;
-    };
-    comma_run(line, context.text)
-        .is_some_and(|name| name.start <= start && reference.span.end <= name.end)
-        && !is_cycle_key(section, context.text)
+/// Whether the reference is only a part of one of the `whole_names`.
+pub(super) fn is_name_part(whole_names: &[Span], reference: &Reference) -> bool {
+    let after = whole_names.partition_point(|name| name.start <= reference.span.start);
+    whole_names[..after]
+        .last()
+        .is_some_and(|name| reference.span.end <= name.end)
+}
+
+/// Whether the section is a key that is no cycle, so the DLL splits no value at its commas.
+fn takes_whole_values(section: &SectionModel, text: &str) -> bool {
+    is_key(section) && !is_cycle_key(section, text)
 }
 
 /// The value of a `run` with a comma in it.
