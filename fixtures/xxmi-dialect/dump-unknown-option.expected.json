@@ -1,11 +1,11 @@
 [
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `dump = buf ResourceTrace bogus`",
+    "id": "XM108",
+    "message": "The DLL ignores `bogus`: it isn't an option.",
     "range": {
       "start": {
         "line": 5,
-        "character": 0
+        "character": 25
       },
       "end": {
         "line": 5,

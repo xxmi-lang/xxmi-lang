@@ -23,6 +23,7 @@ Each zip holds:
 
 - `xxmi lint [paths…]` with `--format text|json`, `--rules`, `--max-warnings`, `--require-package`, `--mi-package`, `--spec`, `--stdin` and `--stdin-path`.
   With `--require-package`, files that are not inside a package (no `d3dx.ini` in a parent folder) are skipped. The editor setting `xxmi.requirePackage` does the same.
+  `--spec FILE` also takes the `spec.json` of older 1.x releases; XM108 then checks only the argument counts it lists.
   `--mi-package ID` sets the game profile of every package; its values are the `id`s in `profiles` below.
 - `xxmi query`, `xxmi index`, `xxmi lsp [--stdio]` and `xxmi capabilities [--json]`.
 - `xxmi --version` / `-v` and `xxmi --help` / `-h`.

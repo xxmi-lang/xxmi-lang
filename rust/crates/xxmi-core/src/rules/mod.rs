@@ -1,6 +1,6 @@
 //! The lint rules, in the order the engine runs them.
 
-mod argument_count;
+mod arguments;
 mod bare_line;
 mod byte_stride;
 mod copy_value;
@@ -8,6 +8,7 @@ mod declare_global;
 mod duplicate_grade;
 mod duplicate_key;
 mod duplicate_section;
+mod empty_group;
 mod empty_value;
 mod enum_value;
 mod flow_balance;
@@ -17,12 +18,15 @@ mod global_redeclared;
 mod hash_format;
 mod header;
 mod inline_comment;
+mod integer_list;
 mod kept_globals;
+mod key_lists;
 mod keywords;
 mod loaded_files;
 mod local_redeclared;
 mod locked_assigned;
 mod locked_redeclared;
+mod match_flags;
 mod missing_file;
 mod missing_include;
 mod no_hash;
@@ -40,15 +44,16 @@ mod unused_variable;
 mod xxmi_only;
 mod xxmi_only_usage;
 
+use std::cell::OnceCell;
 use std::path::Path;
 
 use crate::diagnostic::Severity;
 use crate::lookup::Lookup;
-use crate::model::IniFile;
+use crate::model::{IniFile, SectionModel, SymbolKind};
 use crate::profile::Profile;
 use crate::scan::Span;
 use crate::suggest::nearest;
-use crate::workspace::symbols::SymbolTable;
+use crate::workspace::symbols::{Origin, SectionSymbol, SymbolTable};
 use crate::workspace::{FileId, Workspace};
 
 pub struct RuleContext<'a> {
@@ -61,11 +66,44 @@ pub struct RuleContext<'a> {
     pub package_root: Option<&'a Path>,
     /// The MI library the file's package is checked against.
     pub profile: &'static Profile,
+    /// What XM108 finds, by line. XM001 and XM109 need it too, to leave those lines to it.
+    pub argument_findings: OnceCell<Vec<(u32, Finding)>>,
+    /// Whether anyone still waits for the lint. A slow rule asks between lines or sections:
+    /// what it has found by then is dropped.
+    pub keep_going: &'a dyn Fn() -> bool,
 }
 
 impl RuleContext<'_> {
+    fn argument_findings(&self) -> &[(u32, Finding)] {
+        self.argument_findings
+            .get_or_init(|| arguments::file_findings(self))
+    }
+
     pub fn symbols(&self) -> &SymbolTable {
         self.workspace.symbols_for(self.file)
+    }
+
+    /// The section that `name` refers to, if a visible file declares it and no other has its name.
+    fn only_section(
+        &self,
+        kind: SymbolKind,
+        name: &str,
+    ) -> Option<(SectionSymbol, &IniFile, &SectionModel)> {
+        let symbols = self.symbols();
+        let symbol = symbols.resolve_section_symbol(kind, name, &self.file.namespace)?;
+        if symbols.sections_named(&symbol.qualified_name).len() != 1 {
+            return None;
+        }
+
+        let Origin::File {
+            file,
+            section: Some(section),
+        } = symbol.origin
+        else {
+            return None;
+        };
+        let owner = &self.workspace.files()[file];
+        Some((symbol, owner, &owner.sections[section]))
     }
 
     /// The ZZMI profile: its library defines what XM305 and XM306 check.
@@ -83,6 +121,7 @@ impl RuleContext<'_> {
 }
 
 /// A rule's report, still in byte offsets.
+#[derive(Clone)]
 pub struct Finding {
     pub span: Span,
     pub message: String,
@@ -103,6 +142,7 @@ impl Finding {
 }
 
 /// A "replace this span with the suggestion" quick fix.
+#[derive(Clone)]
 pub struct FixSpec {
     pub title: String,
     pub span: Span,
@@ -229,7 +269,7 @@ impl Rule {
     }
 }
 
-pub const RULES: [Rule; 36] = [
+pub const RULES: [Rule; 38] = [
     rule(
         "XM001",
         Severity::Error,
@@ -266,7 +306,7 @@ pub const RULES: [Rule; 36] = [
     rule(
         "XM101",
         Severity::Error,
-        "Unknown section prefix (not in the command-list or regular section tables)",
+        "Unknown section prefix (not in the command-list or regular section tables) or ShaderRegex part",
         unknown_section::check,
     )
     .with_fix(),
@@ -314,9 +354,10 @@ pub const RULES: [Rule; 36] = [
     rule(
         "XM108",
         Severity::Error,
-        "Wrong argument count for a command (`store`, draw commands, …)",
-        argument_count::check,
-    ),
+        "Missing, extra, swapped or wrong argument of a command, function or `->member` (error or warning per finding)",
+        arguments::check,
+    )
+    .with_fix(),
     rule(
         "XM109",
         Severity::Error,
@@ -326,7 +367,7 @@ pub const RULES: [Rule; 36] = [
     rule(
         "XM110",
         Severity::Warning,
-        "Key with no value (the DLL ignores the line)",
+        "Key with no value: the DLL ignores the line, or old versions crash (error or warning per finding)",
         empty_value::check,
     )
     .with_fix(),
@@ -363,9 +404,22 @@ pub const RULES: [Rule; 36] = [
     )
     .with_fix(),
     rule(
+        "XM116",
+        Severity::Error,
+        "Flag the DLL rejects in `match_bind_flags`, `match_cpu_access_flags` or `match_misc_flags`",
+        match_flags::check,
+    )
+    .with_fix(),
+    rule(
+        "XM117",
+        Severity::Warning,
+        "Integer list the DLL reads only in part, or not at all (error or warning per finding)",
+        integer_list::check,
+    ),
+    rule(
         "XM201",
         Severity::Error,
-        "Unresolved `run = CommandList…` / `CustomShader…` target",
+        "Unresolved `run = CommandList…` / `CustomShader…` or `preset` target",
         unresolved::check_commands,
     )
     .with_fix(),

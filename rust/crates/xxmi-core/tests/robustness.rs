@@ -99,15 +99,37 @@ fn degenerate_texts() {
 
 #[test]
 fn long_single_line() {
-    let text = format!("[A]\nk = {}", "x".repeat(200_000));
+    let characters = [0, 5, 100_000, 200_004, 200_005, 300_000];
+    exercise_line(&format!("[A]\nk = {}", "x".repeat(200_000)), &characters);
+}
+
+/// Deeper than a stack of tree nodes could be.
+#[test]
+fn deep_nesting() {
+    let deep = 40_000;
+    let codes = [
+        format!("$a = {}1", "1 + ".repeat(deep)),
+        format!("$a = {}1{}", "(".repeat(deep), ")".repeat(deep)),
+        format!("draw = {}1,, 0", "1 + ".repeat(deep)),
+        format!("$a = {}1{}", "sin(".repeat(deep), ")".repeat(deep + 1)),
+        format!("$a = {}1{}", "PoolA[".repeat(deep), "]->size".repeat(deep)),
+        format!("{}{}", "if 1\n".repeat(deep), "endif\n".repeat(deep)),
+    ];
+    for code in codes {
+        exercise_line(&format!("[CommandListA]\n{code}\n"), &[0, 5]);
+    }
+}
+
+/// Runs the features at these positions of the second line.
+fn exercise_line(text: &str, characters: &[u32]) {
     let options = LintOptions::bundled();
     let mut workspace = Workspace::new(options.lookup, &options.snapshots);
     let path = Path::new("/xxmi-robustness/Mods/long.ini");
-    workspace.set_overlay(path, text);
+    workspace.set_overlay(path, text.to_string());
     let id = workspace.add_target(path, path.parent().unwrap()).unwrap();
 
     let _ = lint_file(id, &workspace, &options, &ConfigLoader::default());
-    for character in [0, 5, 100_000, 200_004, 200_005, 300_000] {
+    for &character in characters {
         probe(&workspace, id, Position { line: 1, character });
     }
 }

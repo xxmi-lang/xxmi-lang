@@ -1,17 +1,9 @@
 //! XM403: a flow keyword that isn't lowercase, or a section type not spelled as in the DLL.
 
-use super::keywords::{FlowKeyword, flow_keyword};
+use super::keywords::{flow_keyword, written_keyword};
 use super::{Finding, FixSpec, RuleContext};
 use crate::scan::Span;
 use crate::spec::SectionKind;
-
-/// Length of the keyword at the start of a flow line (`else if` counts as one keyword).
-fn keyword_length(keyword: FlowKeyword, lowered: &str) -> usize {
-    match keyword {
-        FlowKeyword::Elif if lowered.starts_with("else if") => "else if".len(),
-        _ => keyword.as_str().len(),
-    }
-}
 
 pub fn check(context: &RuleContext) -> Vec<Finding> {
     let mut findings = flow_findings(context);
@@ -71,14 +63,13 @@ fn flow_findings(context: &RuleContext) -> Vec<Finding> {
                 continue;
             };
             let content = line.scanned.content;
-            let lowered = content.slice(context.text).to_lowercase();
+            let written = written_keyword(keyword, content.slice(context.text));
             let span = Span {
                 start: content.start,
-                end: content.start + keyword_length(keyword, &lowered),
+                end: content.start + written.len(),
             };
 
-            let written = span.slice(context.text);
-            let lower = &lowered[..written.len()];
+            let lower = written.to_lowercase();
             if written == lower {
                 continue;
             }

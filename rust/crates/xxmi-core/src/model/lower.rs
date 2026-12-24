@@ -4,15 +4,17 @@
 
 use std::path::PathBuf;
 
+use crate::cancel::{Cancelled, run_to_end};
 use crate::document::{Chunk, Document};
 use crate::encoding::Encoding;
 use crate::lookup::Lookup;
+use crate::parse::SyntaxIssue;
 use crate::scan::{ScannedIni, ScannedLine, Span};
 use crate::spec::SectionKind;
 
 use super::collect::analyse_chunk;
 use super::types::{
-    IniFile, Issue, LineModel, Reference, SectionModel, Usage, VariableDeclaration,
+    IniFile, Issue, LineModel, Reference, SectionModel, SymbolKind, Usage, VariableDeclaration,
 };
 
 pub struct LowerOptions<'a> {
@@ -56,6 +58,10 @@ pub fn lower_ini(options: LowerOptions) -> IniFile {
         );
     }
     for (index, section) in sections.iter_mut().enumerate() {
+        if holds_text(section.kind, section.name.slice(text)) {
+            continue;
+        }
+
         let line = section.header.line;
         let mut target =
             ChunkTarget::new(Some(index), line, &mut section.lines, &mut section.issues);
@@ -85,6 +91,29 @@ pub fn lower_ini(options: LowerOptions) -> IniFile {
     }
 }
 
+/// Analyses the chunks that `lower_ini` will read, so it has nothing left to parse;
+/// gives up when `keep_going` says no.
+pub fn analyse_while(
+    document: &Document,
+    lookup: &Lookup,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<(), Cancelled> {
+    let text = document.text();
+    let sections = document.scan().sections.iter().enumerate();
+    let read = sections.filter(|(_, section)| {
+        let name = section.name.slice(text);
+        let spec = lookup.section_kind(name);
+        !holds_text(spec.and_then(|s| lookup.symbol_kind(s)), name)
+    });
+
+    let chunks = read.map(|(index, _)| document.section_chunk(index));
+    for chunk in document.preamble_chunk().into_iter().chain(chunks) {
+        let analysis = analyse_chunk(chunk, chunk.span.slice(text), keep_going)?;
+        chunk.analysis.get_or_init(|| analysis);
+    }
+    Ok(())
+}
+
 /// What lowering fills in for one chunk: the lines it annotates and the issues it collects.
 pub(super) struct ChunkTarget<'a> {
     pub section: Option<usize>,
@@ -107,6 +136,16 @@ impl<'a> ChunkTarget<'a> {
             lines,
             issues,
         }
+    }
+
+    /// The model of a chunk-local row; comment lines and blank ones have none.
+    fn line_at(&mut self, row: u32) -> Option<&mut LineModel> {
+        let line = self.line + row;
+        let index = self
+            .lines
+            .binary_search_by_key(&line, |l| l.scanned.line)
+            .ok()?;
+        Some(&mut self.lines[index])
     }
 }
 
@@ -131,19 +170,46 @@ fn section_models(
             let name = scanned.name.slice(text);
             let spec = lookup.section_kind(name);
             let is_command_list = spec.is_some_and(|s| s.kind == SectionKind::CommandList);
+            let kind = spec.and_then(|s| lookup.symbol_kind(s));
+            let lines = if holds_text(kind, name) {
+                Vec::new()
+            } else {
+                line_models(text, &scanned.lines, is_command_list)
+            };
+
+            let last_line = scanned.lines.last().unwrap_or(&scanned.header);
 
             SectionModel {
                 name: scanned.name,
                 header: scanned.header.clone(),
                 chunk: scanned.chunk,
                 spec,
-                kind: spec.and_then(|s| lookup.symbol_kind(s)),
+                kind,
                 qualified_name: qualified_name(name, namespace, lookup),
-                lines: line_models(text, &scanned.lines, is_command_list),
+                lines,
+                content_end: last_line.content.end,
                 issues: Vec::new(),
             }
         })
         .collect()
+}
+
+/// Whether the lines are the text of a pattern, a replacement or declarations.
+fn holds_text(kind: Option<SymbolKind>, name: &str) -> bool {
+    shader_regex_part(kind, name).is_some()
+}
+
+/// The part after the first `.` in the name of a `[ShaderRegex…]`:
+/// `ParseShaderRegexSections` runs a section only without one.
+pub fn shader_regex_part(kind: Option<SymbolKind>, name: &str) -> Option<&str> {
+    if kind != Some(SymbolKind::ShaderRegex) {
+        return None;
+    }
+
+    // A namespace can have a `.` too.
+    let local = name.rsplit('\\').next().unwrap_or(name);
+    let (_, part) = local.split_once('.')?;
+    (!part.is_empty()).then_some(part)
 }
 
 /// `Prefix\namespace\Local` for a prefixed section in a namespaced file, else the name as written.
@@ -166,6 +232,7 @@ fn line_models(text: &str, lines: &[ScannedLine], is_command_list: bool) -> Vec<
                 .key
                 .map(|key| command_of(key.slice(text), is_command_list)),
             statement: None,
+            comment: None,
         })
         .collect()
 }
@@ -198,23 +265,24 @@ fn analyse(
     usages: &mut Vec<Usage>,
     variables: &mut Vec<VariableDeclaration>,
 ) {
-    let analysis = chunk
-        .analysis
-        .get_or_init(|| analyse_chunk(chunk, chunk.span.slice(text)));
+    let analysis = chunk.analysis.get_or_init(|| {
+        run_to_end(|keep_going| analyse_chunk(chunk, chunk.span.slice(text), keep_going))
+    });
 
     for issue in &analysis.issues {
-        target.issues.push(Issue {
-            span: shift(issue.span, chunk.span),
-            line: target.line + issue.row as u32,
-            message: issue.message.clone(),
-        });
+        let placed = place_issue(issue, chunk.span, target.line);
+        target.issues.push(placed);
     }
     for (row, kind) in &analysis.statements {
-        let line = target.line + row;
-        if let Ok(i) = target.lines.binary_search_by_key(&line, |l| l.scanned.line)
-            && target.lines[i].statement.is_none()
+        if let Some(line) = target.line_at(*row)
+            && line.statement.is_none()
         {
-            target.lines[i].statement = Some(kind.clone());
+            line.statement = Some(kind.clone());
+        }
+    }
+    for (row, offset) in &analysis.comments {
+        if let Some(line) = target.line_at(*row) {
+            line.comment = Some(chunk.span.start + offset);
         }
     }
     references.extend(analysis.references.iter().map(|r| Reference {
@@ -238,6 +306,15 @@ fn analyse(
         persist: v.persist,
         locked: v.locked,
     }));
+}
+
+/// A chunk's syntax issue in file offsets; `first_line` is the file line the chunk starts on.
+fn place_issue(issue: &SyntaxIssue, chunk: Span, first_line: u32) -> Issue {
+    Issue {
+        span: shift(issue.span, chunk),
+        line: first_line + issue.row as u32,
+        message: issue.message.clone(),
+    }
 }
 
 fn shift(span: Span, chunk: Span) -> Span {

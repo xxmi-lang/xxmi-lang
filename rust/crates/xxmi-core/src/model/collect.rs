@@ -1,11 +1,15 @@
 //! Walks one chunk's tree for statements, references and variable declarations.
 
-use tree_sitter::Node;
+use tree_sitter::{Node, Tree};
 
+use crate::cancel::Cancelled;
 use crate::document::Chunk;
-use crate::parse::{SyntaxIssue, collect_syntax_issues};
-use crate::scan::Span;
+use crate::line_issues::read_lines;
+use crate::parse::SyntaxIssue;
+use crate::scan::{Span, trim_blanks};
+use crate::tree_walk::walk;
 
+use super::hidden_lines::adopt;
 use super::types::{Access, Reference, Scope, SymbolKind, Usage, UsageKind, VariableDeclaration};
 
 /// Statements whose `name` field is written, not read.
@@ -21,6 +25,8 @@ const DECLARATIONS: [&str; 4] = [
     "local_declaration",
     "local_initialisation",
 ];
+
+const COMMENTS: [&str; 2] = ["comment", "doc_comment"];
 
 /// Reference nodes whose children can hold more references (pool indices, member arguments).
 const REFERENCE_CHILDREN: [&str; 2] = ["index_expression", "arguments"];
@@ -45,54 +51,62 @@ pub struct ChunkAnalysis {
     pub issues: Vec<SyntaxIssue>,
     /// Chunk-local row and node kind of each statement, in document order.
     pub statements: Vec<(u32, String)>,
+    /// Chunk-local row and offset of each comment.
+    pub comments: Vec<(u32, usize)>,
     pub references: Vec<Reference>,
     pub usages: Vec<Usage>,
     pub variables: Vec<VariableDeclaration>,
 }
 
-pub(super) fn analyse_chunk(chunk: &Chunk, source: &str) -> ChunkAnalysis {
-    let mut analysis = ChunkAnalysis {
-        issues: collect_syntax_issues(&chunk.tree, source),
-        ..ChunkAnalysis::default()
-    };
-    let mut walker = Walker {
+pub(super) fn analyse_chunk(
+    chunk: &Chunk,
+    source: &str,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<ChunkAnalysis, Cancelled> {
+    let reading = read_lines(&chunk.tree, source, keep_going)?;
+    let mut analysis = analyse_tree(&chunk.tree, source);
+
+    analysis.issues = reading.issues;
+    adopt(&mut analysis, &reading.hidden);
+    Ok(analysis)
+}
+
+/// What the tree says about `source`, apart from its issues.
+pub(super) fn analyse_tree(tree: &Tree, source: &str) -> ChunkAnalysis {
+    let mut analysis = ChunkAnalysis::default();
+    let mut collector = Collector {
         source,
         analysis: &mut analysis,
     };
-    walker.visit(chunk.tree.root_node());
+    walk(tree.root_node(), |node, ancestors| {
+        collector.visit(node, ancestors)
+    });
     analysis
 }
 
-struct Walker<'a> {
+struct Collector<'a> {
     source: &'a str,
     analysis: &'a mut ChunkAnalysis,
 }
 
-impl Walker<'_> {
-    fn visit(&mut self, node: Node) {
+impl Collector<'_> {
+    /// Records what the node says, and tells whether to go on into its children.
+    fn visit(&mut self, node: Node, ancestors: &[Node]) -> bool {
         // Text inside an ERROR is reported as XM001, not interpreted.
-        if node.is_error() {
-            return;
+        if node.is_error() || !node.is_named() || !ancestors.last().is_none_or(|p| reads(*p, node))
+        {
+            return false;
         }
         self.record_statement(node);
+        self.record_comment(node);
         self.record_usage(node);
 
         if DECLARATIONS.contains(&node.kind()) {
-            self.visit_declaration(node);
+            self.record_declaration(node);
         } else if let Some(kind) = reference_kind(node.kind()) {
-            self.visit_reference(node, kind);
-        } else {
-            self.visit_children(node, |_| true);
+            self.record_reference(node, ancestors, kind);
         }
-    }
-
-    fn visit_children(&mut self, node: Node, wanted: impl Fn(Node) -> bool) {
-        let mut cursor = node.walk();
-        for child in node.named_children(&mut cursor) {
-            if wanted(child) {
-                self.visit(child);
-            }
-        }
+        true
     }
 
     fn record_statement(&mut self, node: Node) {
@@ -104,6 +118,14 @@ impl Walker<'_> {
         self.analysis
             .statements
             .push((node.start_position().row as u32, kind.to_string()));
+    }
+
+    fn record_comment(&mut self, node: Node) {
+        if COMMENTS.contains(&node.kind()) {
+            self.analysis
+                .comments
+                .push((node.start_position().row as u32, node.start_byte()));
+        }
     }
 
     fn record_usage(&mut self, node: Node) {
@@ -122,7 +144,7 @@ impl Walker<'_> {
         });
     }
 
-    fn visit_declaration(&mut self, node: Node) {
+    fn record_declaration(&mut self, node: Node) {
         let mut cursor = node.walk();
         for keyword in node.children(&mut cursor).filter(|c| is_keyword(*c)) {
             self.push_usage(UsageKind::Modifier, keyword);
@@ -143,27 +165,21 @@ impl Walker<'_> {
                 locked: has_flag("locked"),
             });
         }
-
-        let value = node
-            .child_by_field_name("value")
-            .or_else(|| node.child_by_field_name("expression"));
-        if let Some(value) = value {
-            self.visit(value);
-        }
     }
 
-    fn visit_reference(&mut self, node: Node, kind: SymbolKind) {
+    fn record_reference(&mut self, node: Node, ancestors: &[Node], kind: SymbolKind) {
         let text = self.reference_text(node);
-        if !text.is_empty() {
+        // After an error the tree can run a pool's name on to the next line.
+        if !text.is_empty() && !text.contains('\n') {
             self.analysis.references.push(Reference {
                 kind,
                 text,
-                span: self.span_of(node),
+                // A preset's name includes the blanks before it.
+                span: trim_blanks(self.source.as_bytes(), self.span_of(node)),
                 section: None,
-                access: access(node),
+                access: access(node, ancestors),
             });
         }
-        self.visit_children(node, |child| REFERENCE_CHILDREN.contains(&child.kind()));
     }
 
     /// Reference text as written; a pool's index is not part of its name.
@@ -188,6 +204,18 @@ impl Walker<'_> {
     }
 }
 
+/// Whether a child of `parent` can hold anything to record.
+fn reads(parent: Node, child: Node) -> bool {
+    if DECLARATIONS.contains(&parent.kind()) {
+        let value = parent
+            .child_by_field_name("value")
+            .or_else(|| parent.child_by_field_name("expression"));
+        return COMMENTS.contains(&child.kind()) || value == Some(child);
+    }
+
+    reference_kind(parent.kind()).is_none() || REFERENCE_CHILDREN.contains(&child.kind())
+}
+
 /// The node whose text names what `node` uses, for the constructs the spec has entries for.
 fn usage_of(node: Node) -> Option<(UsageKind, Node)> {
     let child = |kind: &str| {
@@ -196,7 +224,13 @@ fn usage_of(node: Node) -> Option<(UsageKind, Node)> {
     };
     match node.kind() {
         "builtin_function" => child("function_name").map(|n| (UsageKind::Function, n)),
-        "property_access_expression" => child("resource_property").map(|n| (UsageKind::Member, n)),
+        "property_access_expression" => {
+            let kind = match child("filter") {
+                Some(_) => UsageKind::FilterMember,
+                None => UsageKind::Member,
+            };
+            child("resource_property").map(|n| (kind, n))
+        }
         "binary_expression" | "unary_expression" => {
             let mut cursor = node.walk();
             let operator = node.children(&mut cursor).find(|c| !c.is_named());
@@ -224,14 +258,12 @@ fn is_statement(kind: &str) -> bool {
     .any(|suffix| kind.ends_with(suffix))
 }
 
-fn access(node: Node) -> Access {
+fn access(node: Node, ancestors: &[Node]) -> Access {
     // `$PoolFoo[0] = ...` wraps the pool in a pooled_variable.
-    let target = match node.parent() {
-        Some(parent) if parent.kind() == "pooled_variable" => parent,
-        _ => node,
-    };
-    let Some(parent) = target.parent() else {
-        return Access::Read;
+    let (target, parent) = match ancestors {
+        [.., parent, pooled] if pooled.kind() == "pooled_variable" => (*pooled, *parent),
+        [.., parent] => (node, *parent),
+        [] => return Access::Read,
     };
 
     if ASSIGNMENTS.contains(&parent.kind()) && parent.child_by_field_name("name") == Some(target) {

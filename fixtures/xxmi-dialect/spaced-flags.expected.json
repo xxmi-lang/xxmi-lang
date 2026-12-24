@@ -1,0 +1,30 @@
+[
+  {
+    "id": "XM116",
+    "message": "Flags must be separated by one space: the DLL rejects a tab or a second space.",
+    "range": {
+      "start": {
+        "line": 10,
+        "character": 31
+      },
+      "end": {
+        "line": 10,
+        "character": 34
+      }
+    }
+  },
+  {
+    "id": "XM116",
+    "message": "Flags must be separated by one space: the DLL rejects a tab or a second space.",
+    "range": {
+      "start": {
+        "line": 13,
+        "character": 31
+      },
+      "end": {
+        "line": 13,
+        "character": 32
+      }
+    }
+  }
+]

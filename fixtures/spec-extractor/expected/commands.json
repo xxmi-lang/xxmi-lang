@@ -76,7 +76,15 @@
       "values": [],
       "source": "CommandList.cpp:ParseCommandListGeneralCommands",
       "xxmi": true,
-      "argCount": 3
+      "arguments": {
+        "syntax": "outer_commas",
+        "kinds": [
+          "variable",
+          "target",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseStoreCommand"
+      }
     },
     {
       "name": "commandlist",
@@ -118,7 +126,14 @@
       ],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 2
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "expression",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "drawindexed",
@@ -134,7 +149,15 @@
       ],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 3
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "expression",
+          "expression",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "dispatchindirect",
@@ -143,8 +166,14 @@
       "values": [],
       "source": "CommandList.cpp:ParseDrawCommand",
       "xxmi": false,
-      "argCount": 1,
-      "indirect": true
+      "arguments": {
+        "syntax": "commas",
+        "kinds": [
+          "target",
+          "expression"
+        ],
+        "source": "CommandList.cpp:ParseDrawCommandArgs"
+      }
     },
     {
       "name": "if",
@@ -265,6 +294,9 @@
   "functions": [
     {
       "name": "sin",
+      "args": [
+        "expression"
+      ],
       "source": "CommandList.cpp:unary_operators",
       "xxmi": true
     }

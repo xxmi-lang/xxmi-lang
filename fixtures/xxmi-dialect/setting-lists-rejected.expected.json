@@ -1,0 +1,114 @@
+[
+  {
+    "id": "XM116",
+    "message": "`+` must be written directly before its flag, with no space.",
+    "range": {
+      "start": {
+        "line": 2,
+        "character": 25
+      },
+      "end": {
+        "line": 2,
+        "character": 26
+      }
+    }
+  },
+  {
+    "id": "XM117",
+    "message": "The DLL reads only \"1\" of \"1,,2\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 6,
+        "character": 12
+      },
+      "end": {
+        "line": 6,
+        "character": 16
+      }
+    }
+  },
+  {
+    "id": "XM117",
+    "message": "The DLL reads only \"1,2\" of \"1,2,,3\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 10,
+        "character": 12
+      },
+      "end": {
+        "line": 10,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM117",
+    "message": "The DLL reads no iteration from \",1\", so this override never applies: iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 14,
+        "character": 12
+      },
+      "end": {
+        "line": 14,
+        "character": 14
+      }
+    }
+  },
+  {
+    "id": "XM117",
+    "message": "The DLL reads only \"1\" of \"1 ,2\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 18,
+        "character": 12
+      },
+      "end": {
+        "line": 18,
+        "character": 16
+      }
+    }
+  },
+  {
+    "id": "XM117",
+    "message": "The DLL reads only \"1,2\" of \"1,2.5\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 22,
+        "character": 12
+      },
+      "end": {
+        "line": 22,
+        "character": 17
+      }
+    }
+  },
+  {
+    "id": "XM117",
+    "message": "The DLL reads only \"1\" of \"1,0x10\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 26,
+        "character": 12
+      },
+      "end": {
+        "line": 26,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `match_priority = 1,2`",
+    "range": {
+      "start": {
+        "line": 30,
+        "character": 0
+      },
+      "end": {
+        "line": 30,
+        "character": 20
+      }
+    }
+  }
+]

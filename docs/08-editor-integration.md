@@ -12,7 +12,7 @@ Our position: **LSP features on top of their grammars, never competing grammars.
 
 - Use their language ids and names everywhere, so the two stack.
 - Credit them in the README and the extension description.
-- **PRs to lupomikti's repos: highlighting fixes only.** Fixes to their editor grammars (VS Code, Kate, Sublime) go upstream as PRs from our org forks, `xxmi-lang/3dmigoto-ini-extension` and `xxmi-lang/migoto-vscode`, after testing with each editor's own engine (see "Upstream highlighting PRs" below). Everything else stays in our repos: the tree-sitter grammar lives in our fork (`01-language-model.md` §2), and VS Code gets our own separate extension. We still don't ship competing grammars.
+- **PRs to lupomikti's repos: small, general fixes only.** Highlighting fixes to their editor grammars (VS Code, Kate, Sublime) go upstream as PRs from our org forks, `xxmi-lang/3dmigoto-ini-extension` and `xxmi-lang/migoto-vscode`, after testing with each editor's own engine (see "Upstream highlighting PRs" below). General DLL syntax fixes to the tree-sitter grammar may be offered as small PRs, but our parser stays the fork (`01-language-model.md` §2). Everything else stays in our repos, and VS Code gets our own separate extension. We still don't ship competing grammars.
 
 ## VS Code (`packages/vscode`)
 

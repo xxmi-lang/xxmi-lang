@@ -1,11 +1,11 @@
 [
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `run = snapshotoriginaltexture`",
+    "id": "XM108",
+    "message": "`run` takes a CommandList or CustomShader section, got `snapshotoriginaltexture`",
     "range": {
       "start": {
         "line": 4,
-        "character": 0
+        "character": 6
       },
       "end": {
         "line": 4,

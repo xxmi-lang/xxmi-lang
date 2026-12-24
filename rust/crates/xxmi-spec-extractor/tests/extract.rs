@@ -94,6 +94,19 @@ fn command<'a>(spec: &'a Spec, name: &str) -> &'a xxmi_spec_extractor::SpecComma
     spec.body.commands.iter().find(|c| c.name == name).unwrap()
 }
 
+/// `syntax(kind,…)` as the spec spells them.
+fn arguments(spec: &Spec, name: &str) -> String {
+    let arguments = command(spec, name).arguments.as_ref().unwrap();
+    let word = |value: serde_json::Value| value.as_str().unwrap().to_string();
+
+    let kinds = arguments.kinds.iter();
+    let kinds: Vec<String> = kinds
+        .map(|kind| word(serde_json::to_value(kind).unwrap()))
+        .collect();
+    let syntax = word(serde_json::to_value(arguments.syntax).unwrap());
+    format!("{syntax}({})", kinds.join(","))
+}
+
 #[test]
 fn matches_the_golden_output() {
     let (spec, _) = extract_fixture();
@@ -371,16 +384,21 @@ fn extracts_commands_with_values_argument_counts_and_precedence() {
         .collect();
     assert_eq!(dump, ["dump_rt", "jpg", "buf", "txt"]);
 
-    let draw = command(&spec, "drawindexed");
-    assert_eq!((draw.kind.as_str(), draw.arg_count), ("draw", Some(3)));
-    let store = command(&spec, "store");
-    assert_eq!((store.kind.as_str(), store.arg_count), ("general", Some(3)));
-    assert_eq!(command(&spec, "handling").arg_count, None);
-    let indirect = command(&spec, "dispatchindirect");
+    assert_eq!(command(&spec, "drawindexed").kind, "draw");
     assert_eq!(
-        (indirect.arg_count, indirect.indirect),
-        (Some(1), Some(true))
+        arguments(&spec, "drawindexed"),
+        "commas(expression,expression,expression)"
     );
+    assert_eq!(
+        arguments(&spec, "dispatchindirect"),
+        "commas(target,expression)"
+    );
+    assert_eq!(command(&spec, "store").kind, "general");
+    assert_eq!(
+        arguments(&spec, "store"),
+        "outer_commas(variable,target,expression)"
+    );
+    assert!(command(&spec, "handling").arguments.is_none());
     let flow = command(&spec, "if");
     assert_eq!(flow.kind, "flow");
     assert_eq!(flow.match_kind, xxmi_spec_extractor::MatchKind::Prefix);

@@ -42,7 +42,7 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
 }
 
 /// `^[a-z]:[\\/]`
-fn is_windows_absolute(path: &str) -> bool {
+pub(super) fn is_windows_absolute(path: &str) -> bool {
     let bytes = path.as_bytes();
     bytes.len() >= 3
         && bytes[0].is_ascii_alphabetic()

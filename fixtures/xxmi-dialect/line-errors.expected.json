@@ -1,0 +1,114 @@
+[
+  {
+    "id": "XM205",
+    "message": "[CommandListUnfinished] is never referenced",
+    "range": {
+      "start": {
+        "line": 5,
+        "character": 1
+      },
+      "end": {
+        "line": 5,
+        "character": 22
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: unexpected `$mode = 2 +`",
+    "range": {
+      "start": {
+        "line": 6,
+        "character": 0
+      },
+      "end": {
+        "line": 6,
+        "character": 11
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListUnfinishedInBlock] is never referenced",
+    "range": {
+      "start": {
+        "line": 9,
+        "character": 1
+      },
+      "end": {
+        "line": 9,
+        "character": 29
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: unexpected `$mode = 2 +`",
+    "range": {
+      "start": {
+        "line": 11,
+        "character": 4
+      },
+      "end": {
+        "line": 11,
+        "character": 15
+      }
+    }
+  },
+  {
+    "id": "XM109",
+    "message": "Malformed expression: unexpected `$mode = (1`",
+    "range": {
+      "start": {
+        "line": 14,
+        "character": 4
+      },
+      "end": {
+        "line": 14,
+        "character": 14
+      }
+    }
+  },
+  {
+    "id": "XM001",
+    "message": "Syntax error: unexpected `,1`",
+    "range": {
+      "start": {
+        "line": 22,
+        "character": 8
+      },
+      "end": {
+        "line": 22,
+        "character": 10
+      }
+    }
+  },
+  {
+    "id": "XM205",
+    "message": "[CommandListOpenIf] is never referenced",
+    "range": {
+      "start": {
+        "line": 26,
+        "character": 1
+      },
+      "end": {
+        "line": 26,
+        "character": 18
+      }
+    }
+  },
+  {
+    "id": "XM106",
+    "message": "Scope unbalanced: `if` without `endif` in [CommandListOpenIf]",
+    "range": {
+      "start": {
+        "line": 27,
+        "character": 0
+      },
+      "end": {
+        "line": 27,
+        "character": 13
+      }
+    }
+  }
+]

@@ -1,8 +1,12 @@
 //! The tree-sitter parser for the grammar and the ERROR/MISSING collection behind XM001.
 
-use tree_sitter::{Node, Parser, Tree};
+use std::ops::ControlFlow;
 
+use tree_sitter::{Node, ParseOptions, ParseState, Parser, Point, Tree};
+
+use crate::cancel::Cancelled;
 use crate::scan::Span;
+use crate::tree_walk::walk;
 
 /// First non-blank line of a snippet is quoted up to this many UTF-16 code units.
 const SNIPPET_LENGTH: usize = 60;
@@ -13,6 +17,35 @@ pub fn new_parser() -> Parser {
         .set_language(&tree_sitter_migoto::LANGUAGE.into())
         .expect("the vendored grammar matches the tree-sitter runtime");
     parser
+}
+
+/// Parses `text` with a parser from `new_parser`, unless `keep_going` says no.
+/// It is asked before the parse and all through it: some malformed text takes minutes.
+pub fn parse_while(
+    parser: &mut Parser,
+    text: &str,
+    keep_going: &dyn Fn() -> bool,
+) -> Result<Tree, Cancelled> {
+    if !keep_going() {
+        return Err(Cancelled);
+    }
+
+    let mut read = |offset: usize, _: Point| text.as_bytes().get(offset..).unwrap_or_default();
+    let mut check = |_: &ParseState| {
+        if keep_going() {
+            ControlFlow::Continue(())
+        } else {
+            ControlFlow::Break(())
+        }
+    };
+    let options = ParseOptions::new().progress_callback(&mut check);
+
+    let tree = parser.parse_with_options(&mut read, None, Some(options));
+    tree.ok_or_else(|| {
+        // Without a reset, the next parse would go on with this text.
+        parser.reset();
+        Cancelled
+    })
 }
 
 /// A node the grammar could not fit into the tree, with offsets local to the parsed text.
@@ -28,32 +61,40 @@ pub struct SyntaxIssue {
 pub fn collect_syntax_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
     let mut issues = Vec::new();
     let root = tree.root_node();
-    if root.has_error() {
-        visit(root, source, &mut issues);
-    }
+    walk(root, |node, ancestors| {
+        if !node.has_error() && !node.is_missing() {
+            return false;
+        }
+
+        let found = issue_at(node, ancestors.last(), source);
+        let goes_on = found.is_none();
+        issues.extend(found);
+        goes_on
+    });
     issues
 }
 
-fn visit(node: Node, source: &str, issues: &mut Vec<SyntaxIssue>) {
+/// The issue that the node itself is, if it is one.
+fn issue_at(node: Node, parent: Option<&Node>, source: &str) -> Option<SyntaxIssue> {
     if node.is_missing() {
-        issues.push(issue(node, format!("Missing {}", describe_missing(node))));
-        return;
+        return Some(issue(node, format!("Missing {}", describe_missing(node))));
     }
     if node.is_error() {
         let text = node.utf8_text(source.as_bytes()).unwrap_or_default();
-        issues.push(issue(
+        let mut found = issue(
             node,
             format!("Syntax error: unexpected {}", quote_snippet(text)),
-        ));
-        return;
+        );
+        // The grammar's error token takes the line break, but the next line is not part of the error.
+        found.span.end = found.span.start + text.trim_end_matches(['\r', '\n']).len();
+        return Some(found);
     }
 
-    let mut cursor = node.walk();
-    for child in node.children(&mut cursor) {
-        if child.has_error() || child.is_missing() {
-            visit(child, source, issues);
-        }
-    }
+    // The tree hides the missing token of an operand that isn't there (`$a = ()`).
+    // Between the parentheses of a call it can be right (`ResourceA->size()`): XM108 checks that.
+    let is_argument = parent.is_some_and(|p| p.kind() == "arguments");
+    let is_hidden = node.child_count() == 0 && !is_argument;
+    is_hidden.then(|| issue(node, "Missing value".to_string()))
 }
 
 fn issue(node: Node, message: String) -> SyntaxIssue {
@@ -76,7 +117,7 @@ fn describe_missing(node: Node) -> String {
 }
 
 /// First non-blank line of `text`, shortened, in backticks.
-fn quote_snippet(text: &str) -> String {
+pub(crate) fn quote_snippet(text: &str) -> String {
     let Some(line) = text.lines().map(str::trim).find(|l| !l.is_empty()) else {
         return "end of line".to_string();
     };
@@ -95,6 +136,8 @@ fn quote_snippet(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
     use super::*;
 
     fn issues(text: &str) -> Vec<String> {
@@ -103,6 +146,34 @@ mod tests {
             .into_iter()
             .map(|i| i.message)
             .collect()
+    }
+
+    #[test]
+    fn a_cancelled_parse_ends_early_and_leaves_the_parser_as_new() {
+        let slow = format!("[A]\nmatch_bind_flags = {}\n", "+foo ".repeat(500));
+        let mut parser = new_parser();
+
+        let asked = Cell::new(0);
+        let mut parse_until = |limit: usize| {
+            asked.set(0);
+            let tree = parse_while(&mut parser, &slow, &|| {
+                asked.set(asked.get() + 1);
+                asked.get() <= limit
+            });
+            (tree.is_ok(), asked.get())
+        };
+
+        let (is_parsed, total) = parse_until(usize::MAX);
+        assert!(is_parsed);
+        assert!(total > 10);
+
+        let limit = total / 2;
+        assert_eq!(parse_until(limit), (false, limit + 1));
+
+        let next = "[Constants]\nglobal $a = 1\n";
+        let tree = parse_while(&mut parser, next, &|| true).unwrap();
+        let expected = new_parser().parse(next, None).unwrap();
+        assert_eq!(tree.root_node().to_sexp(), expected.root_node().to_sexp());
     }
 
     #[test]

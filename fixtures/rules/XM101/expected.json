@@ -48,5 +48,69 @@
         "character": 16
       }
     }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM101",
+    "severity": "error",
+    "message": "[ShaderRegexGlow.Patern]: a ShaderRegex has no part `Patern`, so the DLL disables the whole group. Did you mean `Pattern`?",
+    "range": {
+      "start": {
+        "line": 9,
+        "character": 1
+      },
+      "end": {
+        "line": 9,
+        "character": 23
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM101",
+    "severity": "error",
+    "message": "[ShaderRegexGlow.Pattern2]: a ShaderRegex has no part `Pattern2`, so the DLL disables the whole group. Did you mean `Pattern`?",
+    "range": {
+      "start": {
+        "line": 12,
+        "character": 1
+      },
+      "end": {
+        "line": 12,
+        "character": 25
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM101",
+    "severity": "error",
+    "message": "[ShaderRegexGlow.Replace]: a ShaderRegex has no part `Replace`, so the DLL disables the whole group.",
+    "range": {
+      "start": {
+        "line": 15,
+        "character": 1
+      },
+      "end": {
+        "line": 15,
+        "character": 24
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM101",
+    "severity": "error",
+    "message": "[ShaderRegexGlow.Pattern.Replace.x]: a ShaderRegex has no part `Pattern.Replace.x`, so the DLL disables the whole group. Did you mean `Pattern.Replace`?",
+    "range": {
+      "start": {
+        "line": 18,
+        "character": 1
+      },
+      "end": {
+        "line": 18,
+        "character": 34
+      }
+    }
   }
 ]

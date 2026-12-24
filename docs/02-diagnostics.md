@@ -24,22 +24,24 @@ Build these in roughly this order. Severity: E = error, W = warning, I = info, H
 | XM003 | W | Preamble line other than `namespace` / `condition` (the DLL ignores it) | Comment out the line |
 | XM005 | W | Text after the `]` of a section header (the DLL ignores it) | Remove the text |
 | XM006 | W | Section header with no closing `]` | Add the `]` |
-| XM101 | E | Unknown section prefix (not in Command-list or Regular sections) | Replace the misspelt prefix with the nearest one, when only one is that close |
+| XM101 | E | Unknown section prefix (not in Command-list or Regular sections) or unknown part of a `[ShaderRegex…]` | Replace the misspelt prefix with the nearest one, when only one is that close |
 | XM102 | W | Unknown key for this section kind | Suggest nearest key |
 | XM103 | E | Bare line (no `=`) in a section that doesn't allow it | Comment out the line |
 | XM104 | W | Duplicate key not in the DLL's duplicate whitelist | Remove the later line (the DLL ignores it) |
 | XM105 | E | Invalid enum value (resource `type`, `format`, key `type`, …) | Suggest valid values |
 | XM106 | E | Unbalanced `if`/`elif`/`else`/`endif` | Insert missing `endif` |
 | XM107 | E / W / I | Duplicate section name within the same namespace, graded by what ignoring the duplicate costs | — |
-| XM108 | E | Wrong arg count or shape for a command (`store`, draw commands, …) | — |
+| XM108 | E / W | Missing, skipped, extra, swapped or wrong argument of a command, function or `->member`, or a name the DLL lacks (error); one the DLL ignores (warning) | Correct a misspelt or renamed name |
 | XM109 | E | Unknown operator or malformed expression | — |
-| XM110 | W | Key with no value (the DLL ignores the line) | Comment out the line |
+| XM110 | E / W | Key with no value: the DLL ignores the line (warning), old versions crash on an expression (error) | Comment out the line |
 | XM111 | E | `if` / `elif` / `else` / `endif` outside a command list, or in the preamble | — |
 | XM112 | W | TextureOverride with no `hash` and no `match_*` key, or with both; ShaderOverride with no `hash` | — |
 | XM113 | E / W | Hash value the DLL can't read as hex (error), or reads from a non-canonical form (warning) | — |
 | XM114 | I | TextureOverride / ShaderOverride setting written inside an `if` (the DLL reads it unconditionally) | Move it above the `if` when every branch sets it the same |
-| XM115 | W | `;` comment after a value (the DLL keeps it in the value) | Move the comment above the line |
-| XM201 | E | Unresolved `run = CommandList…` target | Suggest nearest symbol; offer to create the section |
+| XM115 | E / W | `;` comment on an `if`, `elif`, `else` or `endif` line, which the DLL rejects (error), or after a value, which keeps it (warning) | Move the comment above the line |
+| XM116 | E | `match_*_flags` value the DLL rejects: a flag of another key, an unknown, repeated or glued flag, a tab or double space | Correct the name or the separator |
+| XM117 | E / W | `iteration` the DLL reads no number from (error); integer list it reads only in part (warning) | — |
+| XM201 | E | Unresolved `run = CommandList…` or `preset` target | Suggest nearest symbol; offer to create the section |
 | XM202 | E | Unresolved resource reference (`ref`, `copy`, `Resource\N\X`) | Suggest nearest |
 | XM203 | E (W when namespaced) | Variable used but never declared (`$x` with no `global`/`local`/`persist`/Constants assignment); the DLL drops the line | Rename to a close declared name, else add `global $x` to `[Constants]` |
 | XM204 | W | Variable declared but never used | Remove the declaration line |
@@ -70,23 +72,27 @@ Messages quote the DLL's own warning text where one exists, so users can match l
 
 All of XM001, XM002, XM101–XM109 and XM201–XM208 are in `rust/crates/xxmi-core/src/rules/`, each with `fixtures/rules/<id>/{bad,good}` and an `expected.json`. Where the DLL source settled a question, the rule follows it:
 
-- **XM001:** leaves the lines that XM003, XM005, XM006, XM103, XM110 and XM111 name more precisely to those rules, so a line is never reported twice.
+- **XM001:** leaves the lines that XM003, XM005, XM006, XM103, XM105, XM108, XM110, XM111, XM116 and XM117 name more precisely to those rules, so a line is never reported twice. A list (`0,1`, `1,`, `0,,1`) in a `[Key…]` section is an error unless the first `type` is `cycle`, and always in `[Preset…]`: `Override::ParseIniSection` reads the whole value as one number, expression or command list, warns and doesn't apply it, while `KeyOverrideCycle::ParseIniSection` splits it. Each value gets one finding, at the first comma; on `$x = …` lines it is XM109's, on `transition_type` lines XM105's. Commas between call arguments and in `key = ,` make no list. In a cycle an item can be blank, but in `condition` and `run` a tab isn't, because `KeyOverrideCycleParam` (`Override.cpp`) skips only spaces there. A tab next to a name in `run` becomes part of the name (an expression skips it), and a comma between call arguments in `condition` ends a step like any other; both are errors. A line is judged on its own, as the DLL reads it: an error never moves to the next line, and an open or stray `if`, `elif`, `else` or `endif` is only XM106's.
 - **XM003:** the DLL's `ParseIniPreamble` reads only `namespace` and `condition` (any case) before the first section and warns "Entry outside of section" for every other line, bare lines included. Flow keywords go to XM111.
 - **XM005 / XM006:** `ParseIniSectionLine` takes the name up to the first `]`, or the rest of the line when there is none, and ignores whatever follows. A `;` after the `]` is therefore harmless and not reported; other text is (warning), since it can hide a second header such as `[A][B]`.
-- **XM101:** the DLL warns "Unknown section type" and never reads the section (`ParseIniSectionLine`, `IniHandler.cpp`). The fix compares each known prefix with the name's leading characters, as the hint does.
+- **XM101:** the DLL warns "Unknown section type" and never reads the section (`ParseIniSectionLine`, `IniHandler.cpp`). The fix compares each known prefix with the name's leading characters, as the hint does. After a `.`, a `[ShaderRegex…]` name takes only `Pattern`, `InsertDeclarations` and `Pattern….Replace`; with any other part the DLL disables the whole group (`ParseShaderRegexSections`).
 - **XM102:** unknown keys in regular sections are checked against the extracted spec. Keys vanilla 3DMigoto reads but XXMI dropped (stereo options, `mode`, …) get a message saying so. `[Profile]` is free-form. In command-list sections, only lines the grammar can't read as a command, resource copy or assignment are flagged (the DLL's "Unrecognised entry"); a misspelt keyword such as `runn` surfaces as XM001 instead.
 - **XM103:** reports lines without `=` in sections that don't allow them, with the DLL's "Malformed line" semantics (the line is dropped). A stray `else` or `endif` is XM111's.
 - **XM104:** skips global sections in included files, which the DLL lets override the main d3dx.ini. `ParseIniKeyValLine` (`IniHandler.cpp`) inserts only the first value of a key into the section's lookup map, to match `GetPrivateProfileString`, and a command-list section skips its whitelisted keys, so the later line is never read and the fix deletes just that line (its break included; a last line without one takes the preceding break instead).
 - **XM107:** follows DLL load order, reporting the later duplicate. Duplicates are only compared among files that see each other (one package, or loose files for the same game; `01-language-model.md` §5). A prefixed section is stored as `Prefix\namespace\Name` (`get_namespaced_section_name`, `ParseIniSectionLine`) and the namespace defaults to the file's path, so two files only collide when they share a `namespace =`. `ParseIniSectionLine` keeps the first and clears the rest. A duplicate in the same file stays a warning. When the first copy is in another file the severity grades what ignoring the duplicate costs: info when it is identical to the first (keys and values equal after collapsing whitespace and lower-casing keys; comment lines don't count); error for a mesh resource (a Resource that a `vb0`-`vb2` or `ib` line binds anywhere in the namespace, `ref` and `copy` forms included, or whose `filename` ends in `.buf` or `.ib`); error for a mesh command list (a CommandList or TextureOverride with a `vb*` or `ib` line, or a TextureOverride with `handling = skip`, `draw` or `drawindexed`); warning for everything else, image resources included. The message names the first copy relative to the duplicate's folder. A severity set in `xxmi.toml` replaces the per-finding one.
-- **XM108:** uses extracted argument counts (draw commands, `store`) and skips lines that already have a syntax error.
-- **XM109:** takes over from XM001 for parse errors on expression lines (`if …`, `$x = …`, `local …`).
-- **XM110:** the DLL drops a `key =` line with a "No value found" warning, in every section kind. XM105 skips empty values, so this rule owns them.
-- **XM106:** the fix inserts `endif` after the section's last command, indented like its `if`, for each `if` left open. Stray `endif`, `elif` and `else` get no fix. The inserted line break matches the file's (CRLF stays CRLF).
+- **XM108:** checks each command, expression function, `->member` and flow keyword against the arguments the spec lists for it (`01-language-model.md` §1, Arguments), so a new command needs data and no code. A line gets one finding, for its first mistake, that names the command, the position and what belongs there. Whatever the DLL rejects is an error: too few or too many arguments, a skipped one, two that are swapped, a wrong kind, a wrong separator. What it accepts but ignores is a warning: an unknown option, text after a comma in `ps-t0 = ResourceB, x`, a `->member` where only the slot counts. An omission it fills in (`clear = o0`, `draw = auto`) is fine. The draw commands split at every comma, also inside brackets (`ParseDrawCommandArgs`), so `draw = PoolA[0]->Region($a, 1), 0` has three arguments. A kind that can't be decided from the file alone isn't reported, and an undeclared name is XM201, XM202 or XM203's. A skipped expression (`drawindexed = 0,,0`, `sin()`) crashed the game: `transform_operators_visit` (`CommandList.cpp`) read past the end of an empty expression, in 3DMigoto since 1.3.16 and in XXMI until commit c4e3a449 (1.1.0). The message says so only where the empty text gets that far: an indirect draw without its buffer is just rejected. With an undeclared variable before the skipped argument (`draw = $und,,0`) the DLL stops there, so the message claims no crash. `if ()` and `$x = ()` reach the same bug, and are XM109's (XM001's outside a variable or condition).
+- **XM108, names and targets:** a function or `->member` must be in the DLL's tables (`function_tokens`, `ParseTargetMember`); a filter has only `format` and `confidence`, and a line can't set them (`ParseCommandListResourceFilterTargetDirective`). A slot must exist (`ps-t127` and `vs-cb13` are the last ones; `ParseTargetPipelineSlot`), `bb`, `null`, `iniparams` and the cursor targets can only be read, and a `[Filter…]` is no resource (`ParseTarget`). A whole pool can't be set to one resource (`ps-t0 = PoolA`) or to a range of slots (`ps-t[0:3] = PoolA`; `parse_slot_range_operation`), and pools are linked, never copied (`PoolA = copy PoolB`; `parse_pool_copy_operation`). `run` needs a name after its prefix, and `run = …originaltextures` is reported with its current name. The index of a pool with `pool_index_type = static` must be a plain number (`ParseTargetPool`); a pool declared in the library snapshot isn't checked, nor is an index inside a reported one. On a line with more than 32 nested calls (real mods nest two) one warning says so, and its functions, members and pool indexes aren't checked. Known limits: `PoolA = ps-t[0:3]`, `checktextureoverride = PoolA[*]` and `dump = PoolA[*]`, which the DLL rejects, are not reported.
+- **XM105:** in a key section with `type = cycle`, `transition_type` and `release_transition_type` are lists with one name per step; each name is checked, and a blank one keeps the default. Outside a cycle, and in a preset, the whole value is one name, so a list is invalid.
+- **XM109:** takes over from XM001 for parse errors on expression lines (`if …`, `$x = …`, `local …`). A stray `elif` with a broken condition gets this error besides XM106, because `ParseElseIfCommand` reads the condition before it looks for the `if`.
+- **XM110:** the DLL drops a `key =` line with a "No value found" warning, in every section kind. XM105 skips empty values, so this rule owns them. 3DMigoto and XXMI before 0.2.0 passed the empty value on instead, which crashed the game where it is read as an expression (`$x =`, `x =`, `draw =`; see XM108), so those are errors.
+- **XM106:** the fix inserts `endif` after the section's last command, indented like its `if`, for each `if` left open. Stray `endif`, `elif` and `else` get no fix, and no other rule reports them or an open `if` as well. The message names the keyword as it is written (`else if`). The inserted line break matches the file's (CRLF stays CRLF).
 - **XM111:** `ParseCommandList` only runs on the spec's `commandlist` sections (`TextureOverride`, `CommandList`, `Constants`, `Present`, `ShaderOverride`, `CustomShader`, `ShaderRegex`, `BuiltInCommandList`, `BuiltInCustomShader` and the four `Clear…View` sections), so flow keywords anywhere else, or before the first section, are never parsed. Sections with an unknown prefix are XM101's.
 - **XM112:** only `hash` and the resource-description keys (`match_type` … `match_msaa_quality`) let a TextureOverride match; `filter_index`, `match_priority` and the draw-call `match_first_index`-style keys don't, so they don't exempt the section. A section that has a `hash` line, even an unreadable one, is left to XM110 and XM113. A ShaderOverride has no `match_*` path, so one without `hash` is skipped ("Section missing Hash="). Key names are matched exactly, case-insensitively, and only by presence: a key with an empty value (`match_width =`) is dropped at load ("No value found"), so it counts as absent (XM110 reports it). A TextureOverride with both `hash` and a resource key warns "Cannot use hash= and match options together!" and takes the hash path; the finding sits on each such key and says it is ignored. The keys that conflict with `hash` are the 15 resource keys: `match_type`, `match_usage`, `match_bind_flags`, `match_cpu_access_flags`, `match_misc_flags`, `match_byte_width`, `match_stride`, `match_mips`, `match_format`, `match_width`, `match_height`, `match_depth`, `match_array`, `match_msaa` and `match_msaa_quality`. The draw-call keys (`match_first_vertex`, `match_first_index`, `match_first_instance`, `match_vertex_count`, `match_index_count`, `match_instance_count`), `match_priority` and `filter_index` apply alongside `hash` and never warn.
 - **XM113:** applies to every key the spec types as `hash`. The DLL reads `%16llx` and the whole value, so `0x` prefixes, short forms and a leading `+` or `-` (`%llx` follows the C standard; `-` wraps to `ffffffff…`) parse (warning), while anything else is rejected and the key counts as missing (error). TextureOverride hashes are cast to 32 bits, so more than 8 digits is an error there; other sections accept 8 or 16 digits (shader hashes are 64-bit). A severity set in `xxmi.toml` replaces the per-finding one.
 - **XM114:** the keys are the section's own settings from the spec (`TextureOverride` and `ShaderOverride`): ParseCommandList skips them before it reads flow control and the `GetIni*` readers never look at `if`, so a copy inside a branch is not conditional. `handling` is a command, not a setting, so it isn't flagged. The fix applies when one chain has an `else` and every branch sets the key once to the same value: it adds one copy above the `if` (same indent) and deletes the copies. Only the first copy's diagnostic carries it, and its line break matches the file's.
-- **XM115:** a `;` at the start of a value or after a blank is part of the value for the DLL, so the line is read wrong. A `;` glued to text (`a;b.dds`) is left alone. The fix's line break matches the file's. XM113 skips such values.
+- **XM115:** a `;` at the start of a value or after a blank is part of the value for the DLL, so the line is read wrong. A `;` glued to the value (`1;c`) is reported where the grammar starts a comment, so not inside quotes, a URL or a name that keeps it (`a;b.hlsl`). A glued `;` is left to XM105, XM113, XM207 and XM208 on the values they report whole, and is not reported where the DLL stops reading before it (`iteration`, `filter_refresh_rate`, `fix_ZRepair_DepthTextureHash`). On `if $a ; c`, `else ; x` or `endif;` the DLL compares or parses the text with the comment (`ParseCommandListFlowControl`), so the line fails and the branch is lost, hence the error; XM106 adds no second `endif` for a commented one. A command without a `=` (`drawauto ; c`) is XM108's alone. The other rules judge the line without its comment, so `preset = Foo ; x` and `draw = 1;2,0` get this finding alone. The fix's line break matches the file's. XM113 skips a value with a blank before the `;`.
+- **XM116:** follows `parse_masked_flags_field`, which takes `0`, `0x20`, `0x20 / 0x28` or flags split at single spaces, each with at most one sign. One bad flag makes the DLL drop the whole filter, hence the error. Names come from the table of the key in `enums.json` and match in any case. A `;` after the flags is XM115's. XM001 leaves these lines to this rule, so `write-read` is one finding that asks for a space.
+- **XM117:** applies to keys of type `int-list`, which the DLL reads with `%d,%d,…` for up to 10 numbers. A `;`, or a comma or blanks at the end, lose nothing and are not reported. `iteration` stops at the first number below 1, and with no number left the override never applies (error); `filter_refresh_rate` keeps any number. XM001 leaves these lines to this rule.
 - **XM202:** covers resource and pool references on both sides of `=`. `ParseTargetCustomResource` fails for an undeclared destination too.
 - **XM203:** checks locals first (declared earlier in the same section), then `$\ns\name`, then the global name, as `parse_command_list_var_name` does. The DLL rejects the line, which is why it is an error: an undeclared assignment target fails in `CommandArgumentReader::GetVariable` (`ParseCommandListVariableAssignment`, `CommandList.cpp`), an undeclared operand in `CommandListOperand::parse_variable` (every expression and `if` condition), and `ParseCommandList` (`IniHandler.cpp`) then logs "Unrecognised entry". A reference with an explicit namespace (`$\ns\var`) is a warning instead, because the variable may live in a mod or library the analysis didn't load. Variables the library snapshot declares resolve, so they are not reported. The fix renames to a close declared name (the locals of the section and the globals the file reaches), else adds `global $name` after the last line of the file's first `[Constants]`; with none it opens one after the file's top-level keys (`namespace`, `condition`, in any order) and the blank lines after them, above the first section's comment block. A single file of a multi-file mod is linted without its sibling `.ini` files, so a global declared in a sibling is reported and the fix would declare a duplicate: lint the mod folder, not one file. It is the file's own `[Constants]` because the DLL namespaces a global by the file declaring it (`ParseConstantsSection`). A name with an explicit namespace, or one that is also a local elsewhere in the file, gets no fix. Line breaks match the file's.
 - **XM204 / XM205:** only check files being linted, never libraries (`Core/` under a package) or d3dx.ini. For XM204, globals in those files are a library's API for other mods, so they're exempt. The fix deletes the declaration's line (comments above it stay); a global another mod outside the workspace reads would then be undeclared, so it stays an offered action.
@@ -125,6 +131,8 @@ Inline suppression: `; xxmi-disable-next-line XM204` and `; xxmi-disable XM401` 
 
 `fixtures/rules/XM201/{bad.ini, good.ini, expected.json}`. The test runner asserts exact diagnostic IDs and ranges. Every rule needs at least one `bad` and one `good` fixture. Rules with quick fixes also need `fixed.ini`, and applying the fix to `bad.ini` must equal `fixed.ini`.
 
+`fixtures/arguments/*.ini` are tables of commands and their mistakes: a line is followed by a `;~ <severity> <id>: <message>` comment for each finding on it, and a line without one must be clean.
+
 Corpus regression: `pnpm test:corpus` runs every rule over `corpus/` and diffs counts per rule against `corpus/.baseline.json`. A big jump in any rule means a false-positive regression.
 
 ## Rule reference
@@ -153,7 +161,7 @@ Default severity: warning. Section header with no closing `]` (the DLL takes the
 
 ### XM101
 
-Default severity: error. Unknown section prefix (not in the command-list or regular section tables). Quick fix: yes, when exactly one known prefix is that close (swaps the misspelt leading characters and keeps the rest of the name; not when a section already has the new name).
+Default severity: error. Unknown section prefix (not in the command-list or regular section tables), or a part of a `[ShaderRegex…]` that the DLL doesn't have. Quick fix: yes for a prefix, when exactly one known prefix is that close (swaps the misspelt leading characters and keeps the rest of the name; not when a section already has the new name).
 
 ### XM102
 
@@ -181,7 +189,7 @@ Default severity: warning, graded per finding when the first copy is in another 
 
 ### XM108
 
-Default severity: error. Wrong argument count for a command (`store`, draw commands, …). Quick fix: no.
+Default severity: error, lowered to warning per finding for what the DLL accepts but ignores. Missing, skipped, extra, swapped or wrong argument of a command, an expression function, a `->member` or a flow keyword, and a function, member or slot that the DLL doesn't have. Quick fix: yes, for a misspelt option, function or member with one close match, and for a `run` value that XXMI renamed.
 
 ### XM109
 
@@ -189,7 +197,7 @@ Default severity: error. Unknown operator or malformed expression. Quick fix: no
 
 ### XM110
 
-Default severity: warning. Key with no value (the DLL ignores the line). Quick fix: yes (comments the line out).
+Default severity: warning, raised to error per finding where 3DMigoto and XXMI before 0.2.0 crash on the empty value (`$x =`, `x =`, `draw =`). Key with no value (newer versions ignore the line). Quick fix: yes (comments the line out).
 
 ### XM111
 
@@ -209,11 +217,19 @@ Default severity: info. TextureOverride / ShaderOverride setting written inside 
 
 ### XM115
 
-Default severity: warning. `;` comment after a value (the DLL keeps it in the value). Quick fix: yes (moves the comment above the line).
+Default severity: warning, raised to error per finding on `if`, `elif`, `else` and `endif` lines, which the DLL rejects. `;` comment after a value or a flow keyword (the DLL keeps it in the line). Quick fix: yes (moves the comment above the line).
+
+### XM116
+
+Default severity: error. `match_bind_flags`, `match_cpu_access_flags` or `match_misc_flags` value the DLL rejects, which drops the filter: a flag of another key, an unknown or repeated flag, flags with no space between them, or a tab or double space. Quick fix: yes, for a misspelt name with one close match and for the separators.
+
+### XM117
+
+Default severity: warning, raised to error per finding when the DLL reads no number from `iteration`, so the override never applies. `iteration` or `filter_refresh_rate` list the DLL reads only in part. Quick fix: no.
 
 ### XM201
 
-Default severity: error. Unresolved `run = CommandList…` / `CustomShader…` target. Quick fix: yes. Not reported when no MI was detected (the `xxmi` fallback) and a bundled library defines the name without a namespace.
+Default severity: error. Unresolved `run = CommandList…` / `CustomShader…` or `preset = …` / `exclude_preset = …` target. Quick fix: yes. Not reported when no MI was detected (the `xxmi` fallback) and a bundled library defines the name without a namespace.
 
 ### XM202
 

@@ -69,6 +69,51 @@ note = "shift"
 }
 
 #[test]
+fn describes_arguments_and_reports_a_wrong_table() {
+    let mut spec = spec();
+    let problems = apply_overlays(
+        &mut spec,
+        &overlay(
+            r#"
+[commands.run.arguments]
+syntax = "whole"
+kinds = ["section"]
+source = "CommandList.cpp:ParseCommandListGeneralCommands"
+
+[assignments.resource]
+syntax = "words"
+kinds = ["target"]
+source = "CommandList.cpp:parse_resource_copy_target_source"
+
+[assignments.filter]
+syntax = "words"
+kinds = ["filter"]
+source = "CommandList.cpp:parse_filter_target_copy_source"
+
+[commands.dump.arguments]
+syntax = "options"
+kinds = ["target"]
+source = "manual"
+"#,
+        ),
+    );
+
+    let run = spec.body.commands.iter().find(|c| c.name == "run").unwrap();
+    assert_eq!(run.arguments.as_ref().unwrap().kinds.len(), 1);
+    let assignments: Vec<&str> = spec
+        .body
+        .assignments
+        .iter()
+        .map(|a| a.target.as_str())
+        .collect();
+    assert_eq!(assignments, ["resource"]);
+
+    assert_eq!(problems.len(), 2, "{problems:?}");
+    assert!(problems.iter().any(|p| p.contains("unknown variant")));
+    assert!(problems.iter().any(|p| p.contains("need a `note`")));
+}
+
+#[test]
 fn adds_manual_entries_and_reports_everything_else() {
     let mut spec = spec();
     let problems = apply_overlays(

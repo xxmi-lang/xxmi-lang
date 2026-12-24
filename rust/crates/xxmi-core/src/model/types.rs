@@ -68,6 +68,8 @@ pub struct LineModel {
     pub command: Option<String>,
     /// Kind of the first statement node tree-sitter starts on this line.
     pub statement: Option<String>,
+    /// Offset of the `;` where the grammar starts a comment behind the code on this line.
+    pub comment: Option<usize>,
 }
 
 /// A syntax issue with offsets into the whole file.
@@ -93,7 +95,10 @@ pub struct SectionModel {
     /// Name the DLL stores the section under: `Prefix\namespace\Local` for a prefixed section in a
     /// namespaced file, else the name as written. Compare case-insensitively.
     pub qualified_name: String,
+    /// Empty for the text sections of a `[ShaderRegex…]`, such as its pattern.
     pub lines: Vec<LineModel>,
+    /// Where the content of the last line ends, also one that isn't in `lines`.
+    pub content_end: usize,
     pub issues: Vec<Issue>,
 }
 
@@ -121,6 +126,8 @@ pub enum UsageKind {
     Operator,
     /// `->width` and the like.
     Member,
+    /// `FilterA->confidence`.
+    FilterMember,
     /// A keyword before a variable declaration (`persist`, `locked`).
     Modifier,
     /// `x = frame_number`, `if fps > 30`: a value the DLL reads at run time.

@@ -8,11 +8,14 @@ use std::path::Path;
 use toml::{Table, Value};
 
 use crate::model::{
-    Docs, Spec, SpecCommand, SpecEnum, SpecFunction, SpecKey, SpecOperatorToken,
-    SpecResourceMember, SpecSection,
+    Docs, Spec, SpecArguments, SpecAssignment, SpecCommand, SpecEnum, SpecFunction, SpecKey,
+    SpecOperatorToken, SpecResourceMember, SpecSection,
 };
 
 const DOC_FIELDS: [&str; 5] = ["doc", "example", "since", "deprecated", "note"];
+
+/// The fields that hold a table of `SpecArguments`.
+const ARGUMENT_FIELDS: [&str; 2] = ["arguments", "value"];
 
 /// One parsed `overlay/*.toml` file.
 pub struct OverlayFile {
@@ -79,7 +82,7 @@ impl Problems {
 trait Documented {
     fn entry_name(&self) -> &str;
     fn docs_mut(&mut self) -> &mut Docs;
-    /// Sets a non-documentation field overlays may change (`valueType`, `args`).
+    /// Sets a non-documentation field overlays may change (`valueType`, `args`, `arguments`).
     fn set_extra(&mut self, _field: &str, _value: &Value) {}
 }
 
@@ -97,7 +100,6 @@ macro_rules! documented {
 }
 
 documented!(SpecSection, name);
-documented!(SpecCommand, name);
 documented!(SpecFunction, name);
 documented!(SpecEnum, name);
 
@@ -115,6 +117,20 @@ impl Documented for SpecKey {
     }
 }
 
+impl Documented for SpecCommand {
+    fn entry_name(&self) -> &str {
+        &self.name
+    }
+    fn docs_mut(&mut self) -> &mut Docs {
+        &mut self.docs
+    }
+    fn set_extra(&mut self, field: &str, value: &Value) {
+        if field == "arguments" {
+            self.arguments = read_arguments(value).ok();
+        }
+    }
+}
+
 impl Documented for SpecResourceMember {
     fn entry_name(&self) -> &str {
         &self.name
@@ -123,6 +139,9 @@ impl Documented for SpecResourceMember {
         &mut self.docs
     }
     fn set_extra(&mut self, field: &str, value: &Value) {
+        if field == "value" {
+            self.value = read_arguments(value).ok();
+        }
         if let (true, Some(items)) = (field == "args", value.as_array()) {
             self.args = items
                 .iter()
@@ -149,6 +168,17 @@ fn is_string_array(value: &Value) -> bool {
     value
         .as_array()
         .is_some_and(|items| items.iter().all(Value::is_str))
+}
+
+/// Reads a table of arguments: which part of the DLL it describes is not optional.
+fn read_arguments(value: &Value) -> Result<SpecArguments, String> {
+    let arguments: SpecArguments = value.clone().try_into().map_err(|e| e.to_string())?;
+
+    let has_note = arguments.note.as_deref().is_some_and(|n| !n.is_empty());
+    if arguments.source == "manual" && !has_note {
+        return Err("manual arguments need a `note` saying why they exist".to_string());
+    }
+    Ok(arguments)
 }
 
 fn text_of(raw: &Table, field: &str) -> String {
@@ -178,6 +208,7 @@ fn apply_overlay(spec: &mut Spec, overlay: &Table, problems: &mut Problems) {
                 "functions" => merge_function(spec, name, raw, &path, problems),
                 "enums" => merge_enum(spec, name, raw, &path, problems),
                 "operators" => merge_operator(spec, name, raw, &path, problems),
+                "assignments" => add_assignment(spec, name, raw, &path, problems),
                 _ => problems.add(group, "unknown overlay group"),
             }
         }
@@ -191,7 +222,7 @@ fn merge_command(spec: &mut Spec, name: &str, raw: &Table, path: &str, problems:
         raw,
         path,
         problems,
-        &[],
+        &["arguments"],
         |problems| {
             let (xxmi, docs) = manual_entry(raw, path, problems, &["kind"])?;
             Some(SpecCommand {
@@ -202,8 +233,7 @@ fn merge_command(spec: &mut Spec, name: &str, raw: &Table, path: &str, problems:
                 source: "manual".to_string(),
                 xxmi,
                 gimi: true,
-                arg_count: None,
-                indirect: None,
+                arguments: None,
                 form: None,
                 docs,
             })
@@ -218,13 +248,14 @@ fn merge_member(spec: &mut Spec, name: &str, raw: &Table, path: &str, problems: 
         raw,
         path,
         problems,
-        &["args"],
+        &["args", "value"],
         |problems| {
             let (xxmi, docs) = manual_entry(raw, path, problems, &["target"])?;
             Some(SpecResourceMember {
                 name: name.to_string(),
                 target: text_of(raw, "target"),
                 args: Vec::new(),
+                value: None,
                 source: "manual".to_string(),
                 xxmi,
                 gimi: true,
@@ -232,6 +263,17 @@ fn merge_member(spec: &mut Spec, name: &str, raw: &Table, path: &str, problems: 
             })
         },
     );
+}
+
+/// The DLL has no name to extract for an assignment, so overlays alone describe them.
+fn add_assignment(spec: &mut Spec, name: &str, raw: &Table, path: &str, problems: &mut Problems) {
+    match read_arguments(&Value::Table(raw.clone())) {
+        Ok(arguments) => spec.body.assignments.push(SpecAssignment {
+            target: name.to_string(),
+            arguments,
+        }),
+        Err(message) => problems.add(path, &message),
+    }
 }
 
 fn merge_function(spec: &mut Spec, name: &str, raw: &Table, path: &str, problems: &mut Problems) {
@@ -246,6 +288,7 @@ fn merge_function(spec: &mut Spec, name: &str, raw: &Table, path: &str, problems
             let (xxmi, docs) = manual_entry(raw, path, problems, &[])?;
             Some(SpecFunction {
                 name: name.to_string(),
+                args: Vec::new(),
                 source: "manual".to_string(),
                 xxmi,
                 gimi: true,
@@ -408,6 +451,11 @@ fn field_problem(field: &str, value: &Value, is_extra: bool) -> Option<String> {
     }
     if !is_extra && !DOC_FIELDS.contains(&field) {
         return Some(format!("field `{field}` can't be set by an overlay"));
+    }
+
+    if ARGUMENT_FIELDS.contains(&field) {
+        let problem = read_arguments(value).err()?;
+        return Some(format!("`{field}`: {problem}"));
     }
 
     let is_args = field == "args";

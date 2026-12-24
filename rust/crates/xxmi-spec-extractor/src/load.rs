@@ -55,6 +55,7 @@ pub fn load_generated_spec(root: &Path) -> Result<Spec, String> {
             commands: commands.commands,
             resource_members: commands.resource_members,
             functions: commands.functions,
+            assignments: Vec::new(),
             operators,
             enums: enums.enums,
         },

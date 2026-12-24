@@ -1,6 +1,11 @@
 //! The parts of the merged spec the lint rules read.
 //!
+
+mod legacy;
+
 use serde::Deserialize;
+
+use legacy::LegacyArguments;
 
 fn available() -> bool {
     true
@@ -35,6 +40,8 @@ pub struct Spec {
     pub resource_members: Vec<SpecResourceMember>,
     #[serde(default)]
     pub functions: Vec<SpecFunction>,
+    #[serde(default)]
+    pub assignments: Vec<SpecAssignment>,
     pub operators: SpecOperators,
     pub enums: Vec<SpecEnum>,
 }
@@ -118,6 +125,84 @@ pub enum MatchKind {
     Prefix,
 }
 
+/// How the DLL splits a value into arguments (`xxmi-spec-extractor` names the DLL's readers).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArgumentSyntax {
+    /// Every comma separates, also one inside brackets.
+    Commas,
+    /// A comma outside brackets separates.
+    OuterCommas,
+    /// Every single space separates; the arguments stand in any order.
+    Spaces,
+    /// Words: the first one that is no option is the argument, any other is ignored.
+    Options,
+    /// Words: one of them is the argument, any other that is no option is ignored.
+    Words,
+    /// Options, then the rest of the value as one argument.
+    Prefixed,
+    /// The whole value is one argument.
+    Whole,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArgumentKind {
+    Expression,
+    /// A resource, slot or pool element.
+    Target,
+    /// A variable or pool variable that the command writes.
+    Variable,
+    /// A plain number: no variable or expression.
+    Number,
+    /// One of the command's `values` or `options`.
+    Option,
+    /// A section, named in full.
+    Section,
+    /// A name of the `DXGIFormats` table or a format number.
+    Format,
+}
+
+/// The arguments a command or an assignment takes.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SpecArguments {
+    pub syntax: ArgumentSyntax,
+    pub kinds: Vec<ArgumentKind>,
+    /// How many of `kinds`, from the first on, must be given; all of them if unset.
+    pub required: Option<usize>,
+    /// Words allowed next to the command's `values`; `enum:<EnumTableName>` stands for a table.
+    #[serde(default)]
+    pub options: Vec<String>,
+    /// Section prefixes a `section` argument can start with; any name if empty.
+    #[serde(default)]
+    pub sections: Vec<String>,
+    /// Options the DLL takes only next to `ref`.
+    #[serde(default)]
+    pub only_with_ref: Vec<String>,
+    /// The DLL takes a line with any other `section` argument, without effect.
+    #[serde(default)]
+    pub ignores_others: bool,
+}
+
+impl SpecArguments {
+    /// Whether commas separate the arguments, so that each has a fixed place.
+    pub fn is_positional(&self) -> bool {
+        matches!(
+            self.syntax,
+            ArgumentSyntax::Commas | ArgumentSyntax::OuterCommas
+        )
+    }
+}
+
+/// What a line that assigns to a kind of target takes.
+#[derive(Debug, Deserialize)]
+pub struct SpecAssignment {
+    /// `resource` or `filter`.
+    pub target: String,
+    pub arguments: SpecArguments,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SpecCommand {
@@ -128,13 +213,12 @@ pub struct SpecCommand {
     /// Keyword values the DLL recognises specially (`handling = skip`, ...).
     #[serde(default)]
     pub values: Vec<SpecCommandValue>,
-    pub arg_count: Option<usize>,
+    pub arguments: Option<SpecArguments>,
+    #[serde(flatten)]
+    legacy: LegacyArguments,
     /// `value`: the DLL matches the right-hand side, so the name is not a key.
     #[serde(default)]
     pub form: Option<CommandForm>,
-    /// The first argument is a resource holding the indirect arguments.
-    #[serde(default)]
-    pub indirect: bool,
     #[serde(flatten)]
     pub meta: Meta,
 }
@@ -201,6 +285,8 @@ pub struct SpecResourceMember {
     pub name: String,
     pub target: MemberTarget,
     pub args: Vec<String>,
+    /// What the member takes when it is assigned.
+    pub value: Option<SpecArguments>,
     #[serde(flatten)]
     pub meta: Meta,
 }
@@ -208,6 +294,8 @@ pub struct SpecResourceMember {
 #[derive(Debug, Deserialize)]
 pub struct SpecFunction {
     pub name: String,
+    /// Unset in a spec file from before 1.1.0.
+    pub args: Option<Vec<ArgumentKind>>,
     #[serde(flatten)]
     pub meta: Meta,
 }
@@ -262,7 +350,13 @@ pub struct SpecEnumValue {
 impl Spec {
     /// Parses a merged spec (the JSON that `xxmi_spec_extractor::load::merged_spec_json` builds).
     pub fn from_json(json: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_str(json)
+        let mut spec: Self = serde_json::from_str(json)?;
+
+        for command in &mut spec.commands {
+            let legacy = command.legacy.to_arguments(&command.name, command.kind);
+            command.arguments = command.arguments.take().or(legacy);
+        }
+        Ok(spec)
     }
 
     /// Gives the spec the process lifetime, which the section and command references of a model

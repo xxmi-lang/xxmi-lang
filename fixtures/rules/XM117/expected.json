@@ -1,0 +1,146 @@
+[
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "error",
+    "message": "The DLL reads no iteration from \"0x10\", so this override never applies: iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 1,
+        "character": 12
+      },
+      "end": {
+        "line": 1,
+        "character": 16
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "error",
+    "message": "The DLL reads no iteration from \"0\", so this override never applies: iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 4,
+        "character": 12
+      },
+      "end": {
+        "line": 4,
+        "character": 13
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "error",
+    "message": "The DLL reads no iteration from \"first\", so this override never applies: iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 7,
+        "character": 12
+      },
+      "end": {
+        "line": 7,
+        "character": 17
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "warning",
+    "message": "The DLL reads only \"1\" of \"1.5\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 10,
+        "character": 12
+      },
+      "end": {
+        "line": 10,
+        "character": 15
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "warning",
+    "message": "The DLL reads only \"1\" of \"1 ,2\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 13,
+        "character": 12
+      },
+      "end": {
+        "line": 13,
+        "character": 16
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "warning",
+    "message": "The DLL reads only \"1\" of \"1,0,3\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 16,
+        "character": 12
+      },
+      "end": {
+        "line": 16,
+        "character": 17
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "warning",
+    "message": "The DLL reads only \"1,2,3,4,5,6,7,8,9,10\" of \"1,2,3,4,5,6,7,8,9,10,11\": iteration takes up to 10 whole numbers above 0, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 19,
+        "character": 12
+      },
+      "end": {
+        "line": 19,
+        "character": 35
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "warning",
+    "message": "The DLL reads only \"59\" of \"59.94\": filter_refresh_rate takes up to 10 whole numbers, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 22,
+        "character": 22
+      },
+      "end": {
+        "line": 22,
+        "character": 27
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM117",
+    "severity": "warning",
+    "message": "The DLL reads no number from \"auto\": filter_refresh_rate takes up to 10 whole numbers, with a comma directly after each.",
+    "range": {
+      "start": {
+        "line": 25,
+        "character": 22
+      },
+      "end": {
+        "line": 25,
+        "character": 26
+      }
+    }
+  }
+]

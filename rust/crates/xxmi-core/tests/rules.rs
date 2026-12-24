@@ -1,7 +1,8 @@
 //! Lints the repository's rule fixtures and compares against the golden output checked in:
 //! fixtures/rules/XMnnn/{bad,good}(.ini|/) with expected.json (and fixed.ini when
 //! the rule has quick fixes),
-//! and fixtures/xxmi-1.3.1/*.expected.json and fixtures/xxmi-dialect/*.expected.json.
+//! fixtures/xxmi-1.3.1/*.expected.json and fixtures/xxmi-dialect/*.expected.json,
+//! and the annotated lines of fixtures/arguments.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -129,6 +130,18 @@ fn check_good(id: &str) {
     );
 }
 
+/// The CI and release smoke steps lint this fixture with every rule and need it clean.
+/// `check_good` runs only the fixture's own rule, because many good fixtures trip other rules.
+#[test]
+fn the_smoke_fixture_is_clean_under_every_rule() {
+    let dir = fixtures().join("rules/XM201");
+
+    assert_eq!(
+        diagnose(&dir.join("good.ini"), &dir, None),
+        Vec::<Value>::new()
+    );
+}
+
 /// A fix must not leave the finding behind, or applying it again would never settle.
 #[test]
 fn xm403_fix_is_idempotent() {
@@ -152,6 +165,7 @@ rule_tests! {
     xm101 => "XM101", xm102 => "XM102", xm103 => "XM103", xm104 => "XM104", xm105 => "XM105",
     xm106 => "XM106", xm107 => "XM107", xm108 => "XM108", xm109 => "XM109",
     xm110 => "XM110", xm111 => "XM111", xm112 => "XM112", xm113 => "XM113", xm114 => "XM114", xm115 => "XM115",
+    xm116 => "XM116", xm117 => "XM117",
     xm201 => "XM201", xm202 => "XM202", xm203 => "XM203", xm204 => "XM204", xm205 => "XM205",
     xm206 => "XM206", xm207 => "XM207", xm208 => "XM208", xm209 => "XM209", xm210 => "XM210",
     xm211 => "XM211", xm212 => "XM212", xm305 => "XM305", xm306 => "XM306", xm307 => "XM307",
@@ -404,21 +418,28 @@ fn xxmi_1_3_1_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-1.3.1"),
         3,
-        "clean, matchtextures-missing and run-misspelled"
+        "renamed, matchtextures-missing and run-misspelled"
     );
 }
 
 /// fixtures/xxmi-dialect: hex and binary literals (and the forms that stay errors),
 /// multi-term pool indexes, `dump` options on either side of the target,
-/// and match expressions, flags and masks as key values,
-/// so a parser that lacks them fails here.
+/// match expressions, flags (signed, glued and spaced), masks and comma lists as key values,
+/// file names without a usual extension, one-character namespaces and lists of key sections,
+/// so a parser that lacks them fails here. Also what is reported around stray flow keywords,
+/// next to lines that can't be read, and for skipped draw arguments.
 #[test]
 fn xxmi_dialect_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-dialect"),
-        7,
+        24,
         "binary-literals, hex-literals, index-expressions, numeric-literals-rejected, \
-         dump-options, dump-unknown-option and option-values"
+         dump-options, dump-unknown-option, option-values, setting-lists, \
+         setting-lists-rejected, one-character-namespace, glued-flags, \
+         signed-flags-rejected, spaced-flags, setting-values-rejected, file-names, \
+         file-names-rejected, key-cycle-lists, key-lists-rejected, stray-flow, \
+         line-errors, draw-arguments, draw-arguments-rejected, shader-regex-text \
+         and match-expressions"
     );
 }
 
@@ -449,6 +470,43 @@ fn check_golden_dir(name: &str) -> usize {
     checked
 }
 
+/// fixtures/arguments: below each line stands a `;~ severity id: message` for every finding on it,
+/// apart from infos, so a line without one has to be clean.
+#[test]
+fn argument_fixtures_match_their_annotations() {
+    let dir = fixtures().join("arguments");
+    let mut checked = 0;
+
+    for entry in fs::read_dir(&dir).expect("fixture directory exists") {
+        let path = entry.unwrap().path();
+        let text = fs::read_to_string(&path).expect("fixture is readable");
+
+        assert_eq!(annotate(&text, &diagnose(&path, &dir, None)), text);
+        checked += 1;
+    }
+    assert!(checked > 0);
+}
+
+fn annotate(text: &str, diagnostics: &[Value]) -> String {
+    let mut annotated = String::new();
+    for (row, line) in text.lines().enumerate() {
+        if line.starts_with(";~ ") {
+            continue;
+        }
+        annotated.push_str(&format!("{line}\n"));
+
+        let on_line = diagnostics
+            .iter()
+            .filter(|d| d["severity"] != "info" && d["range"]["start"]["line"] == row);
+        for d in on_line {
+            let [severity, id, message] =
+                ["severity", "id", "message"].map(|field| d[field].as_str().unwrap());
+            annotated.push_str(&format!(";~ {severity} {id}: {message}\n"));
+        }
+    }
+    annotated
+}
+
 /// fixtures/ownership: every line a dedicated rule names is reported by that rule alone,
 /// not also as XM001, XM102, XM103, XM109, XM110 or XM204.
 #[test]
@@ -464,6 +522,9 @@ fn stray_lines_are_reported_once_under_their_own_rule() {
                     id,
                     "XM102"
                         | "XM103"
+                        | "XM105"
+                        | "XM106"
+                        | "XM108"
                         | "XM109"
                         | "XM110"
                         | "XM111"

@@ -1,15 +1,24 @@
 //! XM201 and XM202: a section reference that resolves to nothing.
 
-use super::{Finding, RuleContext, replace_fix};
+use std::collections::HashMap;
+
+use super::inline_comment::comment_start;
+use super::{Finding, RuleContext, arguments, key_lists, replace_fix};
 use crate::defaults::is_library_global;
 use crate::model::{IniFile, Reference, SymbolKind};
-use crate::suggest::did_you_mean;
+use crate::suggest::{did_you_mean, nearest};
 use crate::workspace::symbols::{SymbolTable, explicit_namespace};
+
+const PRESET_PREFIX: &str = "preset";
 
 pub fn check_commands(context: &RuleContext) -> Vec<Finding> {
     check_kinds(
         context,
-        &[SymbolKind::CommandList, SymbolKind::CustomShader],
+        &[
+            SymbolKind::CommandList,
+            SymbolKind::CustomShader,
+            SymbolKind::Preset,
+        ],
     )
 }
 
@@ -21,11 +30,13 @@ fn check_kinds(context: &RuleContext, kinds: &[SymbolKind]) -> Vec<Finding> {
     let file = context.file;
     let symbols = context.symbols();
 
+    // A missing name is often used on many lines, and the search looks at every section.
+    let mut suggestions = HashMap::new();
     let mut findings = Vec::new();
     for reference in file.references.iter().filter(|r| kinds.contains(&r.kind)) {
-        if symbols
-            .resolve_section(reference.kind, &reference.text, &file.namespace)
-            .is_some()
+        if is_resolved(symbols, reference, file)
+            || key_lists::is_name_part(context, reference)
+            || is_reported_prefix(context, reference)
         {
             continue;
         }
@@ -38,21 +49,62 @@ fn check_kinds(context: &RuleContext, kinds: &[SymbolKind]) -> Vec<Finding> {
             None => {}
         }
 
-        let names = local_names(symbols, reference.kind, file);
-        let candidates: Vec<&str> = names.iter().map(String::as_str).collect();
+        let suggestion = suggestions
+            .entry((reference.kind, &reference.text))
+            .or_insert_with(|| suggested_name(symbols, reference, file))
+            .as_deref();
         findings.push(Finding {
             span: reference.span,
             message: format!(
                 "Unresolved {} `{}`.{}",
                 describe(reference),
                 reference.text,
-                did_you_mean(&reference.text, candidates.iter().copied())
+                did_you_mean(&reference.text, suggestion)
             ),
-            fix: replace_fix(reference.span, &reference.text, &candidates, ""),
+            fix: replace_fix(reference.span, &reference.text, suggestion.as_slice(), ""),
             severity: None,
         });
     }
     findings
+}
+
+fn is_resolved(symbols: &SymbolTable, reference: &Reference, file: &IniFile) -> bool {
+    let is_section = |name: &str| {
+        symbols
+            .resolve_section(reference.kind, name, &file.namespace)
+            .is_some()
+    };
+    if reference.kind != SymbolKind::Preset {
+        return is_section(&reference.text);
+    }
+
+    // XM115 reports the comment, which the DLL reads as a part of the name.
+    let end = comment_start(&reference.text).unwrap_or(reference.text.len());
+    let name = reference.text[..end].trim_end();
+    // `ParsePreset` takes the name with or without its prefix.
+    is_section(name) || is_section(&format!("Preset{name}"))
+}
+
+/// Whether XM108 reports the reference as a prefix without a name (`run = CommandList`).
+fn is_reported_prefix(context: &RuleContext, reference: &Reference) -> bool {
+    let prefix = context.lookup.section_prefix(&reference.text);
+    let is_prefix = prefix.is_some_and(|prefix| prefix.len() == reference.text.len());
+
+    let line = context.file.range_of(reference.span).start.line;
+    is_prefix && arguments::explains(context, line)
+}
+
+/// The closest of the `local_names`, for a preset without the prefix if the reference has none.
+fn suggested_name(symbols: &SymbolTable, reference: &Reference, file: &IniFile) -> Option<String> {
+    let mut names = local_names(symbols, reference.kind, file);
+    let has_prefix = |name: &str| name.to_lowercase().starts_with(PRESET_PREFIX);
+
+    if reference.kind == SymbolKind::Preset && !has_prefix(&reference.text) {
+        for name in names.iter_mut().filter(|name| has_prefix(name)) {
+            name.drain(..PRESET_PREFIX.len());
+        }
+    }
+    nearest(&reference.text, names.iter().map(String::as_str)).map(str::to_string)
 }
 
 /// Older mods call library sections that the library defines without a namespace

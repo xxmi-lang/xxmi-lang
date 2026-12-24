@@ -193,6 +193,12 @@ impl Workspace {
         self.overlays.insert(resolve_path(path), text);
     }
 
+    /// `set_overlay` with text that is already parsed: opening the file doesn't parse it again.
+    pub fn set_document(&mut self, path: &Path, document: Document) {
+        self.set_overlay(path, document.text().to_string());
+        self.documents.insert(resolve_path(path), document);
+    }
+
     /// Opens (or updates) a file from an editor buffer: the text is used instead of the disk
     /// contents until `close_document`. Re-lowers the file and follows any new includes.
     pub fn open_document(

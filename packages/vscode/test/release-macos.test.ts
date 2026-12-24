@@ -12,6 +12,7 @@ import {
   checkVsix,
 } from '../../../scripts/release-macos/guards.ts';
 import { replaceChecksumSection } from '../../../scripts/release-macos/notes.ts';
+import { commandLine } from '../../../scripts/release-macos/shell.ts';
 import { MACOS_ENTRIES, checkOnlyMacBinariesChanged } from '../../../scripts/release-macos/vsix.ts';
 
 describe('parseReleaseArgs', () => {
@@ -169,6 +170,18 @@ describe('checkOnlyMacBinariesChanged', () => {
     expect(() => {
       checkOnlyMacBinariesChanged(before, new Map(macBinaries));
     }).toThrow('extension/package.json');
+  });
+});
+
+describe('commandLine', () => {
+  it.each([
+    ['/repo/dist/a-1.2.3.zip', '/repo/dist/a-1.2.3.zip'],
+    ['/my repo/$HOME', "'/my repo/$HOME'"],
+    ["/it's", "'/it'\\''s'"],
+    ['~/a', "'~/a'"],
+    ['', "''"],
+  ])('prints the argument %j as %s', (arg, printed) => {
+    expect(commandLine('gh', ['--clobber', arg])).toBe(`gh --clobber ${printed}`);
   });
 });
 

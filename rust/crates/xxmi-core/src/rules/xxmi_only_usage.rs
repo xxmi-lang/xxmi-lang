@@ -65,7 +65,7 @@ fn unavailable_name(context: &RuleContext, usage: &Usage) -> Option<String> {
             .iter()
             .find(|t| t.token == text)
             .is_some_and(|t| !t.meta.gimi),
-        UsageKind::Member => is_missing_member(context, text),
+        UsageKind::Member | UsageKind::FilterMember => is_missing_member(context, text),
         UsageKind::Modifier => context
             .lookup
             .command(text)
@@ -102,7 +102,7 @@ fn describe(usage: &Usage) -> String {
     match usage.kind {
         UsageKind::Function => format!("`{text}()`"),
         UsageKind::Operator => format!("Operator `{text}`"),
-        UsageKind::Member => format!("`->{text}`"),
+        UsageKind::Member | UsageKind::FilterMember => format!("`->{text}`"),
         UsageKind::Modifier | UsageKind::RuntimeValue | UsageKind::RunValue => format!("`{text}`"),
     }
 }

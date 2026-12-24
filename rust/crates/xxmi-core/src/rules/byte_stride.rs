@@ -125,7 +125,7 @@ fn skips_draw(text: &str, section: &SectionModel) -> bool {
 }
 
 /// The value of a key that appears exactly once with a value.
-fn single_value(text: &str, lines: &[LineModel], key: &str) -> Option<Span> {
+pub(super) fn single_value(text: &str, lines: &[LineModel], key: &str) -> Option<Span> {
     let mut found = lines
         .iter()
         .filter(|line| line.command.as_deref() == Some(key));
@@ -159,22 +159,8 @@ fn bound<'a>(context: &'a RuleContext, section: &SectionModel, slot: u32) -> Opt
 }
 
 fn resource_stride(context: &RuleContext, name: &str) -> Option<u32> {
-    let symbols = context.symbols();
-    let symbol =
-        symbols.resolve_section_symbol(SymbolKind::Resource, name, &context.file.namespace)?;
-    if symbols.sections_named(&symbol.qualified_name).len() != 1 {
-        return None;
-    }
-
-    let Origin::File {
-        file,
-        section: Some(section),
-    } = symbol.origin
-    else {
-        return None;
-    };
-    let owner = &context.workspace.files()[file];
-    let lines = &owner.sections[section].lines;
+    let (symbol, owner, section) = context.only_section(SymbolKind::Resource, name)?;
+    let lines = &section.lines;
     // A resource filled by a copy takes the source's stride, not the declared one.
     let has_data = lines
         .iter()
