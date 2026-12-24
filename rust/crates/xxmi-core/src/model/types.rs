@@ -126,6 +126,8 @@ pub enum UsageKind {
     Operator,
     /// `->width` and the like.
     Member,
+    /// `FilterA->confidence`.
+    FilterMember,
     /// A keyword before a variable declaration (`persist`, `locked`).
     Modifier,
     /// `x = frame_number`, `if fps > 30`: a value the DLL reads at run time.

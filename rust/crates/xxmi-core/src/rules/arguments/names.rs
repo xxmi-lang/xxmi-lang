@@ -2,17 +2,13 @@
 //! it takes only the names in its tables (`function_tokens`, `ParseTargetMember`).
 
 use crate::lookup::eq_caseless;
-use crate::model::{Usage, UsageKind};
+use crate::model::UsageKind;
 use crate::rules::{Finding, RuleContext, replace_fix};
 use crate::scan::Span;
 use crate::suggest::did_you_mean;
 
-const FILTER_PREFIX: &str = "filter";
-
-/// What can stand between two operands of an expression.
-const OPERATORS: [char; 14] = [
-    '=', '(', ')', ',', '+', '*', '/', '%', '&', '|', '^', '<', '>', '!',
-];
+/// `ResourceFilterTarget::ParseTargetMember`; the spec lists the members of resources only.
+const FILTER_MEMBERS: [&str; 2] = ["format", "confidence"];
 
 /// Every unknown name that the file reads, in document order.
 pub fn unknown(context: &RuleContext) -> Vec<Finding> {
@@ -23,8 +19,9 @@ pub fn unknown(context: &RuleContext) -> Vec<Finding> {
     let usages = context.file.usages.iter();
     let unknown = usages.filter_map(|usage| match usage.kind {
         UsageKind::Function => unknown_name(&usage.text, usage.span, "function", &functions),
-        UsageKind::Member if !is_of_filter(context, usage) => {
-            unknown_name(&usage.text, usage.span, "member", &members)
+        UsageKind::Member => unknown_name(&usage.text, usage.span, "member", &members),
+        UsageKind::FilterMember => {
+            unknown_name(&usage.text, usage.span, "filter member", &FILTER_MEMBERS)
         }
         _ => None,
     });
@@ -52,20 +49,5 @@ fn unknown_name(written: &str, span: Span, what: &str, names: &[&'static str]) -
     Some(Finding {
         fix: replace_fix(span, written, names, ""),
         ..Finding::new(span, message)
-    })
-}
-
-/// The spec doesn't list the members of a filter (`FilterA->confidence`).
-fn is_of_filter(context: &RuleContext, usage: &Usage) -> bool {
-    let before = &context.text[..usage.span.start];
-    let line = before.rsplit('\n').next().unwrap_or(before);
-    let object = line.trim_end().trim_end_matches("->");
-    let object = object.rsplit(OPERATORS).next().unwrap_or(object);
-
-    // A name can have spaces in it.
-    let mut words = object.split_whitespace();
-    words.any(|word| {
-        let name = word.trim_start_matches('@');
-        super::has_prefix(name, FILTER_PREFIX)
     })
 }

@@ -219,7 +219,13 @@ fn usage_of(node: Node) -> Option<(UsageKind, Node)> {
     };
     match node.kind() {
         "builtin_function" => child("function_name").map(|n| (UsageKind::Function, n)),
-        "property_access_expression" => child("resource_property").map(|n| (UsageKind::Member, n)),
+        "property_access_expression" => {
+            let kind = match child("filter") {
+                Some(_) => UsageKind::FilterMember,
+                None => UsageKind::Member,
+            };
+            child("resource_property").map(|n| (kind, n))
+        }
         "binary_expression" | "unary_expression" => {
             let mut cursor = node.walk();
             let operator = node.children(&mut cursor).find(|c| !c.is_named());
