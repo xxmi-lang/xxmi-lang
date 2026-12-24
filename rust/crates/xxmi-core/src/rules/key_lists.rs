@@ -9,6 +9,10 @@ use crate::scan::Span;
 const LIST_OUTSIDE_CYCLE: &str =
     "Syntax error: `,` in the value: only a key with `type = cycle` takes a list";
 const TAB_STEP: &str = "Syntax error: a tab doesn't make a blank step: the DLL skips only spaces";
+const TAB_IN_NAME: &str =
+    "Syntax error: a tab next to a name counts as part of it: the DLL skips only spaces";
+const COMMA_IN_CALL: &str =
+    "Syntax error: `,` in a call: the DLL splits the value of a cycle at every comma";
 
 /// Settings a cycle reads as lists, next to variables, ini params and `ENUM_LISTS`
 /// (`KeyOverrideCycle::ParseIniSection`).
@@ -42,8 +46,8 @@ impl RejectedList<'_> {
     }
 }
 
-/// Lists outside a cycle, and tabs for a blank step in one.
-/// The grammar takes both in a key section because it doesn't look at `type`,
+/// Lists outside a cycle, and items that the DLL reads differently in one.
+/// The grammar takes them in a key section because it doesn't look at `type`,
 /// but `Override::ParseIniSection` reads the whole value and rejects it.
 pub(super) fn rejected_lists<'a>(
     context: &RuleContext,
@@ -62,7 +66,7 @@ pub(super) fn rejected_lists<'a>(
         .filter_map(|line| {
             let list = list_span(line, text)?;
             let (span, message) = if is_cycle {
-                (tab_step(line, list, text)?, TAB_STEP)
+                misread_item(line, list, text)?
             } else {
                 (list_comma(list, text)?, LIST_OUTSIDE_CYCLE)
             };
@@ -138,6 +142,15 @@ fn list_span(line: &LineModel, text: &str) -> Option<Span> {
 
 /// The first comma that isn't between the arguments of a call such as `PoolA->Find($a, 1)`.
 fn list_comma(list: Span, text: &str) -> Option<Span> {
+    first_comma(list, text, |depth| depth == 0)
+}
+
+fn call_comma(list: Span, text: &str) -> Option<Span> {
+    first_comma(list, text, |depth| depth > 0)
+}
+
+/// The first comma at a wanted depth of parentheses.
+fn first_comma(list: Span, text: &str, is_wanted: impl Fn(usize) -> bool) -> Option<Span> {
     let mut depth = 0_usize;
     let offset = list.slice(text).find(|c| {
         match c {
@@ -145,7 +158,7 @@ fn list_comma(list: Span, text: &str) -> Option<Span> {
             ')' => depth = depth.saturating_sub(1),
             _ => {}
         }
-        c == ',' && depth == 0
+        c == ',' && is_wanted(depth)
     })?;
     let start = list.start + offset;
 
@@ -155,14 +168,28 @@ fn list_comma(list: Span, text: &str) -> Option<Span> {
     })
 }
 
-fn tab_step(line: &LineModel, list: Span, text: &str) -> Option<Span> {
+/// The first item of a cycle's list that `KeyOverrideCycleParam` doesn't read as written, and why.
+fn misread_item(line: &LineModel, list: Span, text: &str) -> Option<(Span, &'static str)> {
     if !has_command(line, &TEXT_LISTS) {
         return None;
     }
+    if let Some(comma) = call_comma(list, text) {
+        return Some((comma, COMMA_IN_CALL));
+    }
 
-    items(list, text).find(|item| {
+    let is_run = has_command(line, &["run"]);
+    items(list, text).find_map(|item| {
         let written = item.slice(text);
-        !written.is_empty() && written.trim().is_empty()
+        let name = written.trim();
+        if written == name {
+            return None;
+        }
+
+        match name {
+            "" => Some((item, TAB_STEP)),
+            // An expression skips the tab.
+            _ => is_run.then_some((item, TAB_IN_NAME)),
+        }
     })
 }
 
