@@ -188,7 +188,17 @@ fn line_findings(
             .or_else(without_value)
             .map_or_else(Vec::new, |found| vec![found]);
     }
+    if !checked.has_issue && has_glued_comment(line, context.text) {
+        return Vec::new();
+    }
     statement_findings(&mut checked, line, content)
+}
+
+/// Whether the line goes on after a `;` without a space before it: XM115 reports that one,
+/// and in `draw = 3;0` it stands for a comma.
+fn has_glued_comment(line: &LineModel, text: &str) -> bool {
+    let before = line.comment.and_then(|start| text[..start].chars().last());
+    before.is_some_and(|c| !matches!(c, ' ' | '\t'))
 }
 
 /// A command alone on its line: `ParseCommandListLine` only looks for one before a `=`.
@@ -302,6 +312,10 @@ fn positional_findings(
 /// What is set to a resource, slot or filter.
 fn assignment_findings(line: &mut Line, key: Span) -> Vec<Finding> {
     let name = line.name.clone();
+    // XM001 reports a line that starts with its `=`.
+    if name.is_empty() {
+        return Vec::new();
+    }
     if let Some(problem) = targets::not_assignable(&name) {
         let start = key.end - name.len();
         return vec![Finding::new(Span { start, ..key }, problem)];

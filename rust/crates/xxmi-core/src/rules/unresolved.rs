@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use super::inline_comment::comment_start;
 use super::{Finding, RuleContext, arguments, key_lists, replace_fix};
 use crate::defaults::is_library_global;
 use crate::model::{IniFile, Reference, SymbolKind};
@@ -73,9 +74,15 @@ fn is_resolved(symbols: &SymbolTable, reference: &Reference, file: &IniFile) -> 
             .resolve_section(reference.kind, name, &file.namespace)
             .is_some()
     };
+    if reference.kind != SymbolKind::Preset {
+        return is_section(&reference.text);
+    }
+
+    // XM115 reports the comment, which the DLL reads as a part of the name.
+    let end = comment_start(&reference.text).unwrap_or(reference.text.len());
+    let name = reference.text[..end].trim_end();
     // `ParsePreset` takes the name with or without its prefix.
-    let is_preset = reference.kind == SymbolKind::Preset;
-    is_section(&reference.text) || is_preset && is_section(&format!("Preset{}", reference.text))
+    is_section(name) || is_section(&format!("Preset{name}"))
 }
 
 /// Whether XM108 reports the reference as a prefix without a name (`run = CommandList`).
