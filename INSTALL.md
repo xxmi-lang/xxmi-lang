@@ -173,6 +173,7 @@ You need Xcode's command line tools, Rust (rustup), Node 22.18 or newer, and pnp
 ```bash
 xcode-select --install                          # once; skip if already installed
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # once: Rust
+. "$HOME/.cargo/env"                            # makes cargo available in this terminal
 git clone https://github.com/xxmi-lang/xxmi-lang.git && cd xxmi-lang
 pnpm build:binaries --target host               # writes dist/bin/xxmi and dist/bin/xxmi-lsp
 mkdir -p ~/.local/bin && cp dist/bin/xxmi dist/bin/xxmi-lsp ~/.local/bin/
