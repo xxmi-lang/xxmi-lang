@@ -49,7 +49,7 @@ describe('checkRelease', () => {
   const release: Release = {
     isDraft: false,
     body: '',
-    assets: [{ name: 'SHA256SUMS', digest: 'sha256:0' }],
+    assets: [{ name: 'SHA256SUMS' }],
   };
 
   it('accepts a published release with the needed files', () => {
@@ -67,7 +67,7 @@ describe('checkRelease', () => {
   it('names a missing file', () => {
     expect(() => {
       checkRelease('v1.2.3', release, ['xxmi-lang-1.2.3.vsix', 'SHA256SUMS']);
-    }).toThrow('has no xxmi-lang-1.2.3.vsix;');
+    }).toThrow(/has no xxmi-lang-1\.2\.3\.vsix; .*gh commands it printed.*publish job/);
   });
 });
 
@@ -96,27 +96,22 @@ describe('checkVsix', () => {
     name: 'xxmi-lang-1.2.3.vsix',
     hash: 'aa',
     listedHash: 'aa',
-    digest: 'sha256:aa',
-    hasMacBinaries: false,
   };
 
   it('accepts the file SHA256SUMS describes', () => {
-    expect(checkVsix(vsix)).toBeUndefined();
+    expect(() => {
+      checkVsix(vsix);
+    }).not.toThrow();
   });
 
-  it('accepts its own .vsix from a run that stopped before SHA256SUMS, with a warning', () => {
-    const warning = checkVsix({ ...vsix, listedHash: 'bb', hasMacBinaries: true });
-
-    expect(warning).toContain('interrupted run');
-  });
-
-  it.each([
-    { listedHash: 'bb' },
-    { listedHash: undefined },
-    { listedHash: 'bb', hasMacBinaries: true, digest: 'sha256:cc' },
-  ])('rejects %j', (change) => {
-    expect(() => checkVsix({ ...vsix, ...change })).toThrow('does not match');
-  });
+  it.each(['bb', undefined])(
+    'rejects a file listed as %s and says how to recover',
+    (listedHash) => {
+      expect(() => {
+        checkVsix({ ...vsix, listedHash });
+      }).toThrow(/does not match .*gh commands it printed.*publish job/);
+    },
+  );
 });
 
 describe('checkOnlyMacBinariesChanged', () => {

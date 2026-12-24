@@ -40,7 +40,7 @@ import {
 import { replaceChecksumSection } from './release-macos/notes.ts';
 import { REPO, capture, run } from './release-macos/shell.ts';
 import { canRun, smokeBinary, smokeZip } from './release-macos/smoke.ts';
-import { addMacBinaries, hasMacBinaries, readEntries } from './release-macos/vsix.ts';
+import { addMacBinaries } from './release-macos/vsix.ts';
 
 const SUMS = 'SHA256SUMS';
 const OUT = join(REPO, 'dist/release-macos');
@@ -67,27 +67,26 @@ function checkedRelease(tag: string, vsixName: string): Release {
   return release;
 }
 
-function resetOutput(): void {
-  rmSync(OUT, { recursive: true, force: true });
-  for (const dir of [DOWNLOAD, WORK, UPLOAD]) mkdirSync(dir, { recursive: true });
+function emptyDirs(...dirs: string[]): void {
+  for (const dir of dirs) {
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+  }
 }
 
 function readChecksums(dir: string): Checksums {
   return parseChecksums(readFileSync(join(dir, SUMS), 'utf8'));
 }
 
-function downloadVerified(tag: string, release: Release, vsixName: string): void {
+function downloadVerified(tag: string, vsixName: string): void {
+  emptyDirs(DOWNLOAD);
   downloadAssets(tag, [vsixName, SUMS], DOWNLOAD);
-  const vsix = join(DOWNLOAD, vsixName);
 
-  const warning = checkVsix({
+  checkVsix({
     name: vsixName,
-    hash: sha256(vsix),
+    hash: sha256(join(DOWNLOAD, vsixName)),
     listedHash: readChecksums(DOWNLOAD).get(vsixName),
-    digest: release.assets.find((asset) => asset.name === vsixName)?.digest,
-    hasMacBinaries: hasMacBinaries(readEntries(vsix)),
   });
-  if (warning) console.warn(`warning: ${warning}`);
 }
 
 function bundle(version: string, vsixName: string): void {
@@ -159,9 +158,10 @@ function main(): void {
   const vsixName = `xxmi-lang-${version}.vsix`;
   const release = checkedRelease(tag, vsixName);
 
-  resetOutput();
-  downloadVerified(tag, release, vsixName);
+  downloadVerified(tag, vsixName);
 
+  // Only now: after a failed check, the commands an interrupted run printed still need its files.
+  emptyDirs(WORK, UPLOAD);
   buildBinaries();
   bundle(version, vsixName);
   smokeTest(version);

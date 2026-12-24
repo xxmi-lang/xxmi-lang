@@ -25,10 +25,6 @@ export function readEntries(zip: string): ZipEntries {
   return new Map([...modes].map(([, mode, name = '']) => [name, `${mode} ${crcByName.get(name)}`]));
 }
 
-export function hasMacBinaries(entries: ZipEntries): boolean {
-  return MACOS_ENTRIES.every((name) => entries.has(name));
-}
-
 /** Throws unless `after` is `before` plus executable macOS binaries. */
 export function checkOnlyMacBinariesChanged(before: ZipEntries, after: ZipEntries): void {
   const expected = new Set([...before.keys(), ...MACOS_ENTRIES]);

@@ -1,15 +1,9 @@
 /** The conditions for adding macOS files to a release. Each check throws with what to do about it. */
 
-export interface ReleaseAsset {
-  name: string;
-  /** GitHub's own checksum of the uploaded file, e.g. `sha256:0123…`. */
-  digest: string;
-}
-
 export interface Release {
   isDraft: boolean;
   body: string;
-  assets: ReleaseAsset[];
+  assets: { name: string }[];
 }
 
 export interface Checkout {
@@ -26,10 +20,12 @@ export interface DownloadedVsix {
   hash: string;
   /** Its entry in the release's SHA256SUMS. */
   listedHash: string | undefined;
-  /** GitHub's digest of the asset. */
-  digest: string | undefined;
-  hasMacBinaries: boolean;
 }
+
+const RECOVERY =
+  'if an earlier run stopped during the upload, finish it with the gh commands it printed; ' +
+  "otherwise re-run the publish job of the tag's release.yml run to restore CI's files, " +
+  'then run this command again';
 
 export function checkHost(platform: NodeJS.Platform): void {
   if (platform !== 'darwin') {
@@ -47,10 +43,7 @@ export function checkRelease(tag: string, release: Release, requiredAssets: stri
   const names = release.assets.map((asset) => asset.name);
   const missing = requiredAssets.filter((name) => !names.includes(name));
   if (missing.length > 0) {
-    throw new Error(
-      `the GitHub release ${tag} has no ${missing.join(' and no ')}; ` +
-        "re-run the publish job of its release.yml run to restore CI's files",
-    );
+    throw new Error(`the GitHub release ${tag} has no ${missing.join(' and no ')}; ${RECOVERY}`);
   }
 }
 
@@ -69,19 +62,14 @@ export function checkCheckout(tag: string, checkout: Checkout): void {
 }
 
 /**
- * Returns a warning when the .vsix is accepted without matching SHA256SUMS.
- * SHA256SUMS is uploaded last, so a run that stopped before it leaves a .vsix that already has the
- * macOS binaries next to a SHA256SUMS that still describes CI's. Re-running has to repair that.
+ * An interrupted upload can cause a mismatch too, but so can a tampered file:
+ * nothing on the release tells them apart, so neither is accepted.
  */
-export function checkVsix(vsix: DownloadedVsix): string | undefined {
-  if (vsix.hash === vsix.listedHash) return undefined;
-
-  if (vsix.hasMacBinaries && vsix.digest === `sha256:${vsix.hash}`) {
-    return `${vsix.name} already has macOS binaries but SHA256SUMS is older: finishing an interrupted run`;
-  }
+export function checkVsix({ name, hash, listedHash }: DownloadedVsix): void {
+  if (hash === listedHash) return;
 
   throw new Error(
-    `${vsix.name} does not match the release's SHA256SUMS ` +
-      `(${vsix.hash}, listed as ${vsix.listedHash ?? 'nothing'})`,
+    `${name} does not match the release's SHA256SUMS ` +
+      `(${hash}, listed as ${listedHash ?? 'nothing'}); ${RECOVERY}`,
   );
 }
