@@ -8,12 +8,6 @@ on:
     # Weekly: parse the latest ZZMI-Package, not just the pinned commit.
     - cron: '0 5 * * 1'
   workflow_dispatch:
-    inputs:
-      # macOS runners are opt-in: hosted macOS queues have stalled whole runs.
-      macos:
-        description: Also run the macOS legs
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -28,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.macos && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -181,7 +175,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.macos && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -208,10 +202,6 @@ jobs:
       - name: Install ripgrep (Windows)
         if: runner.os == 'Windows'
         run: choco install ripgrep -y
-
-      - name: Install ripgrep (macOS)
-        if: runner.os == 'macOS'
-        run: brew install ripgrep
 
       # The real-DLL tests (spec extractor, per-tag MCP spec builds) run on Linux only.
       # XXMI_REQUIRE_DLL_SRC makes them fail, not skip, when a checkout goes missing.
@@ -314,7 +304,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.macos && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     env:
       XXMI_PATH: ${{ github.workspace }}/dist/bin/xxmi${{ matrix.os == 'windows-latest' && '.exe' || '' }}

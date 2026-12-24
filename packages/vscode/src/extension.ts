@@ -2,7 +2,7 @@
  * Thin LSP client (docs/08-editor-integration.md). Language features come from xxmi-lsp;
  * highlighting comes from lupomikti's "3DMigoto INI" extension (language id `migoto`).
  */
-import { chmodSync } from 'node:fs';
+import { chmodSync, existsSync } from 'node:fs';
 import * as vscode from 'vscode';
 import {
   FileChangeType,
@@ -30,14 +30,15 @@ function serverOptions(context: vscode.ExtensionContext): ServerOptions | undefi
   if (external) return { ...external, transport: TransportKind.stdio };
 
   const relative = bundledBinaryPath(process.platform, process.arch);
-  if (!relative) {
+  const command = relative && context.asAbsolutePath(relative);
+  // The released VSIX has no binary for macOS, so the path can be listed but absent.
+  if (!command || !existsSync(command)) {
     void vscode.window.showErrorMessage(
-      `XXMI: no bundled server for ${process.platform}-${process.arch}. Set "xxmi.lsp.path" to an xxmi executable.`,
+      `XXMI: no bundled server for ${process.platform}-${process.arch}. Build it with "pnpm build:binaries --target host" and set "xxmi.lsp.path" to the full path of dist/bin/xxmi-lsp.`,
     );
     return undefined;
   }
 
-  const command = context.asAbsolutePath(relative);
   ensureExecutable(command);
   return { command, args: ['lsp', '--stdio'], transport: TransportKind.stdio };
 }

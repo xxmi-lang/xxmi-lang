@@ -13,11 +13,11 @@ import { execFileSync } from 'node:child_process';
 import { chmodSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { OS_BY_NODE_PLATFORM, RELEASE_TARGETS, targetName } from './platforms.ts';
+import { BUILD_TARGETS, OS_BY_NODE_PLATFORM, RELEASE_TARGETS, targetName } from './platforms.ts';
 
-/** Release target -> Rust target triple. */
+/** Target name -> Rust target triple, macOS included. */
 export const TARGETS: Record<string, string> = Object.fromEntries(
-  RELEASE_TARGETS.map((t) => [targetName(t), t.triple]),
+  BUILD_TARGETS.map((t) => [targetName(t), t.triple]),
 );
 
 const USAGE = `Usage: pnpm build:binaries [--target <list>] [--out dir]
@@ -25,8 +25,8 @@ const USAGE = `Usage: pnpm build:binaries [--target <list>] [--out dir]
   --target host          this machine: dist/bin/xxmi, xxmi-lsp and xxmi-<os>-<arch>[.exe]
   --target <os>-<arch>   one release target: dist/bin/xxmi-<os>-<arch>[.exe]
   (no --target)          every release target. Needs a cross toolchain for each (rustup target add);
-                         CI builds one runner per target,
-                         except macOS: both darwin targets on one runner (release.yml).
+                         CI builds one runner per target. macOS is not in this list: build it with
+                         --target host on a Mac, or name it with --target macos-<arch>.
 
 Targets: ${Object.keys(TARGETS).join(', ')}
 `;
@@ -44,7 +44,7 @@ if (values.help) {
   process.exit(0);
 }
 const out = resolve(values.out ?? join(REPO, 'dist/bin'));
-const targets = values.target?.split(',') ?? Object.keys(TARGETS);
+const targets = values.target?.split(',') ?? RELEASE_TARGETS.map(targetName);
 
 /** The Rust triple of a release target; undefined for host (this machine). */
 function tripleOf(target: string): string | undefined {

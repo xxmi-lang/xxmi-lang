@@ -49,7 +49,6 @@ jobs:
 
   binaries:
     # One runner per target: cargo cross-compiles nothing here, so each leg builds and tests its own binary.
-    # The macOS targets are in binaries-macos.
     needs: meta
     strategy:
       fail-fast: false
@@ -114,64 +113,8 @@ jobs:
           path: dist/bin/xxmi-${{ matrix.target }}*
           if-no-files-found: error
 
-  # Both darwin targets on one arm64 runner: macOS minutes cost the most, and Apple's SDK cross-compiles
-  # x86_64 from arm64.
-  binaries-macos:
-    needs: meta
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.meta.outputs.tag }}
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - id: rust-version
-        run: echo "version=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: ${{ steps.rust-version.outputs.version }}
-          targets: x86_64-apple-darwin,aarch64-apple-darwin
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-
-      - name: Build both binaries
-        run: pnpm build:binaries --target macos-x64,macos-arm64
-
-      - name: Smoke-test the arm64 binary
-        run: scripts/smoke-binary.sh macos-arm64
-
-      # Rosetta is not guaranteed on the runner: without it the x64 binary is built but not run here.
-      - name: Smoke-test the x64 binary under Rosetta
-        run: |
-          if arch -x86_64 /usr/bin/true 2> /dev/null; then
-            scripts/smoke-binary.sh macos-x64
-          else
-            echo "::warning::Rosetta is not available; the macos-x64 binary was not smoke-tested"
-          fi
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: binary-macos-arm64
-          path: dist/bin/xxmi-macos-arm64
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: binary-macos-x64
-          path: dist/bin/xxmi-macos-x64
-          if-no-files-found: error
-
   build:
-    needs: [meta, binaries, binaries-macos]
+    needs: [meta, binaries]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:

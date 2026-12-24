@@ -21,7 +21,7 @@ Fix every `XM0xx`/`XM1xx`/`XM2xx` error before moving on. Don't silence a rule w
 `; xxmi-disable-next-line` unless the user agrees, and say why in a comment.
 
 Releases of `xxmi` and `xxmi-lsp` are at https://github.com/xxmi-lang/xxmi-lang/releases;
-put them on `PATH`.
+put them on `PATH`. macOS has no release for now: build them from source (INSTALL.md#macos).
 
 ### Hosted MCP server
 
