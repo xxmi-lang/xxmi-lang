@@ -420,13 +420,14 @@ fn xxmi_1_3_1_fixtures_match_the_golden_output() {
 fn xxmi_dialect_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-dialect"),
-        23,
+        24,
         "binary-literals, hex-literals, index-expressions, numeric-literals-rejected, \
          dump-options, dump-unknown-option, option-values, setting-lists, \
          setting-lists-rejected, one-character-namespace, glued-flags, \
          signed-flags-rejected, spaced-flags, setting-values-rejected, file-names, \
          file-names-rejected, key-cycle-lists, key-lists-rejected, stray-flow, \
-         line-errors, draw-arguments, draw-arguments-rejected and shader-regex-text"
+         line-errors, draw-arguments, draw-arguments-rejected, shader-regex-text \
+         and match-expressions"
     );
 }
 
