@@ -3,7 +3,7 @@
 use crate::model::{LineModel, SectionModel};
 use crate::spec::SectionKind;
 
-pub(super) const ELIF_FORMS: [&str; 2] = ["elif", "else if"];
+const ELIF_FORMS: [&str; 2] = ["elif", "else if"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FlowKeyword {

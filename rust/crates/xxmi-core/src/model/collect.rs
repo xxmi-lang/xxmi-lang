@@ -3,7 +3,8 @@
 use tree_sitter::Node;
 
 use crate::document::Chunk;
-use crate::parse::{SyntaxIssue, collect_syntax_issues};
+use crate::line_issues::line_issues;
+use crate::parse::SyntaxIssue;
 use crate::scan::Span;
 
 use super::types::{Access, Reference, Scope, SymbolKind, Usage, UsageKind, VariableDeclaration};
@@ -56,7 +57,7 @@ pub struct ChunkAnalysis {
 
 pub(super) fn analyse_chunk(chunk: &Chunk, source: &str) -> ChunkAnalysis {
     let mut analysis = ChunkAnalysis {
-        issues: collect_syntax_issues(&chunk.tree, source),
+        issues: line_issues(&chunk.tree, source),
         ..ChunkAnalysis::default()
     };
     let mut walker = Walker {

@@ -79,7 +79,7 @@ fn describe_missing(node: Node) -> String {
 }
 
 /// First non-blank line of `text`, shortened, in backticks.
-fn quote_snippet(text: &str) -> String {
+pub(crate) fn quote_snippet(text: &str) -> String {
     let Some(line) = text.lines().map(str::trim).find(|l| !l.is_empty()) else {
         return "end of line".to_string();
     };

@@ -2,10 +2,8 @@
 //! expression line is XM109, anywhere else XM001.
 
 use super::keywords::{is_expression_line, is_misplaced_flow};
-use super::reparse::issues_without;
 use super::{
-    Finding, RuleContext, bare_line, flow_balance, header, integer_list, key_lists, match_flags,
-    outside_section, stray_flow,
+    Finding, RuleContext, bare_line, header, integer_list, key_lists, match_flags, outside_section,
 };
 use crate::encoding::Encoding;
 use crate::model::{Issue, LineModel, SectionModel};
@@ -26,9 +24,8 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
             line.is_none_or(|line| outside_section::is_honoured(line, context.text))
         });
 
-    let imbalances = flow_balance::check(context);
     let sections = file.sections.iter().flat_map(|section| {
-        section_issues(context, section, &imbalances)
+        section_issues(context, section)
             .into_iter()
             .map(move |issue| {
                 let line = line_of(&section.lines, &issue);
@@ -39,23 +36,13 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
     preamble.chain(sections).collect()
 }
 
-/// The section's syntax issues, with one at most on a stray flow keyword or a rejected list.
-fn section_issues(
-    context: &RuleContext,
-    section: &SectionModel,
-    imbalances: &[Finding],
-) -> Vec<Issue> {
-    let stray = stray_flow::stray_lines(context, section, imbalances);
+/// The section's syntax issues; on a rejected list, one at most.
+fn section_issues(context: &RuleContext, section: &SectionModel) -> Vec<Issue> {
     let lists = key_lists::rejected_lists(context, section);
-    let reported: Vec<Span> = stray
-        .iter()
-        .copied()
-        .chain(lists.iter().map(|list| list.line))
-        .map(|line| line.scanned.content)
-        .collect();
+    let reported: Vec<u32> = lists.iter().map(|list| list.line.scanned.line).collect();
 
-    let mut issues = issues_without(context, section, &reported);
-    issues.extend(stray_flow::condition_issues(context, &stray));
+    let mut issues = section.issues.clone();
+    issues.retain(|issue| !reported.contains(&issue.line));
     issues.extend(lists.iter().filter_map(key_lists::RejectedList::issue));
     issues
 }

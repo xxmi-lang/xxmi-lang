@@ -413,17 +413,19 @@ fn xxmi_1_3_1_fixtures_match_the_golden_output() {
 /// multi-term pool indexes, `dump` options on either side of the target,
 /// match expressions, flags (signed, glued and spaced), masks and comma lists as key values,
 /// file names without a usual extension, one-character namespaces and lists of key sections,
-/// so a parser that lacks them fails here. Also what is reported around stray flow keywords.
+/// so a parser that lacks them fails here. Also what is reported around stray flow keywords
+/// and next to lines that can't be read.
 #[test]
 fn xxmi_dialect_fixtures_match_the_golden_output() {
     assert_eq!(
         check_golden_dir("xxmi-dialect"),
-        19,
+        20,
         "binary-literals, hex-literals, index-expressions, numeric-literals-rejected, \
          dump-options, dump-unknown-option, option-values, setting-lists, \
          setting-lists-rejected, one-character-namespace, glued-flags, \
          signed-flags-rejected, spaced-flags, setting-values-rejected, file-names, \
-         file-names-rejected, key-cycle-lists, key-lists-rejected and stray-flow"
+         file-names-rejected, key-cycle-lists, key-lists-rejected, stray-flow \
+         and line-errors"
     );
 }
 

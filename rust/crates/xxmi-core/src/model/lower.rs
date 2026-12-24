@@ -254,7 +254,7 @@ fn analyse(
 }
 
 /// A chunk's syntax issue in file offsets; `first_line` is the file line the chunk starts on.
-pub fn place_issue(issue: &SyntaxIssue, chunk: Span, first_line: u32) -> Issue {
+fn place_issue(issue: &SyntaxIssue, chunk: Span, first_line: u32) -> Issue {
     Issue {
         span: shift(issue.span, chunk),
         line: first_line + issue.row as u32,

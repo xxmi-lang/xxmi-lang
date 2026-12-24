@@ -5,6 +5,7 @@ pub mod diagnostic;
 pub mod document;
 pub mod encoding;
 pub mod glob;
+pub mod line_issues;
 pub mod lint;
 pub mod lookup;
 pub mod model;
