@@ -68,6 +68,8 @@ pub struct LineModel {
     pub command: Option<String>,
     /// Kind of the first statement node tree-sitter starts on this line.
     pub statement: Option<String>,
+    /// Offset of the `;` where the grammar starts a comment behind the code on this line.
+    pub comment: Option<usize>,
 }
 
 /// A syntax issue with offsets into the whole file.

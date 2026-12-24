@@ -108,6 +108,16 @@ impl<'a> ChunkTarget<'a> {
             issues,
         }
     }
+
+    /// The model of a chunk-local row; comment lines and blank ones have none.
+    fn line_at(&mut self, row: u32) -> Option<&mut LineModel> {
+        let line = self.line + row;
+        let index = self
+            .lines
+            .binary_search_by_key(&line, |l| l.scanned.line)
+            .ok()?;
+        Some(&mut self.lines[index])
+    }
 }
 
 /// ParseIniPreamble: `namespace = ...` renames the file's namespace.
@@ -166,6 +176,7 @@ fn line_models(text: &str, lines: &[ScannedLine], is_command_list: bool) -> Vec<
                 .key
                 .map(|key| command_of(key.slice(text), is_command_list)),
             statement: None,
+            comment: None,
         })
         .collect()
 }
@@ -210,11 +221,15 @@ fn analyse(
         });
     }
     for (row, kind) in &analysis.statements {
-        let line = target.line + row;
-        if let Ok(i) = target.lines.binary_search_by_key(&line, |l| l.scanned.line)
-            && target.lines[i].statement.is_none()
+        if let Some(line) = target.line_at(*row)
+            && line.statement.is_none()
         {
-            target.lines[i].statement = Some(kind.clone());
+            line.statement = Some(kind.clone());
+        }
+    }
+    for (row, offset) in &analysis.comments {
+        if let Some(line) = target.line_at(*row) {
+            line.comment = Some(chunk.span.start + offset);
         }
     }
     references.extend(analysis.references.iter().map(|r| Reference {

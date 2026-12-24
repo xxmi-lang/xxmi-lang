@@ -1,6 +1,7 @@
 //! XM115: a `;` comment after a value on the same line.
 
-use super::{Finding, FixSpec, RuleContext, line_ending, line_start_indent};
+use super::{Finding, FixSpec, RuleContext, line_ending, line_start_indent, missing_file};
+use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
 
 pub fn check(context: &RuleContext) -> Vec<Finding> {
@@ -10,12 +11,15 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
             let Some(value) = line.scanned.value else {
                 continue;
             };
-            let Some(offset) = comment_start(value.slice(context.text)) else {
+            let start = comment_start(value.slice(context.text))
+                .map(|offset| value.start + offset)
+                .or_else(|| glued_comment(context, section, line));
+            let Some(start) = start else {
                 continue;
             };
 
             let comment = Span {
-                start: value.start + offset,
+                start,
                 end: value.end,
             };
             // ParseIniStream: "a semicolon appearing in the middle of a line is *NOT* a comment".
@@ -32,8 +36,53 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
     findings
 }
 
+/// Offset in the file of a `;` glued to the code (`1;body`) where the grammar starts a comment.
+/// Quoted text and URLs can hold a `;`, so only the tree tells.
+fn glued_comment(context: &RuleContext, section: &SectionModel, line: &LineModel) -> Option<usize> {
+    let start = line.comment?;
+    let has_issue = section.issues.iter().any(|i| i.line == line.scanned.line);
+
+    (!has_issue && !is_covered(context, section, line)).then_some(start)
+}
+
+/// Whether another rule reports the whole value with its `;`, or the DLL stops reading before it.
+fn is_covered(context: &RuleContext, section: &SectionModel, line: &LineModel) -> bool {
+    let (Some(spec), Some(name)) = (section.spec, line.command.as_deref()) else {
+        return false;
+    };
+    let Some(key) = context.lookup.key(spec, name) else {
+        return false;
+    };
+
+    match (spec.name.as_str(), name) {
+        // XM207 and XM208: a file can have a `;` in its name, and they look for it.
+        ("Include", "include") => true,
+        ("Resource" | "Pool", "filename") => line
+            .scanned
+            .value
+            .is_some_and(|value| !missing_file::is_windows_absolute(value.slice(context.text))),
+        // `%08lx` stops at the `;`.
+        ("Rendering", "fix_zrepair_depthtexturehash") => true,
+        // XM113 and XM105 report the value; `%d,%d,…` stops at the `;`.
+        _ => {
+            matches!(key.value_type.as_str(), "hash" | "int-list")
+                || key.value_type.starts_with("enum:")
+        }
+    }
+}
+
+/// The value up to its first `;`, for keys whose values never hold one.
+pub(super) fn before_semicolon(value: Span, text: &str) -> Span {
+    let written = value.slice(text);
+    let code = written.split(';').next().unwrap_or(written);
+
+    Span {
+        start: value.start,
+        end: value.start + code.trim_end_matches([' ', '\t']).len(),
+    }
+}
+
 /// Offset in `value` of a `;` that opens a comment: the first one at the start or after a blank.
-/// A `;` glued to other text (`a;b.dds`) is left alone.
 pub(super) fn comment_start(value: &str) -> Option<usize> {
     let bytes = value.as_bytes();
     (0..bytes.len()).find(|&i| bytes[i] == b';' && (i == 0 || matches!(bytes[i - 1], b' ' | b'\t')))

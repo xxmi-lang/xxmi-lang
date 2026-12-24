@@ -1,5 +1,6 @@
 //! XM108: a command written with the wrong number of comma-separated arguments.
 
+use super::inline_comment::before_semicolon;
 use super::{Finding, RuleContext};
 use crate::spec::{MatchKind, SectionKind};
 
@@ -32,7 +33,8 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
                 continue;
             }
 
-            let written = value_span.slice(context.text);
+            // XM115 reports the `;`.
+            let written = before_semicolon(value_span, context.text).slice(context.text);
             let lower = written.to_lowercase();
             let special = command.values.iter().any(|v| match v.match_kind {
                 MatchKind::Exact => lower == v.name,

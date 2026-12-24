@@ -22,6 +22,8 @@ const DECLARATIONS: [&str; 4] = [
     "local_initialisation",
 ];
 
+const COMMENTS: [&str; 2] = ["comment", "doc_comment"];
+
 /// Reference nodes whose children can hold more references (pool indices, member arguments).
 const REFERENCE_CHILDREN: [&str; 2] = ["index_expression", "arguments"];
 
@@ -45,6 +47,8 @@ pub struct ChunkAnalysis {
     pub issues: Vec<SyntaxIssue>,
     /// Chunk-local row and node kind of each statement, in document order.
     pub statements: Vec<(u32, String)>,
+    /// Chunk-local row and offset of each comment.
+    pub comments: Vec<(u32, usize)>,
     pub references: Vec<Reference>,
     pub usages: Vec<Usage>,
     pub variables: Vec<VariableDeclaration>,
@@ -75,6 +79,7 @@ impl Walker<'_> {
             return;
         }
         self.record_statement(node);
+        self.record_comment(node);
         self.record_usage(node);
 
         if DECLARATIONS.contains(&node.kind()) {
@@ -104,6 +109,14 @@ impl Walker<'_> {
         self.analysis
             .statements
             .push((node.start_position().row as u32, kind.to_string()));
+    }
+
+    fn record_comment(&mut self, node: Node) {
+        if COMMENTS.contains(&node.kind()) {
+            self.analysis
+                .comments
+                .push((node.start_position().row as u32, node.start_byte()));
+        }
     }
 
     fn record_usage(&mut self, node: Node) {
@@ -143,6 +156,8 @@ impl Walker<'_> {
                 locked: has_flag("locked"),
             });
         }
+
+        self.visit_children(node, |child| COMMENTS.contains(&child.kind()));
 
         let value = node
             .child_by_field_name("value")
