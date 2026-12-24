@@ -47,7 +47,7 @@ pub fn collect_syntax_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
 }
 
 fn visit(node: Node, source: &str, issues: &mut Vec<SyntaxIssue>) {
-    if node.is_missing() {
+    if node.is_missing() || is_blank_setting_item(node) {
         issues.push(issue(node, format!("Missing {}", describe_missing(node))));
         return;
     }
@@ -124,6 +124,17 @@ fn flag_issue(glued: &[Node], takes_signs: bool, source: &str) -> Option<SyntaxI
     })
 }
 
+/// A blank item in a setting's comma list (`1,2,,3`). The missing token is hidden in the tree,
+/// so only an empty `numeric_constant` shows it. Key sections may leave items blank
+/// (Override.cpp:KeyOverrideCycleParam).
+fn is_blank_setting_item(node: Node) -> bool {
+    node.kind() == "numeric_constant"
+        && node.byte_range().is_empty()
+        && node
+            .parent()
+            .is_some_and(|parent| parent.kind() == "setting_statement_value")
+}
+
 fn issue(node: Node, message: String) -> SyntaxIssue {
     SyntaxIssue {
         span: Span {
@@ -182,6 +193,14 @@ mod tests {
     fn garbage_line_is_quoted() {
         let found = issues("[Constants]\nglobal $ok = 1\nthis line is not valid");
         assert_eq!(found, ["Syntax error: unexpected `this line is not valid`"]);
+    }
+
+    #[test]
+    fn blank_list_items_are_reported_in_settings_only() {
+        let found = issues("[TextureOverrideA]\niteration = 1,2,,3\niteration = ,1\n");
+        assert_eq!(found, ["Missing numeric_constant"; 2]);
+
+        assert!(issues("[KeyA]\ntransition = ,1\n").is_empty());
     }
 
     fn rejected_flags(text: &str) -> Vec<String> {
