@@ -29,7 +29,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 10,
@@ -43,7 +43,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 11,
@@ -57,7 +57,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips argument 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 3: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 12,
@@ -71,7 +71,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 13,
@@ -85,7 +85,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 14,
@@ -99,7 +99,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips arguments 1, 2, 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips arguments 1, 2, 3: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 15,
@@ -127,7 +127,7 @@
   },
   {
     "id": "XM108",
-    "message": "`draw` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`draw` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 18,
@@ -141,7 +141,7 @@
   },
   {
     "id": "XM108",
-    "message": "`draw` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`draw` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 19,
@@ -155,7 +155,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawinstanced` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawinstanced` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 20,
@@ -169,7 +169,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexedinstanced` skips arguments 3, 4: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexedinstanced` skips arguments 3, 4: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 21,
@@ -197,7 +197,7 @@
   },
   {
     "id": "XM108",
-    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 24,
@@ -211,7 +211,7 @@
   },
   {
     "id": "XM108",
-    "message": "`dispatch` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatch` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 25,
@@ -225,7 +225,7 @@
   },
   {
     "id": "XM108",
-    "message": "`dispatch` skips argument 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatch` skips argument 3: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 26,
@@ -253,7 +253,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexedinstancedindirect` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexedinstancedindirect` skips argument 1: the DLL rejects the line",
     "range": {
       "start": {
         "line": 29,
@@ -267,7 +267,7 @@
   },
   {
     "id": "XM108",
-    "message": "`dispatchindirect` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatchindirect` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 30,
@@ -295,7 +295,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 34,
@@ -309,7 +309,7 @@
   },
   {
     "id": "XM108",
-    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 36,
@@ -337,7 +337,7 @@
   },
   {
     "id": "XM108",
-    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 42,
@@ -350,12 +350,12 @@
     }
   },
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `2`",
+    "id": "XM108",
+    "message": "argument 3 of `drawindexed` must be a number or expression, got `1 2`",
     "range": {
       "start": {
         "line": 42,
-        "character": 19
+        "character": 17
       },
       "end": {
         "line": 42,
@@ -364,16 +364,30 @@
     }
   },
   {
-    "id": "XM001",
-    "message": "Syntax error: unexpected `drawindexed = (1,,0`",
+    "id": "XM108",
+    "message": "`drawindexed` skips argument 2: the DLL rejects the line",
     "range": {
       "start": {
         "line": 43,
-        "character": 0
+        "character": 14
       },
       "end": {
         "line": 43,
         "character": 19
+      }
+    }
+  },
+  {
+    "id": "XM108",
+    "message": "argument 1 of `drawindexed` must be a number or expression, got `(1`",
+    "range": {
+      "start": {
+        "line": 43,
+        "character": 14
+      },
+      "end": {
+        "line": 43,
+        "character": 16
       }
     }
   },

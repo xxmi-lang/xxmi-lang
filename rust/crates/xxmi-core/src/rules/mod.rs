@@ -1,6 +1,6 @@
 //! The lint rules, in the order the engine runs them.
 
-mod argument_count;
+mod arguments;
 mod bare_line;
 mod byte_stride;
 mod copy_value;
@@ -8,6 +8,7 @@ mod declare_global;
 mod duplicate_grade;
 mod duplicate_key;
 mod duplicate_section;
+mod empty_group;
 mod empty_value;
 mod enum_value;
 mod flow_balance;
@@ -31,7 +32,6 @@ mod missing_include;
 mod no_hash;
 mod outside_section;
 mod setting_inside_if;
-mod skipped_argument;
 mod slotfix_copy;
 mod syntax;
 mod unknown_key;
@@ -44,6 +44,7 @@ mod unused_variable;
 mod xxmi_only;
 mod xxmi_only_usage;
 
+use std::cell::OnceCell;
 use std::path::Path;
 
 use crate::diagnostic::Severity;
@@ -65,9 +66,16 @@ pub struct RuleContext<'a> {
     pub package_root: Option<&'a Path>,
     /// The MI library the file's package is checked against.
     pub profile: &'static Profile,
+    /// What XM108 finds, by line. XM001 and XM109 need it too, to leave those lines to it.
+    pub argument_findings: OnceCell<Vec<(u32, Finding)>>,
 }
 
 impl RuleContext<'_> {
+    fn argument_findings(&self) -> &[(u32, Finding)] {
+        self.argument_findings
+            .get_or_init(|| arguments::file_findings(self))
+    }
+
     pub fn symbols(&self) -> &SymbolTable {
         self.workspace.symbols_for(self.file)
     }
@@ -87,6 +95,7 @@ impl RuleContext<'_> {
 }
 
 /// A rule's report, still in byte offsets.
+#[derive(Clone)]
 pub struct Finding {
     pub span: Span,
     pub message: String,
@@ -107,6 +116,7 @@ impl Finding {
 }
 
 /// A "replace this span with the suggestion" quick fix.
+#[derive(Clone)]
 pub struct FixSpec {
     pub title: String,
     pub span: Span,
@@ -318,9 +328,10 @@ pub const RULES: [Rule; 38] = [
     rule(
         "XM108",
         Severity::Error,
-        "Wrong argument count for a command (`store`, draw commands, …), or a skipped draw argument",
-        argument_count::check,
-    ),
+        "Missing, extra, swapped or wrong argument of a command, function or `->member` (error or warning per finding)",
+        arguments::check,
+    )
+    .with_fix(),
     rule(
         "XM109",
         Severity::Error,
@@ -330,7 +341,7 @@ pub const RULES: [Rule; 38] = [
     rule(
         "XM110",
         Severity::Warning,
-        "Key with no value (the DLL ignores the line)",
+        "Key with no value: the DLL ignores the line, or old versions crash (error or warning per finding)",
         empty_value::check,
     )
     .with_fix(),
@@ -382,7 +393,7 @@ pub const RULES: [Rule; 38] = [
     rule(
         "XM201",
         Severity::Error,
-        "Unresolved `run = CommandList…` / `CustomShader…` target",
+        "Unresolved `run = CommandList…` / `CustomShader…` or `preset` target",
         unresolved::check_commands,
     )
     .with_fix(),

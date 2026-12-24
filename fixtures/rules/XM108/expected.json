@@ -35,7 +35,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 3,
@@ -51,7 +51,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 4,
@@ -67,7 +67,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`drawindexed` skips argument 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`drawindexed` skips argument 3: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 5,
@@ -83,7 +83,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`draw` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`draw` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 6,
@@ -99,7 +99,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`draw` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`draw` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 7,
@@ -115,7 +115,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatch` skips argument 1: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 8,
@@ -131,7 +131,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`dispatch` skips argument 2: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatch` skips argument 2: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 9,
@@ -147,7 +147,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`dispatch` skips argument 3: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatch` skips argument 3: a skipped value crashes the game on 3DMigoto and XXMI before 1.1.0",
     "range": {
       "start": {
         "line": 10,
@@ -163,7 +163,7 @@
     "path": "bad.ini",
     "id": "XM108",
     "severity": "error",
-    "message": "`dispatchindirect` skips argument 1: a skipped value crashes the game on 3DMigoto and early XXMI versions",
+    "message": "`dispatchindirect` skips argument 1: the DLL rejects the line",
     "range": {
       "start": {
         "line": 11,
@@ -172,6 +172,328 @@
       "end": {
         "line": 11,
         "character": 21
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "argument 2 of `drawindexed` must be a number or expression, got `foo`",
+    "range": {
+      "start": {
+        "line": 15,
+        "character": 17
+      },
+      "end": {
+        "line": 15,
+        "character": 20
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "argument 1 of `drawindexed` must be a number or expression, got `(1+)`",
+    "range": {
+      "start": {
+        "line": 16,
+        "character": 14
+      },
+      "end": {
+        "line": 16,
+        "character": 18
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "arguments 1 and 2 of `drawindexedinstancedindirect` are swapped: it takes a resource or slot, then a number or expression",
+    "range": {
+      "start": {
+        "line": 17,
+        "character": 31
+      },
+      "end": {
+        "line": 17,
+        "character": 43
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "arguments 1 and 2 of `store` are swapped: it takes a variable, a resource or slot, then a number or expression",
+    "range": {
+      "start": {
+        "line": 18,
+        "character": 8
+      },
+      "end": {
+        "line": 18,
+        "character": 24
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`clear` takes its arguments between single spaces, not commas",
+    "range": {
+      "start": {
+        "line": 19,
+        "character": 8
+      },
+      "end": {
+        "line": 19,
+        "character": 18
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`clear` takes up to 4 numbers, got 5",
+    "range": {
+      "start": {
+        "line": 20,
+        "character": 8
+      },
+      "end": {
+        "line": 20,
+        "character": 27
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`checktextureoverride` takes a resource or slot, got `5`",
+    "range": {
+      "start": {
+        "line": 21,
+        "character": 23
+      },
+      "end": {
+        "line": 21,
+        "character": 24
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`handling` takes `skip` or `abort`, got `skpi`.",
+    "range": {
+      "start": {
+        "line": 22,
+        "character": 11
+      },
+      "end": {
+        "line": 22,
+        "character": 15
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`special` takes `upscaling_switch_bb` or `draw_3dmigoto_overlay`, got `draw_3d`.",
+    "range": {
+      "start": {
+        "line": 23,
+        "character": 10
+      },
+      "end": {
+        "line": 23,
+        "character": 17
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`run` takes a CommandList or CustomShader section, got `ResourceA`",
+    "range": {
+      "start": {
+        "line": 24,
+        "character": 6
+      },
+      "end": {
+        "line": 24,
+        "character": 15
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "warning",
+    "message": "The DLL ignores `dump_txe`: it isn't an option. Did you mean `dump_tex`?",
+    "range": {
+      "start": {
+        "line": 25,
+        "character": 17
+      },
+      "end": {
+        "line": 25,
+        "character": 25
+      }
+    },
+    "fix": {
+      "title": "Change to `dump_tex`",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 25,
+              "character": 17
+            },
+            "end": {
+              "line": 25,
+              "character": 25
+            }
+          },
+          "newText": "dump_tex"
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "warning",
+    "message": "The DLL ignores `cpoy`: it isn't an option.",
+    "range": {
+      "start": {
+        "line": 26,
+        "character": 8
+      },
+      "end": {
+        "line": 26,
+        "character": 12
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`FilterA` can't be set with `copy`: the DLL only takes a reference here",
+    "range": {
+      "start": {
+        "line": 27,
+        "character": 10
+      },
+      "end": {
+        "line": 27,
+        "character": 14
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`sin` skips argument 1: a skipped value crashes the game on XXMI before 1.1.0",
+    "range": {
+      "start": {
+        "line": 28,
+        "character": 5
+      },
+      "end": {
+        "line": 28,
+        "character": 10
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`size` takes no arguments, got 1",
+    "range": {
+      "start": {
+        "line": 29,
+        "character": 17
+      },
+      "end": {
+        "line": 29,
+        "character": 18
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`ElementOffset` takes 2 arguments, got 1: a name, then a number or expression",
+    "range": {
+      "start": {
+        "line": 30,
+        "character": 19
+      },
+      "end": {
+        "line": 30,
+        "character": 27
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`if` needs a condition",
+    "range": {
+      "start": {
+        "line": 33,
+        "character": 0
+      },
+      "end": {
+        "line": 33,
+        "character": 2
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`else` takes nothing after it, got `$b`",
+    "range": {
+      "start": {
+        "line": 37,
+        "character": 5
+      },
+      "end": {
+        "line": 37,
+        "character": 7
+      }
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM108",
+    "severity": "error",
+    "message": "`sin` takes 1 argument, got 2",
+    "range": {
+      "start": {
+        "line": 42,
+        "character": 16
+      },
+      "end": {
+        "line": 42,
+        "character": 22
       }
     }
   }

@@ -1,0 +1,308 @@
+//! XM108: a command, function or `->member` whose arguments the DLL doesn't take,
+//! by the arguments the spec lists for it.
+
+mod calls;
+mod flow;
+mod kinds;
+mod list;
+mod members;
+mod options;
+mod split;
+mod whole;
+mod words;
+
+use super::empty_group::CRASHING_VERSIONS;
+use super::inline_comment::before_semicolon;
+use super::keywords::flow_keyword;
+use super::{Finding, RuleContext, key_lists};
+use crate::model::{LineModel, SectionModel};
+use crate::scan::Span;
+use crate::spec::{
+    ArgumentKind, ArgumentSyntax, CommandKind, SectionKind, SpecArguments, SpecCommand,
+};
+use kinds::{Probe, describe};
+use list::{ArgumentList, BlankEffect, Reader};
+use options::Options;
+
+pub fn check(context: &RuleContext) -> Vec<Finding> {
+    let findings = context.argument_findings().iter();
+    findings.map(|(_, finding)| finding.clone()).collect()
+}
+
+/// Whether this rule explains what is wrong with the line.
+pub(super) fn explains(context: &RuleContext, line: u32) -> bool {
+    let findings = context.argument_findings();
+    findings.binary_search_by_key(&line, |(at, _)| *at).is_ok()
+}
+
+/// The findings with their line numbers, in document order.
+pub(super) fn file_findings(context: &RuleContext) -> Vec<(u32, Finding)> {
+    let mut probe = Probe::default();
+    let mut findings = Vec::new();
+    for section in &context.file.sections {
+        for line in &section.lines {
+            let found = line_findings(context, section, line, &mut probe);
+            findings.extend(
+                found
+                    .into_iter()
+                    .map(|finding| (line.scanned.line, finding)),
+            );
+        }
+    }
+    findings
+}
+
+fn has_issue(section: &SectionModel, line: &LineModel) -> bool {
+    let issues = &section.issues;
+    issues
+        .binary_search_by_key(&line.scanned.line, |issue| issue.line)
+        .is_ok()
+}
+
+/// A line whose arguments are checked.
+struct Line<'a> {
+    context: &'a RuleContext<'a>,
+    /// The command or key as messages name it.
+    name: String,
+    value: Span,
+    has_issue: bool,
+    probe: &'a mut Probe,
+}
+
+impl<'a> Line<'a> {
+    fn text(&self) -> &'a str {
+        self.context.text
+    }
+
+    fn report(&self, message: String) -> Finding {
+        Finding::new(self.value, message)
+    }
+
+    fn fits(&mut self, kind: ArgumentKind, written: &str) -> bool {
+        self.probe.fits(kind, written, self.context.lookup)
+    }
+
+    /// Whether the grammar reads `source` alone after the key.
+    fn takes(&mut self, source: &str) -> bool {
+        self.probe.accepts(&format!("{} = ", self.name), source, "")
+    }
+
+    fn reader(&mut self) -> Reader<'_> {
+        Reader {
+            text: self.context.text,
+            lookup: self.context.lookup,
+            probe: self.probe,
+        }
+    }
+
+    /// The one argument of a command, as a message names it.
+    fn wanted(&self, arguments: &SpecArguments) -> String {
+        let is_section = arguments.kinds.first() == Some(&ArgumentKind::Section);
+        if !is_section {
+            return arguments
+                .kinds
+                .first()
+                .map_or("", |kind| describe(*kind))
+                .to_string();
+        }
+
+        let (nulls, prefixes): (Vec<&str>, Vec<&str>) = arguments
+            .sections
+            .iter()
+            .map(String::as_str)
+            .partition(|section| *section == "null");
+        let or_null = if nulls.is_empty() { "" } else { " or `null`" };
+        format!("a {} section{or_null}", prefixes.join(" or "))
+    }
+}
+
+fn line_findings(
+    context: &RuleContext,
+    section: &SectionModel,
+    line: &LineModel,
+    probe: &mut Probe,
+) -> Vec<Finding> {
+    let is_command_list = section.spec.map(|s| s.kind) == Some(SectionKind::CommandList);
+    if !is_command_list && !is_key_condition(context, section, line) {
+        return Vec::new();
+    }
+
+    // XM115 reports the `;`.
+    let content = before_semicolon(line.scanned.content, context.text);
+    let is_flow = flow_keyword(line, context.text).is_some();
+    let value = line.scanned.value.filter(|_| !is_flow).unwrap_or(content);
+    let mut checked = Line {
+        context,
+        name: written_name(line, context.text).to_string(),
+        value: before_semicolon(value, context.text),
+        has_issue: has_issue(section, line),
+        probe,
+    };
+
+    // XM110 reports a key without a value.
+    let is_setting = is_command_list && is_section_key(context, section, line);
+    if is_setting || split::is_blank(checked.value) {
+        return Vec::new();
+    }
+    if is_flow || !is_command_list {
+        return calls::findings(&mut checked, content);
+    }
+    if line.scanned.key.is_none()
+        && let Some(found) = flow::finding(content, context.text)
+    {
+        return vec![found];
+    }
+    statement_findings(&mut checked, line, content)
+}
+
+/// Mistakes on a line that sets something or runs a command.
+fn statement_findings(line: &mut Line, model: &LineModel, content: Span) -> Vec<Finding> {
+    let context = line.context;
+    let command = model
+        .command
+        .as_deref()
+        .and_then(|name| context.lookup.command(name));
+    if let Some(command) = command
+        && let Some(arguments) = &command.arguments
+    {
+        let findings = command_findings(line, command, arguments);
+        // A section can have parentheses in its name.
+        let takes_name = arguments.kinds.contains(&ArgumentKind::Section);
+        if takes_name || !findings.is_empty() {
+            return findings;
+        }
+        return calls::findings(line, content);
+    }
+
+    let mut findings = calls::findings(line, content);
+    match model.scanned.key {
+        Some(key) if key.slice(context.text).contains("->") => {
+            findings.extend(calls::assigned_member(line, key));
+        }
+        Some(_) if command.is_none() && findings.is_empty() => {
+            findings.extend(assignment_findings(line));
+        }
+        _ => {}
+    }
+    findings
+}
+
+fn command_findings(
+    line: &mut Line,
+    command: &'static SpecCommand,
+    arguments: &'static SpecArguments,
+) -> Vec<Finding> {
+    let context = line.context;
+    let written = line.value.slice(context.text);
+    // The DLL looks for these before it reads most keys;
+    // on a line it rejects, the grammar has found an issue.
+    let is_command = |value: &SpecCommand| value.name.eq_ignore_ascii_case(written);
+    if !line.has_issue && context.lookup.value_commands().any(is_command) {
+        return Vec::new();
+    }
+
+    let options = Options::new(Some(command), arguments, context.lookup);
+    match arguments.syntax {
+        ArgumentSyntax::Commas | ArgumentSyntax::OuterCommas => {
+            positional_findings(line, command, arguments, &options)
+        }
+        ArgumentSyntax::Spaces => words::spaced(line, arguments, &options),
+        ArgumentSyntax::Options => words::after_options(line, arguments, &options),
+        ArgumentSyntax::Words => words::assigned(line, arguments, &options),
+        ArgumentSyntax::Prefixed if line.has_issue => {
+            words::after_prefix(line, arguments, &options)
+        }
+        ArgumentSyntax::Prefixed => Vec::new(),
+        ArgumentSyntax::Whole => whole::findings(line, arguments, &options),
+    }
+}
+
+fn positional_findings(
+    line: &mut Line,
+    command: &SpecCommand,
+    arguments: &SpecArguments,
+    options: &Options,
+) -> Vec<Finding> {
+    let written = line.value.slice(line.text());
+    if options.has(written) {
+        return Vec::new();
+    }
+    let first = written.split([',', ' ', '\t']).next().unwrap_or_default();
+    if options.has(first) {
+        let message = format!(
+            "`{}` takes `{first}` on its own, got `{written}`",
+            line.name
+        );
+        return vec![line.report(message)];
+    }
+
+    let blank_effect = match command.kind {
+        CommandKind::Draw => BlankEffect::Crash(CRASHING_VERSIONS),
+        _ => BlankEffect::Rejected,
+    };
+    let list = ArgumentList {
+        name: &command.name,
+        syntax: arguments.syntax,
+        places: arguments.kinds.iter().map(|kind| (*kind).into()).collect(),
+        value: line.value,
+        blank_effect,
+        checks_kinds: line.has_issue,
+    };
+    list.findings(&mut line.reader())
+}
+
+/// What is set to a resource, slot or filter. The grammar takes whatever the DLL takes there,
+/// apart from the options that only a filter lacks.
+fn assignment_findings(line: &mut Line) -> Vec<Finding> {
+    let name = line.name.clone();
+    let is_filter = has_prefix(&name, "filter");
+    if !(line.has_issue || is_filter) {
+        return Vec::new();
+    }
+    // Any other key is a variable, an ini param or one that XM102 reports.
+    let is_target =
+        is_filter || has_prefix(&name, "pool") || line.fits(ArgumentKind::Target, &name);
+    if !is_target {
+        return Vec::new();
+    }
+
+    let lookup = line.context.lookup;
+    let target = if is_filter { "filter" } else { "resource" };
+    let assignments = &lookup.spec().assignments;
+    let Some(assignment) = assignments.iter().find(|a| a.target == target) else {
+        return Vec::new();
+    };
+
+    let options = Options::new(None, &assignment.arguments, lookup);
+    words::assigned(line, &assignment.arguments, &options)
+}
+
+fn has_prefix(name: &str, prefix: &str) -> bool {
+    name.get(..prefix.len())
+        .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+}
+
+/// The `condition` of a key or preset is an expression too, unless XM001 reports it as a list.
+fn is_key_condition(context: &RuleContext, section: &SectionModel, line: &LineModel) -> bool {
+    key_lists::is_key(section)
+        && line.command.as_deref() == Some("condition")
+        && !key_lists::rejected_lists(context, section)
+            .iter()
+            .any(|list| list.line.scanned.line == line.scanned.line)
+}
+
+/// A setting such as `hash`, which the section reads before its command list.
+fn is_section_key(context: &RuleContext, section: &SectionModel, line: &LineModel) -> bool {
+    let (Some(spec), Some(name)) = (section.spec, line.command.as_deref()) else {
+        return false;
+    };
+    context.lookup.key(spec, name).is_some()
+}
+
+/// The key without a `pre` or `post` before it, as the line spells it.
+fn written_name<'a>(line: &LineModel, text: &'a str) -> &'a str {
+    let key = line.scanned.key.map_or("", |key| key.slice(text));
+    let length = line.command.as_ref().map_or(key.len(), String::len);
+    let start = key.len().saturating_sub(length);
+    key.get(start..).unwrap_or(key)
+}

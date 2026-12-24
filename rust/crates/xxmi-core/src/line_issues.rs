@@ -60,6 +60,12 @@ pub fn line_issues(tree: &Tree, source: &str) -> Vec<SyntaxIssue> {
     found
 }
 
+/// Whether the grammar reads the line `code` below the header of its section.
+pub fn reads_cleanly(parser: &mut Parser, header: &str, code: &str) -> bool {
+    let (open, close) = block_around(code);
+    issues_between(parser, &format!("{header}\n{open}"), code, close).is_empty()
+}
+
 /// The issues of `code` when it is parsed between `before` and `after`; offsets are local to `code`.
 pub fn issues_between(
     parser: &mut Parser,

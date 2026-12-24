@@ -32,5 +32,141 @@
         }
       ]
     }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM110",
+    "severity": "error",
+    "message": "No value for `draw`: this crashes the game on 3DMigoto and XXMI before 0.2.0; newer versions warn and ignore the line.",
+    "range": {
+      "start": {
+        "line": 3,
+        "character": 0
+      },
+      "end": {
+        "line": 3,
+        "character": 6
+      }
+    },
+    "fix": {
+      "title": "Comment out the line",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 0
+            },
+            "end": {
+              "line": 3,
+              "character": 0
+            }
+          },
+          "newText": "; "
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM110",
+    "severity": "error",
+    "message": "No value for `x`: this crashes the game on 3DMigoto and XXMI before 0.2.0; newer versions warn and ignore the line.",
+    "range": {
+      "start": {
+        "line": 4,
+        "character": 0
+      },
+      "end": {
+        "line": 4,
+        "character": 3
+      }
+    },
+    "fix": {
+      "title": "Comment out the line",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 4,
+              "character": 0
+            },
+            "end": {
+              "line": 4,
+              "character": 0
+            }
+          },
+          "newText": "; "
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM110",
+    "severity": "error",
+    "message": "No value for `$a`: this crashes the game on 3DMigoto and XXMI before 0.2.0; newer versions warn and ignore the line.",
+    "range": {
+      "start": {
+        "line": 5,
+        "character": 0
+      },
+      "end": {
+        "line": 5,
+        "character": 4
+      }
+    },
+    "fix": {
+      "title": "Comment out the line",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 0
+            },
+            "end": {
+              "line": 5,
+              "character": 0
+            }
+          },
+          "newText": "; "
+        }
+      ]
+    }
+  },
+  {
+    "path": "bad.ini",
+    "id": "XM110",
+    "severity": "warning",
+    "message": "No value for `$a`; the DLL warns and ignores the line.",
+    "range": {
+      "start": {
+        "line": 12,
+        "character": 0
+      },
+      "end": {
+        "line": 12,
+        "character": 4
+      }
+    },
+    "fix": {
+      "title": "Comment out the line",
+      "edits": [
+        {
+          "range": {
+            "start": {
+              "line": 12,
+              "character": 0
+            },
+            "end": {
+              "line": 12,
+              "character": 0
+            }
+          },
+          "newText": "; "
+        }
+      ]
+    }
   }
 ]

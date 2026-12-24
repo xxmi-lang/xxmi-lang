@@ -3,11 +3,13 @@
 
 use super::keywords::{is_expression_line, is_misplaced_flow};
 use super::{
-    Finding, RuleContext, bare_line, enum_value, header, integer_list, key_lists, match_flags,
-    outside_section, skipped_argument,
+    Finding, RuleContext, arguments, bare_line, empty_group, enum_value, header, integer_list,
+    key_lists, match_flags, outside_section,
 };
 use crate::encoding::Encoding;
+use crate::line_issues::reads_cleanly;
 use crate::model::{Issue, LineModel, SectionModel};
+use crate::parse::new_parser;
 use crate::scan::Span;
 
 const NON_UTF8: &str = "File isn't valid UTF-8 (likely GBK or Shift-JIS). The DLL reads inis as UTF-8, so non-ASCII text such as names and paths won't read as intended.";
@@ -38,26 +40,38 @@ fn issues<'a>(context: &'a RuleContext) -> Vec<(Issue, Option<&'a LineModel>)> {
     preamble.chain(sections).collect()
 }
 
-/// The section's syntax issues; on a rejected list or a skipped argument, those that remain.
+/// The section's syntax issues, apart from the lines XM108 explains; a rejected list has its own.
 fn section_issues(context: &RuleContext, section: &SectionModel) -> Vec<Issue> {
     let lists = key_lists::rejected_lists(context, section);
-    let skipped = skipped_argument::skipped_arguments(context, section);
-    let reported: Vec<u32> = lists
-        .iter()
-        .map(|list| list.line)
-        .chain(skipped.iter().map(|skipped| skipped.line))
-        .map(|line| line.scanned.line)
-        .collect();
+    let named = key_lists::comma_names(context, section);
+    let mut reported: Vec<u32> = lists.iter().map(|list| list.line.scanned.line).collect();
+    reported.extend(named.iter().map(|line| line.scanned.line));
 
     let mut issues = section.issues.clone();
-    issues.retain(|issue| !reported.contains(&issue.line));
+    issues.retain(|issue| {
+        !reported.contains(&issue.line) && !arguments::explains(context, issue.line)
+    });
+    for issue in &mut issues {
+        name_empty_group(context, section, issue);
+    }
     issues.extend(lists.iter().filter_map(key_lists::RejectedList::issue));
-    issues.extend(
-        skipped
-            .iter()
-            .flat_map(|skipped| skipped.argument_issues(context.text)),
-    );
     issues
+}
+
+/// Says what an empty `()` does, if the line has no other mistake.
+fn name_empty_group(context: &RuleContext, section: &SectionModel, issue: &mut Issue) {
+    let Some(line) = line_of(&section.lines, issue) else {
+        return;
+    };
+    let header = section.header.content.slice(context.text);
+    let code = line.scanned.content.slice(context.text);
+
+    if empty_group::is_the_issue(code, |filled| {
+        reads_cleanly(&mut new_parser(), header, filled)
+    }) {
+        issue.span = line.scanned.content;
+        issue.message = format!("Syntax error: {}", empty_group::PROBLEM);
+    }
 }
 
 /// Whether XM005, XM006, XM103, XM105, XM110, XM111, XM116 or XM117 reports the line the issue starts on.
@@ -87,7 +101,8 @@ fn is_on_line(found: &Finding, line: &LineModel) -> bool {
 }
 
 fn line_of<'a>(lines: &'a [LineModel], issue: &Issue) -> Option<&'a LineModel> {
-    lines.iter().find(|line| line.scanned.line == issue.line)
+    let found = lines.binary_search_by_key(&issue.line, |line| line.scanned.line);
+    found.ok().map(|index| &lines[index])
 }
 
 fn has_empty_value(line: Option<&LineModel>) -> bool {

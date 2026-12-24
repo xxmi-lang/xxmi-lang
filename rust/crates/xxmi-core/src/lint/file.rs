@@ -1,5 +1,6 @@
 //! Lints one loaded file against its workspace.
 
+use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::path::Path;
 
@@ -35,6 +36,7 @@ pub fn lint_file(
         lookup: workspace.lookup(),
         package_root: workspace.package_root(file),
         profile: workspace.profile_for(file),
+        argument_findings: OnceCell::new(),
     };
 
     let mut diagnostics = Vec::new();

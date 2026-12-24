@@ -3,7 +3,7 @@
 use super::RuleContext;
 use super::unknown_key::is_ini_param;
 use crate::lookup::eq_caseless;
-use crate::model::{Issue, LineModel, SectionModel, SymbolKind};
+use crate::model::{Issue, LineModel, Reference, SectionModel, SymbolKind};
 use crate::scan::Span;
 
 const LIST_OUTSIDE_CYCLE: &str =
@@ -53,7 +53,7 @@ pub(super) fn rejected_lists<'a>(
     context: &RuleContext,
     section: &'a SectionModel,
 ) -> Vec<RejectedList<'a>> {
-    if !matches!(section.kind, Some(SymbolKind::Key | SymbolKind::Preset)) {
+    if !is_key(section) {
         return Vec::new();
     }
 
@@ -63,6 +63,7 @@ pub(super) fn rejected_lists<'a>(
         .lines
         .iter()
         .filter(|line| is_listable(line))
+        .filter(|line| !is_comma_name(context, section, line))
         .filter_map(|line| {
             let list = list_span(line, text)?;
             let (span, message) = if is_cycle {
@@ -78,6 +79,64 @@ pub(super) fn rejected_lists<'a>(
             })
         })
         .collect()
+}
+
+pub(super) fn is_key(section: &SectionModel) -> bool {
+    matches!(section.kind, Some(SymbolKind::Key | SymbolKind::Preset))
+}
+
+/// The `run` lines that name one section with a comma in its name.
+pub(super) fn comma_names<'a>(
+    context: &RuleContext,
+    section: &'a SectionModel,
+) -> Vec<&'a LineModel> {
+    let lines = section.lines.iter();
+    lines
+        .filter(|line| is_comma_name(context, section, line))
+        .collect()
+}
+
+/// `ParseRunExplicitCommandList` looks up the whole value; only a cycle splits it first.
+fn is_comma_name(context: &RuleContext, section: &SectionModel, line: &LineModel) -> bool {
+    let Some(name) = unsplit_run(section, line, context.text) else {
+        return false;
+    };
+    let is_section = |kind| {
+        let symbols = context.symbols();
+        let namespace = &context.file.namespace;
+        symbols
+            .resolve_section(kind, name.slice(context.text), namespace)
+            .is_some()
+    };
+    is_section(SymbolKind::CommandList) || is_section(SymbolKind::CustomShader)
+}
+
+/// Whether the reference is only a part of the name that the DLL looks up.
+pub(super) fn is_name_part(context: &RuleContext, reference: &Reference) -> bool {
+    let Some(section) = reference.section.and_then(|s| context.file.sections.get(s)) else {
+        return false;
+    };
+    if !is_key(section) {
+        return false;
+    }
+
+    section.lines.iter().any(|line| {
+        unsplit_run(section, line, context.text).is_some_and(|name| {
+            name.start <= reference.span.start && reference.span.end <= name.end
+        })
+    })
+}
+
+/// The value of a `run` with a comma that the DLL doesn't split at.
+fn unsplit_run(section: &SectionModel, line: &LineModel, text: &str) -> Option<Span> {
+    if !is_key(section) || !has_command(line, &["run"]) {
+        return None;
+    }
+
+    let name = list_span(line, text)?;
+    list_comma(name, text)?;
+    let is_split = section.kind == Some(SymbolKind::Key) && is_cycle(section, text);
+    (!is_split).then_some(name)
 }
 
 /// Whether the DLL reads this line's value as a list of enum names, not as one name.

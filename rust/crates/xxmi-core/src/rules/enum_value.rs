@@ -95,7 +95,7 @@ fn enum_table_name(value_type: &str) -> Option<&str> {
     (!name.is_empty() && name.chars().all(is_word)).then_some(name)
 }
 
-fn strip_format_prefix(value: &str) -> &str {
+pub(super) fn strip_format_prefix(value: &str) -> &str {
     const PREFIX: &str = "DXGI_FORMAT_";
     match value.get(..PREFIX.len()) {
         Some(head) if head.eq_ignore_ascii_case(PREFIX) => &value[PREFIX.len()..],

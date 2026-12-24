@@ -5,7 +5,7 @@ use tree_sitter::Node;
 use crate::document::Chunk;
 use crate::line_issues::line_issues;
 use crate::parse::SyntaxIssue;
-use crate::scan::Span;
+use crate::scan::{Span, trim_blanks};
 
 use super::types::{Access, Reference, Scope, SymbolKind, Usage, UsageKind, VariableDeclaration};
 
@@ -170,11 +170,13 @@ impl Walker<'_> {
 
     fn visit_reference(&mut self, node: Node, kind: SymbolKind) {
         let text = self.reference_text(node);
-        if !text.is_empty() {
+        // After an error the tree can run a pool's name on to the next line.
+        if !text.is_empty() && !text.contains('\n') {
             self.analysis.references.push(Reference {
                 kind,
                 text,
-                span: self.span_of(node),
+                // A preset's name includes the blanks before it.
+                span: trim_blanks(self.source.as_bytes(), self.span_of(node)),
                 section: None,
                 access: access(node),
             });

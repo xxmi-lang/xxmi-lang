@@ -2,7 +2,7 @@
 
 use super::keywords::{FlowKeyword, flow_keyword, written_keyword};
 use super::{Finding, FixSpec, RuleContext, insert_line_after};
-use crate::model::SectionModel;
+use crate::model::{LineModel, SectionModel};
 use crate::scan::Span;
 use crate::spec::SectionKind;
 
@@ -20,7 +20,9 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
 
         let mut open: Vec<OpenIf> = Vec::new();
         for line in &section.lines {
-            let Some(keyword) = flow_keyword(line, context.text) else {
+            let keyword = flow_keyword(line, context.text)
+                .or_else(|| if_without_condition(line, context.text));
+            let Some(keyword) = keyword else {
                 continue;
             };
             let content = line.scanned.content;
@@ -68,6 +70,14 @@ pub fn check(context: &RuleContext) -> Vec<Finding> {
         }
     }
     findings
+}
+
+/// XM108 reports the `if`; its `endif` isn't a second mistake.
+fn if_without_condition(line: &LineModel, text: &str) -> Option<FlowKeyword> {
+    let content = line.scanned.content.slice(text);
+    content
+        .eq_ignore_ascii_case("if")
+        .then_some(FlowKeyword::If)
 }
 
 /// Adds `endif` after the section's last command, indented like the `if` it closes.

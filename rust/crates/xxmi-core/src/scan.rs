@@ -143,7 +143,7 @@ fn trimmed_line(bytes: &[u8], line_start: usize, line_end: usize) -> Option<Span
     (span.start < span.end).then_some(span)
 }
 
-fn trim_blanks(bytes: &[u8], span: Span) -> Span {
+pub(crate) fn trim_blanks(bytes: &[u8], span: Span) -> Span {
     let (mut start, mut end) = (span.start, span.end);
     while start < end && is_blank(bytes[start]) {
         start += 1;

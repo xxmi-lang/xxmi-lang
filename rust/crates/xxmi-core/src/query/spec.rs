@@ -4,7 +4,7 @@
 use serde::Serialize;
 
 use crate::lookup::Lookup;
-use crate::spec::{CommandForm, Meta, Spec, SpecCommand, SpecSection};
+use crate::spec::{ArgumentKind, CommandForm, Meta, Spec, SpecCommand, SpecSection};
 
 #[derive(Debug, Serialize)]
 pub struct SpecEntry {
@@ -96,11 +96,14 @@ fn command_entry(command: &SpecCommand) -> SpecEntry {
         }
         .to_string(),
     );
-    if let Some(count) = command.arg_count {
+    if let Some(arguments) = command.arguments.as_ref().filter(|a| a.is_positional()) {
+        let count = arguments.kinds.len();
         facts.push(format!("{count} comma-separated arguments"));
-    }
-    if command.indirect {
-        facts.push("first argument is an indirect-arguments resource".to_string());
+
+        let is_indirect = arguments.kinds.first() == Some(&ArgumentKind::Target);
+        if is_indirect {
+            facts.push("first argument is an indirect-arguments resource".to_string());
+        }
     }
 
     let mut found = entry("command", command.name.clone(), &command.meta, facts);

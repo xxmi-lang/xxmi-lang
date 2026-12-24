@@ -57,6 +57,13 @@ fn visit(node: Node, source: &str, issues: &mut Vec<SyntaxIssue>) {
             visit(child, source, issues);
         }
     }
+
+    // The tree hides the missing token of an operand that isn't there (`$a = ()`).
+    // Between the parentheses of a call it can be right (`ResourceA->size()`): XM108 checks that.
+    let is_argument = node.parent().is_some_and(|p| p.kind() == "arguments");
+    if node.child_count() == 0 && !is_argument {
+        issues.push(issue(node, "Missing value".to_string()));
+    }
 }
 
 fn issue(node: Node, message: String) -> SyntaxIssue {

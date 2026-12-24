@@ -1,7 +1,8 @@
 //! Lints the repository's rule fixtures and compares against the golden output checked in:
 //! fixtures/rules/XMnnn/{bad,good}(.ini|/) with expected.json (and fixed.ini when
 //! the rule has quick fixes),
-//! and fixtures/xxmi-1.3.1/*.expected.json and fixtures/xxmi-dialect/*.expected.json.
+//! fixtures/xxmi-1.3.1/*.expected.json and fixtures/xxmi-dialect/*.expected.json,
+//! and the annotated lines of fixtures/arguments.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -454,6 +455,43 @@ fn check_golden_dir(name: &str) -> usize {
         checked += 1;
     }
     checked
+}
+
+/// fixtures/arguments: every line is followed by a `;~ severity id: message` for each error
+/// and warning on it, so a line without one has to be clean.
+#[test]
+fn argument_fixtures_match_their_annotations() {
+    let dir = fixtures().join("arguments");
+    let mut checked = 0;
+
+    for entry in fs::read_dir(&dir).expect("fixture directory exists") {
+        let path = entry.unwrap().path();
+        let text = fs::read_to_string(&path).expect("fixture is readable");
+
+        assert_eq!(annotate(&text, &diagnose(&path, &dir, None)), text);
+        checked += 1;
+    }
+    assert!(checked > 0);
+}
+
+fn annotate(text: &str, diagnostics: &[Value]) -> String {
+    let mut annotated = String::new();
+    for (row, line) in text.lines().enumerate() {
+        if line.starts_with(";~ ") {
+            continue;
+        }
+        annotated.push_str(&format!("{line}\n"));
+
+        let on_line = diagnostics
+            .iter()
+            .filter(|d| d["severity"] != "info" && d["range"]["start"]["line"] == row);
+        for d in on_line {
+            let [severity, id, message] =
+                ["severity", "id", "message"].map(|field| d[field].as_str().unwrap());
+            annotated.push_str(&format!(";~ {severity} {id}: {message}\n"));
+        }
+    }
+    annotated
 }
 
 /// fixtures/ownership: every line a dedicated rule names is reported by that rule alone,

@@ -183,8 +183,9 @@ fn syntax_hover(
 }
 
 pub fn command_doc(command: &SpecCommand) -> String {
-    let args = command.arg_count.map_or(String::new(), |count| {
-        format!(" ({count} argument{})", if count == 1 { "" } else { "s" })
+    let positional = command.arguments.as_ref().filter(|a| a.is_positional());
+    let args = positional.map_or(String::new(), |arguments| {
+        format!(" ({} arguments)", arguments.kinds.len())
     });
     let values = if command.values.is_empty() {
         String::new()
