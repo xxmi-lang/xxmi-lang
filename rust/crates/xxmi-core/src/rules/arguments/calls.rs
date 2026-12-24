@@ -83,11 +83,10 @@ fn check_function(line: &mut Line, call: &Call) -> Vec<Finding> {
         return vec![Finding::new(call.span, message)];
     }
 
-    let places = function
-        .args
-        .iter()
-        .map(|kind| Place::from(*kind))
-        .collect();
+    let Some(kinds) = &function.args else {
+        return Vec::new();
+    };
+    let places = kinds.iter().map(|kind| Place::from(*kind)).collect();
     check_call(line, call, places, BlankEffect::Crash(FUNCTION_CRASH))
 }
 

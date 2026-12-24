@@ -1,0 +1,26 @@
+{
+  "sections": [
+    {
+      "name": "CommandList",
+      "prefix": true,
+      "kind": "commandlist",
+      "allowsBareLines": true,
+      "keys": []
+    }
+  ],
+  "builtinSections": [],
+  "commands": [
+    { "name": "draw", "kind": "draw", "match": "exact", "argCount": 2 },
+    {
+      "name": "dispatchindirect",
+      "kind": "draw",
+      "match": "exact",
+      "argCount": 1,
+      "indirect": true
+    },
+    { "name": "store", "kind": "general", "match": "exact", "argCount": 3 }
+  ],
+  "functions": [{ "name": "sin" }],
+  "operators": { "tokens": [], "precedence": [] },
+  "enums": []
+}

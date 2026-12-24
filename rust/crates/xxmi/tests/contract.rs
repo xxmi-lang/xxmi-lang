@@ -163,6 +163,41 @@ fn an_unknown_mi_package_is_a_usage_error_listing_the_ids() {
 }
 
 #[test]
+fn a_spec_file_from_before_1_1_0_still_checks_arguments() {
+    let fixtures = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../fixtures/old-spec");
+    let spec = format!("{fixtures}/spec-1.0.3.json");
+    let ini = format!("{fixtures}/arguments.ini");
+
+    let output = xxmi(&[
+        "lint",
+        "--format",
+        "json",
+        "--rules",
+        "XM001,XM108",
+        "--spec",
+        &spec,
+        &ini,
+    ]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+
+    let document: Value = serde_json::from_str(&stdout(&output)).unwrap();
+    let messages: Vec<&str> = document["files"][0]["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["message"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            "`draw` takes 2 arguments, got 1",
+            "`dispatchindirect` takes 2 arguments, got 1: a resource or slot, then a number or expression",
+            "`store` takes 3 arguments, got 2: a variable, a resource or slot, then a number or expression",
+        ]
+    );
+}
+
+#[test]
 fn standalone_lsp_name_answers_version() {
     let dir = Fixture::new("lsp-name", &[]);
     let link = dir.dir.join(if cfg!(windows) {

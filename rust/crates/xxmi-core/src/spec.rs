@@ -1,6 +1,11 @@
 //! The parts of the merged spec the lint rules read.
 //!
+
+mod legacy;
+
 use serde::Deserialize;
+
+use legacy::LegacyArguments;
 
 fn available() -> bool {
     true
@@ -209,6 +214,8 @@ pub struct SpecCommand {
     #[serde(default)]
     pub values: Vec<SpecCommandValue>,
     pub arguments: Option<SpecArguments>,
+    #[serde(flatten)]
+    legacy: LegacyArguments,
     /// `value`: the DLL matches the right-hand side, so the name is not a key.
     #[serde(default)]
     pub form: Option<CommandForm>,
@@ -287,7 +294,8 @@ pub struct SpecResourceMember {
 #[derive(Debug, Deserialize)]
 pub struct SpecFunction {
     pub name: String,
-    pub args: Vec<ArgumentKind>,
+    /// Unset in a spec file from before 1.1.0.
+    pub args: Option<Vec<ArgumentKind>>,
     #[serde(flatten)]
     pub meta: Meta,
 }
@@ -342,7 +350,13 @@ pub struct SpecEnumValue {
 impl Spec {
     /// Parses a merged spec (the JSON that `xxmi_spec_extractor::load::merged_spec_json` builds).
     pub fn from_json(json: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_str(json)
+        let mut spec: Self = serde_json::from_str(json)?;
+
+        for command in &mut spec.commands {
+            let legacy = command.legacy.to_arguments(&command.name, command.kind);
+            command.arguments = command.arguments.take().or(legacy);
+        }
+        Ok(spec)
     }
 
     /// Gives the spec the process lifetime, which the section and command references of a model
