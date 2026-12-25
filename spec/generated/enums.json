@@ -980,68 +980,6 @@
       "xxmi": false
     },
     {
-      "name": "EnableHooksNames",
-      "values": [
-        {
-          "name": "deferred_contexts",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "immediate_context",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "context",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "device",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "all",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "recommended",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "except_set_shader_resources",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "except_set_samplers",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "except_set_rasterizer_state",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "skip_dxgi_factory",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        },
-        {
-          "name": "skip_dxgi_device",
-          "source": "DLLMainHook.h:EnableHooksNames",
-          "xxmi": false
-        }
-      ],
-      "source": "DLLMainHook.h:EnableHooksNames",
-      "xxmi": false
-    },
-    {
       "name": "KeyOverrideTypeNames",
       "values": [
         {
